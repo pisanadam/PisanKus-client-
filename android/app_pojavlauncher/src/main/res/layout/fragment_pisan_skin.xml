@@ -134,6 +134,15 @@
             android:gravity="center"
             android:textColor="@color/secondary_text" />
 
+        <!-- The editor, as the desktop skin page's button opens it: on the
+             account's current skin, or on a picked file when there is one. -->
+        <com.kdt.mcgui.MineButton
+            android:id="@+id/pisan_skin_editor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/padding_medium"
+            android:text="@string/pisan_editor_title" />
+
         <TextView
             style="@style/TextAppearance.AppCompat.Subhead"
             android:layout_width="wrap_content"
@@ -162,6 +171,42 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/padding_large"
+            android:text="@string/pisan_history_title"
+            android:textColor="@color/accent" />
+
+        <TextView
+            android:id="@+id/pisan_skin_history_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pisan_history_hint"
+            android:textColor="@color/secondary_text" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/pisan_skin_history_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/padding_medium"
+            android:clipToPadding="false"
+            android:orientation="horizontal" />
+
+        <Button
+            android:id="@+id/pisan_skin_history_clear"
+            style="@style/PisanKusSecondaryButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/padding_medium"
+            android:text="@string/pisan_history_clear" />
+
+        <LinearLayout
+            android:id="@+id/pisan_skin_capes_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <TextView
+            style="@style/TextAppearance.AppCompat.Subhead"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/padding_large"
             android:text="@string/pisan_skin_capes"
             android:textColor="@color/accent" />
 
@@ -179,5 +224,6 @@
             android:layout_marginTop="@dimen/padding_medium"
             android:clipToPadding="false"
             android:orientation="horizontal" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

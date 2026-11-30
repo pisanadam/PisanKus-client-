@@ -136,6 +136,9 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         if(value[1].isEmpty()){ // Test mode
             MinecraftAccount account = new MinecraftAccount();
             account.username = value[0];
+            // The UUID vanilla gives an offline player of this name, so worlds
+            // and servers keep the player's data apart from other names'.
+            account.profileId = net.kdt.pojavlaunch.PisanKusOffline.uuid(value[0]);
             try {
                 account.save();
             }catch (IOException e){

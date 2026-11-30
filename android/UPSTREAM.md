@@ -21,18 +21,26 @@ dosyalar alındı, derleme çıktıları alınmadı.
 
 LGPLv3, değiştirilen kısımların belirtilmesini ister. Şu ana kadar yapılanlar:
 
-### 1. Korsan (offline) giriş kaldırıldı
+### 1. Çevrimdışı hesap
 
-`app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/SelectAuthFragment.java`
+`fragments/SelectAuthFragment.java`, `fragments/LocalLoginFragment.java`,
+`com/kdt/mcgui/mcAccountSpinner.java`, `Tools.hasOnlineProfile`,
+`PisanKusOffline.java`
 
-Üst kaynak, yazılan bir kullanıcı adından hesap üreten ikinci bir giriş yolu
-sunuyor; arkasında Mojang oturumu yok. PisanKus yalnızca Microsoft girişini
-destekler ve hesabın Minecraft: Java Edition lisansını doğrular. Düğme
-gizlendi ve dinleyicisi hiç bağlanmadı, böylece `LocalLoginFragment`
-erişilemez hâle geldi.
+Başta üst kaynağın yazılan addan hesap üreten düğmesi gizlenmişti. Masaüstü
+uygulamasına çevrimdışı hesap eklenince telefon da ona uydu: düğme yeniden
+görünür, kendi etiketiyle ("Çevrimdışı hesap").
 
-Düğme, düzen dosyasından silinmek yerine gizlendi: üst kaynak güncellendiğinde
-aradaki farkın küçük kalması, birleştirmeyi kolaylaştırıyor.
+Üst kaynaktan iki fark:
+
+- **Tek başına çalışır.** Üst kaynak çevrimdışı hesabı yalnızca yanında bir
+  Microsoft hesabı varken kabul ediyor, kurma, klasör açma ve profil oluşturma
+  gibi işleri de Microsoft hesabına bağlıyordu. Masaüstünde böyle bir şart
+  yok; `hasOnlineProfile` artık demo dışındaki her hesabı sayıyor.
+- **Kendi UUID'si.** Üst kaynak her çevrimdışı hesaba sıfırlardan oluşan aynı
+  UUID'yi veriyordu; dünyalardaki oyuncu verisi bu yüzden tüm isimler arasında
+  paylaşılıyordu. Artık vanilla'nın verdiği `OfflinePlayer:<ad>` UUID'si
+  kullanılıyor — masaüstüyle (`src/main/auth/offline.ts`) aynı.
 
 ### 2. Kimlik
 
@@ -206,3 +214,47 @@ olanlar İngilizce görmeye devam ediyor.
 2. Yeni kaynağı aynı yöntemle çek (yalnızca izlenen dosyalar).
 3. Yukarıdaki değişiklikleri yeniden uygula.
 4. Bu dosyadaki commit bilgisini güncelle.
+
+### 12. Skin editörü
+
+`PisanKusSkinLayout.java`, `PisanKusSkinEditorView.java`,
+`fragments/SkinEditorFragment.java`, `res/layout/fragment_pisan_skin_editor.xml`
+
+Masaüstü editörünün (`src/renderer/components/SkinEditor.tsx`) karşılığı.
+Geometri ve piksel işlemleri `src/shared/skinLayout.ts`'nin satır satır
+çevirisi: aynı yüzler, aynı ayna eşlemesi, aynı kova sınırı, eski 64×32
+skinlerin aynı biçimde 64×64'e çevrilmesi.
+
+Masaüstü 3B model üzerinde boyuyor; telefonda parmak dönen bir modelden daha
+büyük hedef istiyor. Bu yüzden karakter önden ve arkadan yan yana, iki katman
+oyundaki gibi üst üste gösteriliyor; yanlar, üst ve alt için ikinci görünüm
+64×64 dokunun tamamı. Tek parmak boyar, iki parmak yakınlaştırır ve kaydırır —
+boyamaya başlamışken ikinci parmak gelirse o fırça darbesi geri alınır.
+
+Araçlar ve seçenekler masaüstüyle aynı: kalem, silgi, renk seçici, boya
+kovası, doku fırçası, açıklaştır/koyulaştır, ayna modu, 1–3 fırça, geri
+al/yinele, boyanan katman (hepsi/iç/dış), her parçanın iç ve dış katmanını ayrı
+gizleme. Renk seçimi üst kaynağın kendi `ColorSelector`'ü.
+
+### 13. Skin geçmişi ve kitaplık
+
+`PisanKusSkinHistory.java`, `fragments/SkinFragment.java`
+
+Hesaba uygulanan her skin, değişiklikten sonra Mojang'dan indirilip saklanıyor
+(en fazla 60). Geçmişteki skine dokununca geri dönülebiliyor, editörde
+açılabiliyor, kitaplığa kaydedilebiliyor, indirilebiliyor ya da siliniyor;
+altta onay isteyen "Skin geçmişini sıfırla" var. Kitaplıktaki skine basılı
+tutunca artık yalnızca silme değil düzenleme ve indirme de çıkıyor.
+
+Çevrimdışı hesapla skin sayfası açılıyor: Mojang'a uygulama, sıfırlama ve
+pelerinler gizli; editör, kitaplık ve geçmiş çalışıyor.
+
+### 14. Önerilen sunucular
+
+`PisanKusServers.java`, ana menüdeki "Önerilen sunucular" düğmesi
+
+Masaüstündeki öneri kartının (`src/shared/recommendedServers.ts`) aynısı:
+seçili profilin `servers.dat` dosyasına yalnızca oyuncu "Ekle"ye basınca ve
+yalnızca listede olmayan adresler yazılıyor. Dosya düz NBT; olduğu gibi okunup
+geri yazılıyor, Minecraft'ın sunucu yanında sakladığı simge ve kaynak paketi
+tercihi kaybolmuyor. Yazılan dosya masaüstünün NBT okuyucusuyla da doğrulandı.
