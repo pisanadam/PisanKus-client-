@@ -27,7 +27,21 @@ const PATHS = {
   heart: 'M12 20.5 4.2 12.6a4.8 4.8 0 0 1 6.8-6.8l1 1 1-1a4.8 4.8 0 0 1 6.8 6.8z',
   external: 'M14 4h6v6M20 4l-9 9M18 13v6H5V6h6',
   pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
-  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2'
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  pencil: 'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3',
+  eraser: 'M8 20h12M5.6 15.6l8.5-8.5a2 2 0 0 1 2.8 0l1.9 1.9a2 2 0 0 1 0 2.8L11 19.6a1.4 1.4 0 0 1-2 0l-3.4-3.4a.4.4 0 0 1 0-.6ZM9.5 11.5l5 5',
+  picker: 'M14.5 4.5l5 5M17 7l-9.5 9.5L4 20l3.5-3.5M17 3a2.1 2.1 0 0 1 3 3l-1.5 1.5-3-3z',
+  bucket: 'M5 11l7-7 7 7-7 7zM5 11h14M20 15s1.5 2 1.5 3a1.5 1.5 0 0 1-3 0c0-1 1.5-3 1.5-3Z',
+  noise: 'M5 5h2v2H5zM11 5h2v2h-2zM17 5h2v2h-2zM8 9h2v2H8zM14 9h2v2h-2zM5 13h2v2H5zM11 13h2v2h-2zM17 13h2v2h-2zM8 17h2v2H8zM14 17h2v2h-2z',
+  contrast: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 3v18',
+  rotate: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  redo: 'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+  zoomIn: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4M11 8v6M8 11h6',
+  zoomOut: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4M8 11h6',
+  mirror: 'M12 3v18M8 7 3 12l5 5zM16 7l5 5-5 5z',
+  edit: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2'
 } as const
 
 export type IconName = keyof typeof PATHS

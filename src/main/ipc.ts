@@ -15,6 +15,7 @@ import type {
   ProjectVersion,
   SearchQuery,
   Settings,
+  SkinHistoryEntry,
   TaskProgress
 } from '../shared/types'
 import { reauthError } from '../shared/authErrors'
@@ -1175,6 +1176,35 @@ export function registerIpc(
 
   handle('skins:get', (accountId: string) => withAccount(accountId, skins.getSkinInfo))
 
+  /**
+   * Every change that put a skin on the account goes through here: the account's
+   * cached avatar follows, and the skin lands in the history. A history that
+   * cannot be written must not turn a skin change that worked into an error.
+   */
+  const skinChanged = async (
+    account: Account,
+    info: skins.SkinInfo,
+    source: SkinHistoryEntry['source']
+  ): Promise<skins.SkinInfo> => {
+    store.upsertAccount({ ...account, skinUrl: info.skinUrl })
+    await skins.recordSkinHistory(account, info, source).catch(() => undefined)
+    return info
+  }
+
+  /** Asks where to put a PNG and writes it there. */
+  const exportPng = async (buffer: Buffer, name: string): Promise<boolean> => {
+    const window = getWindow()
+    if (!window) throw new Error('Pencere bulunamadı.')
+    const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim() || 'skin'
+    const result = await dialog.showSaveDialog(window, {
+      defaultPath: path.join(app.getPath('downloads'), `${safe}.png`),
+      filters: [{ name: 'Skin (PNG)', extensions: ['png'] }]
+    })
+    if (result.canceled || !result.filePath) return false
+    await fsp.writeFile(result.filePath, buffer)
+    return true
+  }
+
   // Picking and applying are separate steps so the chosen file can be previewed
   // on the model first — uploading straight from the file dialog gave no way to
   // see what you were about to put on your account.
@@ -1193,8 +1223,7 @@ export function registerIpc(
     withAccount(accountId, async (account) =>
       applyWaitingOutLimit('Skin uygulanıyor', async () => {
         const info = await skins.uploadSkin(account, filePath, variant)
-        store.upsertAccount({ ...account, skinUrl: info.skinUrl })
-        return info
+        return skinChanged(account, info, 'file')
       })
     )
   )
@@ -1203,8 +1232,7 @@ export function registerIpc(
     withAccount(accountId, async (account) =>
       applyWaitingOutLimit('Skin uygulanıyor', async () => {
         const info = await skins.setSkinFromUrl(account, url, variant)
-        store.upsertAccount({ ...account, skinUrl: info.skinUrl })
-        return info
+        return skinChanged(account, info, 'url')
       })
     )
   )
@@ -1212,8 +1240,7 @@ export function registerIpc(
   handle('skins:reset', (accountId: string) =>
     withAccount(accountId, async (account) => {
       const info = await skins.resetSkin(account)
-      store.upsertAccount({ ...account, skinUrl: info.skinUrl })
-      return info
+      return skinChanged(account, info, 'reset')
     })
   )
 
@@ -1552,8 +1579,54 @@ export function registerIpc(
     withAccount(accountId, async (account) =>
       applyWaitingOutLimit('Skin uygulanıyor', async () => {
         const info = await skins.applySavedSkin(account, id)
-        store.upsertAccount({ ...account, skinUrl: info.skinUrl })
-        return info
+        return skinChanged(account, info, 'library')
+      })
+    )
+  )
+
+  // ------------------------------------------------------------ skin editor
+
+  /** Applies the editor's picture straight to the account. */
+  handle('skins:uploadData', (accountId: string, dataUrl: string, variant: skins.SkinVariant) =>
+    withAccount(accountId, async (account) =>
+      applyWaitingOutLimit('Skin uygulanıyor', async () => {
+        const info = await skins.uploadSkinBuffer(account, skins.pngFromDataUrl(dataUrl), variant)
+        return skinChanged(account, info, 'editor')
+      })
+    )
+  )
+
+  handle('skins:saveData', (dataUrl: string, name: string, variant: skins.SkinVariant) =>
+    skins.saveSkinBuffer(skins.pngFromDataUrl(dataUrl), String(name).slice(0, 64) || 'Skin', variant)
+  )
+
+  handle('skins:exportData', (dataUrl: string, name: string) => exportPng(skins.pngFromDataUrl(dataUrl), String(name)))
+
+  handle('skins:exportSaved', async (id: string) => {
+    const { buffer, name } = await skins.savedSkinBuffer(id)
+    return exportPng(buffer, name)
+  })
+
+  // ----------------------------------------------------------- skin history
+
+  handle('skins:history', () => skins.skinHistory())
+  handle('skins:historyTexture', (id: string) => skins.historyTexture(id))
+  handle('skins:removeHistory', (id: string) => skins.removeHistoryEntry(id))
+  handle('skins:clearHistory', () => skins.clearSkinHistory())
+
+  handle('skins:exportHistory', async (id: string) =>
+    exportPng(await skins.historyBuffer(id), `skin-${new Date().toISOString().slice(0, 10)}`)
+  )
+
+  handle('skins:saveHistory', async (id: string, name: string) =>
+    skins.saveSkinBuffer(await skins.historyBuffer(id), String(name).slice(0, 64) || 'Skin', skins.historyVariant(id))
+  )
+
+  handle('skins:applyHistory', (accountId: string, id: string) =>
+    withAccount(accountId, async (account) =>
+      applyWaitingOutLimit('Skin uygulanıyor', async () => {
+        const info = await skins.uploadSkinBuffer(account, await skins.historyBuffer(id), skins.historyVariant(id))
+        return skinChanged(account, info, 'history')
       })
     )
   )

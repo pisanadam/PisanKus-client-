@@ -16,6 +16,7 @@ import type {
   ProfileStorageReport,
   ProjectVersion,
   SavedSkin,
+  SkinHistoryEntry,
   SearchQuery,
   SearchResult,
   Settings,
@@ -410,7 +411,26 @@ const api = {
     renameSaved: (id: string, name: string): Promise<SavedSkin[]> =>
       ipcRenderer.invoke('skins:renameSaved', id, name),
     applySaved: (accountId: string, id: string): Promise<SkinInfo> =>
-      ipcRenderer.invoke('skins:applySaved', accountId, id)
+      ipcRenderer.invoke('skins:applySaved', accountId, id),
+    /** Opens a save dialog for a library skin; false when cancelled. */
+    exportSaved: (id: string): Promise<boolean> => ipcRenderer.invoke('skins:exportSaved', id),
+
+    // The editor works on PNG data urls: what it paints has no file yet.
+    uploadData: (accountId: string, dataUrl: string, variant: 'classic' | 'slim'): Promise<SkinInfo> =>
+      ipcRenderer.invoke('skins:uploadData', accountId, dataUrl, variant),
+    saveData: (dataUrl: string, name: string, variant: 'classic' | 'slim'): Promise<SavedSkin[]> =>
+      ipcRenderer.invoke('skins:saveData', dataUrl, name, variant),
+    exportData: (dataUrl: string, name: string): Promise<boolean> =>
+      ipcRenderer.invoke('skins:exportData', dataUrl, name),
+
+    history: (): Promise<SkinHistoryEntry[]> => ipcRenderer.invoke('skins:history'),
+    historyTexture: (id: string): Promise<Texture> => ipcRenderer.invoke('skins:historyTexture', id),
+    removeHistory: (id: string): Promise<SkinHistoryEntry[]> => ipcRenderer.invoke('skins:removeHistory', id),
+    clearHistory: (): Promise<SkinHistoryEntry[]> => ipcRenderer.invoke('skins:clearHistory'),
+    exportHistory: (id: string): Promise<boolean> => ipcRenderer.invoke('skins:exportHistory', id),
+    saveHistory: (id: string, name: string): Promise<SavedSkin[]> => ipcRenderer.invoke('skins:saveHistory', id, name),
+    applyHistory: (accountId: string, id: string): Promise<SkinInfo> =>
+      ipcRenderer.invoke('skins:applyHistory', accountId, id)
   },
 
   options: {

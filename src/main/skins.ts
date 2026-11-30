@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { randomUUID } from 'node:crypto'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
-import type { Account, SavedSkin } from '../shared/types'
+import type { Account, SavedSkin, SkinHistoryEntry } from '../shared/types'
 import { store } from './store'
 
 const MC_API = 'https://api.minecraftservices.com/minecraft/profile'
@@ -186,15 +186,31 @@ export async function readLocalSkin(filePath: string): Promise<LocalSkin> {
 
 /** Uploads a local PNG as the account's skin. */
 export async function uploadSkin(account: Account, filePath: string, variant: SkinVariant): Promise<SkinInfo> {
-  const buffer = await fsp.readFile(filePath)
+  return uploadSkinBuffer(account, await fsp.readFile(filePath), variant, path.basename(filePath))
+}
+
+/** Uploads PNG bytes as the account's skin — the editor's output has no file. */
+export async function uploadSkinBuffer(
+  account: Account,
+  buffer: Buffer,
+  variant: SkinVariant,
+  fileName = 'skin.png'
+): Promise<SkinInfo> {
   await assertValidSkin(buffer)
 
   const form = new FormData()
   form.append('variant', variant)
-  form.append('file', new Blob([buffer], { type: 'image/png' }), path.basename(filePath))
+  form.append('file', new Blob([new Uint8Array(buffer)], { type: 'image/png' }), fileName)
 
   await authorized(account, `${MC_API}/skins`, { method: 'POST', body: form })
   return getSkinInfo(account)
+}
+
+/** Decodes a `data:image/png;base64,` url coming from the renderer. */
+export function pngFromDataUrl(dataUrl: string): Buffer {
+  const match = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(typeof dataUrl === 'string' ? dataUrl : '')
+  if (!match) throw new Error('Skin verisi PNG değil.')
+  return Buffer.from(match[1], 'base64')
 }
 
 /** Applies a skin already hosted somewhere public (e.g. a NameMC url). */
@@ -311,4 +327,91 @@ export async function applySavedSkin(account: Account, id: string): Promise<Skin
   const skin = store.savedSkins.find((candidate) => candidate.id === id)
   if (!skin) throw new Error('Kayıtlı skin bulunamadı.')
   return uploadSkin(account, path.join(libraryDir(), skin.fileName), skin.variant)
+}
+
+
+/** The PNG bytes of a library skin, for exporting it. */
+export async function savedSkinBuffer(id: string): Promise<{ buffer: Buffer; name: string }> {
+  const skin = store.savedSkins.find((candidate) => candidate.id === id)
+  if (!skin) throw new Error('Kayıtlı skin bulunamadı.')
+  return { buffer: await fsp.readFile(path.join(libraryDir(), skin.fileName)), name: skin.name }
+}
+
+// --- history of skins put on accounts --------------------------------------
+
+/** Enough to scroll back through months of changes without growing forever. */
+const HISTORY_LIMIT = 60
+
+function historyDir(): string {
+  return path.join(app.getPath('userData'), 'skin-history')
+}
+
+export function skinHistory(): SkinHistoryEntry[] {
+  return store.skinHistory
+}
+
+/**
+ * Records the skin now on the account. The texture is downloaded from Mojang
+ * after the change rather than taken from what was sent, so a url or a reset
+ * is recorded exactly as the game will show it.
+ */
+export async function recordSkinHistory(
+  account: Account,
+  info: SkinInfo,
+  source: SkinHistoryEntry['source']
+): Promise<void> {
+  if (!info.skinUrl) return
+  const texture = await textureDataUrl(info.skinUrl)
+  const buffer = Buffer.from(texture.dataUrl.split(',')[1], 'base64')
+
+  const id = randomUUID()
+  const fileName = `${id}.png`
+  await fsp.mkdir(historyDir(), { recursive: true })
+  await fsp.writeFile(path.join(historyDir(), fileName), buffer)
+
+  const dropped = store.addSkinHistory(
+    {
+      id,
+      accountId: account.id,
+      accountName: account.name,
+      variant: info.variant,
+      fileName,
+      source,
+      appliedAt: Date.now()
+    },
+    HISTORY_LIMIT
+  )
+  await Promise.all(dropped.map((entry) => fsp.rm(path.join(historyDir(), entry.fileName), { force: true })))
+}
+
+function historyEntry(id: string): SkinHistoryEntry {
+  const entry = store.skinHistory.find((candidate) => candidate.id === id)
+  if (!entry) throw new Error('Geçmişteki skin bulunamadı.')
+  return entry
+}
+
+export async function historyBuffer(id: string): Promise<Buffer> {
+  return fsp.readFile(path.join(historyDir(), historyEntry(id).fileName))
+}
+
+export async function historyTexture(id: string): Promise<Texture> {
+  const buffer = await historyBuffer(id)
+  return { dataUrl: `data:image/png;base64,${buffer.toString('base64')}`, ...pngSize(buffer) }
+}
+
+export function historyVariant(id: string): SkinVariant {
+  return historyEntry(id).variant
+}
+
+export async function removeHistoryEntry(id: string): Promise<SkinHistoryEntry[]> {
+  const entry = store.skinHistory.find((candidate) => candidate.id === id)
+  if (entry) await fsp.rm(path.join(historyDir(), entry.fileName), { force: true })
+  return store.removeSkinHistory(id)
+}
+
+/** Forgets every recorded skin and deletes their copies. */
+export async function clearSkinHistory(): Promise<SkinHistoryEntry[]> {
+  store.clearSkinHistory()
+  await fsp.rm(historyDir(), { recursive: true, force: true })
+  return []
 }

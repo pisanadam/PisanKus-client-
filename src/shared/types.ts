@@ -314,6 +314,19 @@ export interface SavedSkin {
   addedAt: number
 }
 
+/** One skin the launcher put on an account, kept so it can be found again. */
+export interface SkinHistoryEntry {
+  id: string
+  accountId: string
+  accountName: string
+  variant: 'classic' | 'slim'
+  /** File name inside the launcher's `skin-history` folder. */
+  fileName: string
+  /** Where the skin came from, for the label under it. */
+  source: 'file' | 'url' | 'library' | 'editor' | 'history' | 'reset'
+  appliedAt: number
+}
+
 export type UpdateStatus =
   | { state: 'idle' }
   | { state: 'checking' }
