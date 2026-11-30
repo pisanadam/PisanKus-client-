@@ -69,6 +69,12 @@ export interface Account {
   refreshToken: string
   /** Platform this account signed in through; renewals must use the same one. */
   authMode: AuthMode
+  /**
+   * An account added with only a name, without signing in to Microsoft. It
+   * launches the game in offline mode: single-player and servers with
+   * `online-mode=false` work, Microsoft-authenticated servers and skins do not.
+   */
+  offline?: boolean
   skinUrl?: string
   capeId?: string
   addedAt: number

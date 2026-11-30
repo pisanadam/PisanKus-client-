@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': '重锤的三维模型',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': '把重锤放低——不挡屏幕',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': '为 pisanpvp 等 PvP 服务器准备的 Fabric 包：降低延迟和掉帧的性能模组，以及为 crystal、mace 等 PvP 套装准备的材质包。材质包只安装不启用，用哪个由你在游戏里选。',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': '材质包安装到配置的 resourcepacks 文件夹，不会自动启用：在游戏里的 选项 → 资源包 中选一个。包里的模组不会取消攻击延迟，也不会代替你操作；那类模组在多数 PvP 服务器上是被禁止的。'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': '材质包安装到配置的 resourcepacks 文件夹，不会自动启用：在游戏里的 选项 → 资源包 中选一个。包里的模组不会取消攻击延迟，也不会代替你操作；那类模组在多数 PvP 服务器上是被禁止的。',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': '添加 Microsoft 账户或离线账户并在它们之间切换',
+  'Microsoft hesabı': 'Microsoft 账户',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': '使用拥有 Minecraft: Java Edition 的账户登录',
+  'Çevrimdışı hesap': '离线账户',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': '无需登录，使用任意用户名游玩',
+  'Çevrimdışı hesap ekle': '添加离线账户',
+  'Çevrimdışı hesapla devam et': '使用离线账户继续',
+  'Kullanıcı adı': '用户名',
+  'Ekle': '添加',
+  '{name} çevrimdışı hesabı eklendi.': '已添加离线账户 {name}。',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '3–16 个字符；仅限字母、数字和下划线。',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': '离线账户可以游玩单人世界和离线模式（online-mode=false）的服务器。无法加入需要 Microsoft 验证的服务器，也无法更换皮肤。',
+  'Çevrimdışı hesaplarda skin değiştirilemez': '离线账户无法更换皮肤',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': '皮肤和披风仅适用于 Microsoft 账户。',
 }
 
 export default table

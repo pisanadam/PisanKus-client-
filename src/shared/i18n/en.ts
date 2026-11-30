@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': 'A 3D model for the mace',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': 'Lowers the mace — it stays out of your view',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'A Fabric pack for pisanpvp and other PvP servers: performance mods that cut latency and frame drops, plus texture packs made for PvP kits including crystal and mace. The texture packs are installed but left off; you pick the one you want in game.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Texture packs are installed into the profile’s resourcepacks folder and are not switched on by themselves: pick one in game under Options → Resource Packs. The mods in this pack do not remove hit delays and do not play for you; mods like that are banned on most PvP servers.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Texture packs are installed into the profile’s resourcepacks folder and are not switched on by themselves: pick one in game under Options → Resource Packs. The mods in this pack do not remove hit delays and do not play for you; mods like that are banned on most PvP servers.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'Add Microsoft or offline accounts and switch between them',
+  'Microsoft hesabı': 'Microsoft account',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'Sign in with the account that owns Minecraft: Java Edition',
+  'Çevrimdışı hesap': 'Offline account',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': 'Play with any username, without signing in',
+  'Çevrimdışı hesap ekle': 'Add offline account',
+  'Çevrimdışı hesapla devam et': 'Continue with an offline account',
+  'Kullanıcı adı': 'Username',
+  'Ekle': 'Add',
+  '{name} çevrimdışı hesabı eklendi.': 'Offline account {name} added.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '3–16 characters; letters, digits and underscores only.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': 'An offline account can play single-player worlds and servers in offline mode (online-mode=false). It cannot join servers that require Microsoft authentication, and its skin cannot be changed.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': 'Offline accounts cannot change skins',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': 'Skins and capes are only available on Microsoft accounts.',
 }
 
 export default table

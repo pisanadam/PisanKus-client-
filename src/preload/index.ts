@@ -41,6 +41,8 @@ export interface PublicAccount {
   capeId?: string
   addedAt: number
   expired: boolean
+  /** Added with only a name; launches without a Microsoft session. */
+  offline?: boolean
 }
 
 export interface Texture {
@@ -148,6 +150,7 @@ const api = {
   auth: {
     list: (): Promise<{ accounts: PublicAccount[]; activeId?: string }> => ipcRenderer.invoke('auth:list'),
     signIn: (): Promise<PublicAccount> => ipcRenderer.invoke('auth:signIn'),
+    addOffline: (name: string): Promise<PublicAccount> => ipcRenderer.invoke('auth:addOffline', name),
     refresh: (accountId: string): Promise<PublicAccount> => ipcRenderer.invoke('auth:refresh', accountId),
     setActive: (accountId: string): Promise<PublicAccount> => ipcRenderer.invoke('auth:setActive', accountId),
     remove: (accountId: string): Promise<PublicAccount[]> => ipcRenderer.invoke('auth:remove', accountId)

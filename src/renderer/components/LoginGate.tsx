@@ -1,12 +1,16 @@
+import { useState } from 'react'
 import { useApp } from '../state/AppContext'
+import { OfflineAccountDialog } from './OfflineAccountDialog'
 import { t } from '../../shared/i18n'
 
 /**
- * Microsoft sign-in is mandatory: nothing else in the launcher renders until an
- * account with a valid Minecraft entitlement is connected.
+ * Nothing else in the launcher renders until an account exists: either a
+ * Microsoft account with a Minecraft entitlement, or an offline one that only
+ * carries a player name.
  */
 export function LoginGate(): JSX.Element {
   const { signIn, signingIn, authError } = useApp()
+  const [offline, setOffline] = useState(false)
 
   return (
     <div className="gate">
@@ -41,10 +45,15 @@ export function LoginGate(): JSX.Element {
           )}
         </button>
 
+        <button className="btn" onClick={() => setOffline(true)} disabled={signingIn}>
+          {t('Çevrimdışı hesapla devam et')}
+        </button>
+
         <p className="faint">
           {t('Oturum bilgileriniz yalnızca cihazınızda saklanır. PisanKus Client hiçbir veriyi kendi sunucularına göndermez.')}
         </p>
       </div>
+      {offline && <OfflineAccountDialog onClose={() => setOffline(false)} />}
     </div>
   )
 }

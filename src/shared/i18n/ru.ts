@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': 'Трёхмерная модель булавы',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': 'Опускает булаву — не закрывает экран',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'Сборка Fabric для pisanpvp и других PvP-серверов: моды, снижающие задержку и просадки кадров, и наборы текстур под PvP-киты, включая crystal и mace. Наборы текстур устанавливаются, но не включаются — нужный вы выбираете в игре.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Наборы текстур устанавливаются в папку resourcepacks профиля и сами не включаются: выберите один в игре, Настройки → Наборы текстур. Моды сборки не убирают задержку удара и не играют за вас — такие моды запрещены на большинстве PvP-серверов.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Наборы текстур устанавливаются в папку resourcepacks профиля и сами не включаются: выберите один в игре, Настройки → Наборы текстур. Моды сборки не убирают задержку удара и не играют за вас — такие моды запрещены на большинстве PvP-серверов.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'Добавляйте аккаунты Microsoft или офлайн-аккаунты и переключайтесь между ними',
+  'Microsoft hesabı': 'Аккаунт Microsoft',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'Войдите в аккаунт, которому принадлежит Minecraft: Java Edition',
+  'Çevrimdışı hesap': 'Офлайн-аккаунт',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': 'Играйте под любым ником без входа',
+  'Çevrimdışı hesap ekle': 'Добавить офлайн-аккаунт',
+  'Çevrimdışı hesapla devam et': 'Продолжить с офлайн-аккаунтом',
+  'Kullanıcı adı': 'Имя пользователя',
+  'Ekle': 'Добавить',
+  '{name} çevrimdışı hesabı eklendi.': 'Офлайн-аккаунт {name} добавлен.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '3–16 символов; только буквы, цифры и подчёркивания.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': 'С офлайн-аккаунтом можно играть в одиночных мирах и на серверах в офлайн-режиме (online-mode=false). На серверы с проверкой Microsoft зайти нельзя, и скин изменить нельзя.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': 'У офлайн-аккаунтов нельзя менять скин',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': 'Скины и плащи доступны только для аккаунтов Microsoft.',
 }
 
 export default table

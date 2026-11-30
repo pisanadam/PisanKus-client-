@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': 'مدل سه‌بعدی گُرز',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': 'گُرز را پایین می‌آورد تا صفحه را نپوشاند',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'بسته‌ی Fabric برای pisanpvp و دیگر سرورهای PvP: مادهایی که تأخیر و افت فریم را کم می‌کنند، به‌همراه بسته‌های بافت آماده برای کیت‌های PvP از جمله crystal و mace. بسته‌های بافت نصب می‌شوند ولی روشن نمی‌شوند؛ انتخاب با شماست، داخل بازی.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'بسته‌های بافت در پوشه‌ی resourcepacks پروفایل نصب می‌شوند و خودبه‌خود فعال نمی‌شوند: داخل بازی از تنظیمات → بسته‌های منابع یکی را انتخاب کنید. مادهای این بسته تأخیر ضربه را حذف نمی‌کنند و به‌جای شما بازی نمی‌کنند؛ چنین مادهایی در بیشتر سرورهای PvP ممنوع‌اند.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'بسته‌های بافت در پوشه‌ی resourcepacks پروفایل نصب می‌شوند و خودبه‌خود فعال نمی‌شوند: داخل بازی از تنظیمات → بسته‌های منابع یکی را انتخاب کنید. مادهای این بسته تأخیر ضربه را حذف نمی‌کنند و به‌جای شما بازی نمی‌کنند؛ چنین مادهایی در بیشتر سرورهای PvP ممنوع‌اند.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'حساب‌های Microsoft یا آفلاین اضافه کنید و بین آن‌ها جابه‌جا شوید',
+  'Microsoft hesabı': 'حساب Microsoft',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'با حسابی که Minecraft: Java Edition را دارد وارد شوید',
+  'Çevrimdışı hesap': 'حساب آفلاین',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': 'بدون ورود، با هر نام کاربری که می‌خواهید بازی کنید',
+  'Çevrimdışı hesap ekle': 'افزودن حساب آفلاین',
+  'Çevrimdışı hesapla devam et': 'ادامه با حساب آفلاین',
+  'Kullanıcı adı': 'نام کاربری',
+  'Ekle': 'افزودن',
+  '{name} çevrimdışı hesabı eklendi.': 'حساب آفلاین {name} اضافه شد.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '۳ تا ۱۶ نویسه؛ فقط حروف، ارقام و زیرخط.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': 'با حساب آفلاین می‌توانید در دنیاهای تک‌نفره و سرورهای حالت آفلاین (online-mode=false) بازی کنید. ورود به سرورهایی که احراز هویت Microsoft می‌خواهند ممکن نیست و اسکین قابل تغییر نیست.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': 'در حساب‌های آفلاین نمی‌توان اسکین را تغییر داد',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': 'اسکین و شنل فقط برای حساب‌های Microsoft در دسترس است.',
 }
 
 export default table

@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': 'Gürz üçün üçölçülü model',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': 'Gürzü aşağı çəkir — ekranı bağlamır',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'pisanpvp və digər PvP serverləri üçün Fabric paketi: gecikməni və kadr düşməsini azaldan modlar, üstəgəl crystal və gürz daxil PvP kitləri üçün hazırlanmış tekstura paketləri. Tekstura paketləri quraşdırılır, lakin aktiv olmur; hansını istifadə edəcəyinizi oyunun içindən seçirsiniz.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Tekstura paketləri profilin resourcepacks qovluğuna quraşdırılır və özbaşına açılmır: oyunda Seçimlər → Resurs Paketləri bölməsindən birini seçin. Paketdəki modlar zərbə gecikməsini silən və ya sizin yerinizə oynayan modlar deyil; belə modlar PvP serverlərinin çoxunda qadağandır.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Tekstura paketləri profilin resourcepacks qovluğuna quraşdırılır və özbaşına açılmır: oyunda Seçimlər → Resurs Paketləri bölməsindən birini seçin. Paketdəki modlar zərbə gecikməsini silən və ya sizin yerinizə oynayan modlar deyil; belə modlar PvP serverlərinin çoxunda qadağandır.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'Microsoft və ya oflayn hesablar əlavə edib onlar arasında keçid edin',
+  'Microsoft hesabı': 'Microsoft hesabı',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'Minecraft: Java Edition sahibi olduğunuz hesabla daxil olun',
+  'Çevrimdışı hesap': 'Oflayn hesab',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': 'Daxil olmadan istədiyiniz istifadəçi adı ilə oynayın',
+  'Çevrimdışı hesap ekle': 'Oflayn hesab əlavə et',
+  'Çevrimdışı hesapla devam et': 'Oflayn hesabla davam et',
+  'Kullanıcı adı': 'İstifadəçi adı',
+  'Ekle': 'Əlavə et',
+  '{name} çevrimdışı hesabı eklendi.': '{name} oflayn hesabı əlavə edildi.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '3–16 simvol; yalnız hərf, rəqəm və alt xətt.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': 'Oflayn hesabla tək oyunçulu dünyalarda və oflayn rejimdəki (online-mode=false) serverlərdə oynaya bilərsiniz. Microsoft təsdiqi tələb edən serverlərə girmək və skini dəyişmək olmur.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': 'Oflayn hesablarda skin dəyişdirilə bilməz',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': 'Skin və plaş yalnız Microsoft hesablarında mövcuddur.',
 }
 
 export default table

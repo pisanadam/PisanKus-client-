@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': 'Gürz üçin üç ölçegli model',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': 'Gürzi aşak çekýär — ekrany bagşamaýar',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'pisanpvp we beýleki PvP serwerleri üçin Fabric paketi: gijigmegi we kadr düşmesini azaldýan modlar, şeýle hem crystal we gürz goşmak bilen PvP kitleri üçin taýýarlanan dokuma paketleri. Dokuma paketleri gurnalýar, emma açylmaýar; haýsysyny ulanjagyňyzy oýnuň içinden siz saýlaýarsyňyz.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Dokuma paketleri profiliň resourcepacks bukjasyna gurnalýar we öz-özünden açylmaýar: oýunda Sazlamalar → Çeşme paketleri bölüminden birini saýlaň. Paketdäki modlar urgy gijigmesini aýyrýan ýa-da siziň ýeriňize oýnaýan modlar däl; şeýle modlar PvP serwerleriniň köpüsinde gadagan.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Dokuma paketleri profiliň resourcepacks bukjasyna gurnalýar we öz-özünden açylmaýar: oýunda Sazlamalar → Çeşme paketleri bölüminden birini saýlaň. Paketdäki modlar urgy gijigmesini aýyrýan ýa-da siziň ýeriňize oýnaýan modlar däl; şeýle modlar PvP serwerleriniň köpüsinde gadagan.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'Microsoft ýa-da oflaýn hasaplary goşup, olaryň arasynda geçiň',
+  'Microsoft hesabı': 'Microsoft hasaby',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'Minecraft: Java Edition-a eýe bolan hasap bilen giriň',
+  'Çevrimdışı hesap': 'Oflaýn hasap',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': 'Girmezden, islän ulanyjy adyňyz bilen oýnaň',
+  'Çevrimdışı hesap ekle': 'Oflaýn hasap goş',
+  'Çevrimdışı hesapla devam et': 'Oflaýn hasap bilen dowam et',
+  'Kullanıcı adı': 'Ulanyjy ady',
+  'Ekle': 'Goş',
+  '{name} çevrimdışı hesabı eklendi.': '{name} oflaýn hasaby goşuldy.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '3–16 nyşan; diňe harplar, sanlar we aşaky çyzyk.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': 'Oflaýn hasap bilen ýeke oýunçy dünýälerinde we oflaýn tertipdäki (online-mode=false) serwerlerde oýnap bilersiňiz. Microsoft barlagyny talap edýän serwerlere girip bolmaýar we skini üýtgedip bolmaýar.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': 'Oflaýn hasaplarda skini üýtgedip bolmaýar',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': 'Skin we plaş diňe Microsoft hasaplarynda elýeterlidir.',
 }
 
 export default table

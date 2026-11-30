@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': '메이스 3D 모델',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': '메이스를 내려 화면을 가리지 않습니다',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'pisanpvp와 같은 PvP 서버를 위한 Fabric 묶음: 지연과 프레임 저하를 줄이는 최적화 모드에, crystal과 mace를 포함한 PvP 키트용 리소스팩을 더했습니다. 리소스팩은 설치되지만 켜지지 않으며, 어느 것을 쓸지는 게임에서 고릅니다.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': '리소스팩은 프로필의 resourcepacks 폴더에 설치되고 저절로 켜지지 않습니다. 게임에서 설정 → 리소스팩에서 하나를 고르세요. 이 묶음의 모드는 공격 지연을 없애거나 대신 플레이해 주는 모드가 아닙니다. 그런 모드는 대부분의 PvP 서버에서 금지됩니다.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': '리소스팩은 프로필의 resourcepacks 폴더에 설치되고 저절로 켜지지 않습니다. 게임에서 설정 → 리소스팩에서 하나를 고르세요. 이 묶음의 모드는 공격 지연을 없애거나 대신 플레이해 주는 모드가 아닙니다. 그런 모드는 대부분의 PvP 서버에서 금지됩니다.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'Microsoft 계정이나 오프라인 계정을 추가하고 전환할 수 있습니다',
+  'Microsoft hesabı': 'Microsoft 계정',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'Minecraft: Java Edition을 소유한 계정으로 로그인',
+  'Çevrimdışı hesap': '오프라인 계정',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': '로그인 없이 원하는 사용자 이름으로 플레이',
+  'Çevrimdışı hesap ekle': '오프라인 계정 추가',
+  'Çevrimdışı hesapla devam et': '오프라인 계정으로 계속',
+  'Kullanıcı adı': '사용자 이름',
+  'Ekle': '추가',
+  '{name} çevrimdışı hesabı eklendi.': '오프라인 계정 {name}을(를) 추가했습니다.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '3–16자; 영문, 숫자, 밑줄만 사용할 수 있습니다.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': '오프라인 계정으로는 싱글플레이 월드와 오프라인 모드(online-mode=false) 서버에서 플레이할 수 있습니다. Microsoft 인증이 필요한 서버에는 접속할 수 없으며 스킨도 바꿀 수 없습니다.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': '오프라인 계정은 스킨을 바꿀 수 없습니다',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': '스킨과 망토는 Microsoft 계정에서만 사용할 수 있습니다.',
 }
 
 export default table

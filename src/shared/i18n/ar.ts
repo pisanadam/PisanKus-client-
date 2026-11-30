@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': 'مجسم ثلاثي الأبعاد للصولجان',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': 'يُنزل الصولجان حتى لا يحجب الشاشة',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'حزمة Fabric لسيرفر pisanpvp وسيرفرات القتال الأخرى: مودات تقلّل التأخير وهبوط الإطارات، مع حزم مظاهر مُعدّة لأطقم القتال، منها الكريستال والصولجان. حزم المظاهر تُثبّت ولا تُفعّل؛ تختار ما تريده من داخل اللعبة.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'تُثبّت حزم المظاهر في مجلد resourcepacks الخاص بالملف الشخصي ولا تُفعّل من نفسها: اختر واحدة من داخل اللعبة عبر الخيارات → حزم الموارد. مودات الحزمة لا تلغي تأخير الضرب ولا تلعب بدلًا عنك؛ هذا النوع ممنوع في معظم سيرفرات القتال.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'تُثبّت حزم المظاهر في مجلد resourcepacks الخاص بالملف الشخصي ولا تُفعّل من نفسها: اختر واحدة من داخل اللعبة عبر الخيارات → حزم الموارد. مودات الحزمة لا تلغي تأخير الضرب ولا تلعب بدلًا عنك؛ هذا النوع ممنوع في معظم سيرفرات القتال.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'أضف حسابات Microsoft أو حسابات غير متصلة وبدّل بينها',
+  'Microsoft hesabı': 'حساب Microsoft',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'سجّل الدخول بالحساب الذي يملك Minecraft: Java Edition',
+  'Çevrimdışı hesap': 'حساب غير متصل',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': 'العب بأي اسم مستخدم دون تسجيل الدخول',
+  'Çevrimdışı hesap ekle': 'إضافة حساب غير متصل',
+  'Çevrimdışı hesapla devam et': 'المتابعة بحساب غير متصل',
+  'Kullanıcı adı': 'اسم المستخدم',
+  'Ekle': 'إضافة',
+  '{name} çevrimdışı hesabı eklendi.': 'تمت إضافة الحساب غير المتصل {name}.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': 'من 3 إلى 16 حرفًا؛ أحرف وأرقام وشرطة سفلية فقط.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': 'يمكن للحساب غير المتصل اللعب في عوالم اللاعب الفردي وعلى الخوادم في الوضع غير المتصل (online-mode=false). لا يمكنه دخول الخوادم التي تتطلب مصادقة Microsoft ولا تغيير المظهر.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': 'لا يمكن تغيير المظهر في الحسابات غير المتصلة',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': 'المظاهر والعباءات متاحة لحسابات Microsoft فقط.',
 }
 
 export default table

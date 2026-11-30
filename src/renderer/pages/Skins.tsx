@@ -23,7 +23,7 @@ export function Skins(): JSX.Element {
   const [pending, setPending] = useState<Pending | null>(null)
 
   const load = useCallback(async () => {
-    if (!activeAccount) return
+    if (!activeAccount || activeAccount.offline) return
     setLoading(true)
     try {
       const loaded = await api.skins.get(activeAccount.id)
@@ -64,6 +64,17 @@ export function Skins(): JSX.Element {
       <div className="page">
         <div className="empty">
           <div className="empty__title">{t('Hesap seçili değil')}</div>
+        </div>
+      </div>
+    )
+  }
+
+  if (activeAccount.offline) {
+    return (
+      <div className="page">
+        <div className="empty">
+          <div className="empty__title">{t('Çevrimdışı hesaplarda skin değiştirilemez')}</div>
+          <div className="muted">{t('Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.')}</div>
         </div>
       </div>
     )

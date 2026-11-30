@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': 'Ein 3D-Modell für die Keule',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': 'Senkt die Keule — sie verdeckt den Bildschirm nicht',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'Ein Fabric-Paket für pisanpvp und andere PvP-Server: Mods gegen Latenz und Framedrops, dazu Texturenpakete für PvP-Kits, Crystal und Keule inbegriffen. Die Texturenpakete werden installiert, aber nicht eingeschaltet — welches du nutzt, wählst du im Spiel.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Texturenpakete landen im Ordner resourcepacks des Profils und schalten sich nicht selbst ein: wähle eines im Spiel unter Optionen → Ressourcenpakete. Die Mods im Paket nehmen keine Schlagverzögerung weg und spielen nicht für dich; solche Mods sind auf den meisten PvP-Servern verboten.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Texturenpakete landen im Ordner resourcepacks des Profils und schalten sich nicht selbst ein: wähle eines im Spiel unter Optionen → Ressourcenpakete. Die Mods im Paket nehmen keine Schlagverzögerung weg und spielen nicht für dich; solche Mods sind auf den meisten PvP-Servern verboten.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'Microsoft- oder Offline-Konten hinzufügen und zwischen ihnen wechseln',
+  'Microsoft hesabı': 'Microsoft-Konto',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'Mit dem Konto anmelden, dem Minecraft: Java Edition gehört',
+  'Çevrimdışı hesap': 'Offline-Konto',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': 'Ohne Anmeldung mit einem beliebigen Benutzernamen spielen',
+  'Çevrimdışı hesap ekle': 'Offline-Konto hinzufügen',
+  'Çevrimdışı hesapla devam et': 'Mit einem Offline-Konto fortfahren',
+  'Kullanıcı adı': 'Benutzername',
+  'Ekle': 'Hinzufügen',
+  '{name} çevrimdışı hesabı eklendi.': 'Offline-Konto {name} hinzugefügt.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '3–16 Zeichen; nur Buchstaben, Ziffern und Unterstriche.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': 'Mit einem Offline-Konto kannst du Einzelspielerwelten und Server im Offline-Modus (online-mode=false) spielen. Server, die eine Microsoft-Anmeldung verlangen, sind nicht möglich, und der Skin kann nicht geändert werden.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': 'Offline-Konten können keinen Skin ändern',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': 'Skins und Umhänge gibt es nur für Microsoft-Konten.',
 }
 
 export default table

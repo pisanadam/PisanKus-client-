@@ -21,6 +21,7 @@ import { reauthError } from '../shared/authErrors'
 import { packById } from '../shared/curatedPack'
 import { defaultOptionsText, parseOptions, readOption } from '../shared/options'
 import * as auth from './auth/microsoft'
+import { createOfflineAccount } from './auth/offline'
 import * as curated from './content/curated'
 import * as install from './content/install'
 import * as modrinth from './content/modrinth'
@@ -361,9 +362,19 @@ export function registerIpc(
     return toPublic(account)
   })
 
+  handle('auth:addOffline', (name: string) => {
+    if (typeof name !== 'string') throw new Error('Kullanıcı adı geçersiz.')
+    const account = createOfflineAccount(name)
+    store.upsertAccount(account)
+    // A new name is added in order to play with it.
+    store.setActiveAccount(account.id)
+    return toPublic(account)
+  })
+
   handle('auth:refresh', async (accountId: string) => {
     const account = store.accounts.find((candidate) => candidate.id === accountId)
     if (!account) throw new Error('Hesap bulunamadı.')
+    if (account.offline) return toPublic(account)
     const renewed = await auth.refresh(account, store.settings.msClientId)
     store.upsertAccount(renewed)
     return toPublic(renewed)
@@ -726,7 +737,7 @@ export function registerIpc(
     }
 
     let valid = account
-    if (!offline) {
+    if (!offline && !account.offline) {
       try {
         valid = await auth.ensureValid(account, store.settings.msClientId)
         if (valid !== account) store.upsertAccount(valid)
@@ -1156,6 +1167,7 @@ export function registerIpc(
   const withAccount = async <R>(accountId: string, action: (account: Account) => Promise<R>): Promise<R> => {
     const account = store.accounts.find((candidate) => candidate.id === accountId)
     if (!account) throw new Error('Hesap bulunamadı.')
+    if (account.offline) throw new Error('Çevrimdışı hesaplarda skin ve pelerin değiştirilemez.')
     const valid = await auth.ensureValid(account, store.settings.msClientId)
     if (valid !== account) store.upsertAccount(valid)
     return action(valid)

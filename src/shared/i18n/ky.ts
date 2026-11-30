@@ -728,7 +728,21 @@ const table: Dictionary = {
   'Mace için üç boyutlu doku': 'Чукмардын үч өлчөмдүү модели',
   'Mace’i aşağı çeken doku — ekranı kapatmaz': 'Чукмарды ылдый түшүрөт — экранды тоспойт',
   'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.': 'pisanpvp жана башка PvP серверлери үчүн Fabric топтому: кечигүүнү жана кадр түшүүсүн азайткан моддор, ошондой эле crystal менен чукмарды кошо PvP киттерине даярдалган текстура топтомдору. Текстура топтомдору орнотулат, бирок күйгүзүлбөйт; кайсынысын колдонууну оюндун ичинде өзүңүз тандайсыз.',
-  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Текстура топтомдору профилдин resourcepacks папкасына орнотулат жана өзүнөн-өзү күйбөйт: оюнда Жөндөөлөр → Ресурс топтомдору бөлүмүнөн бирин тандаңыз. Топтомдогу моддор сокку кечигүүсүн алып салган же сиздин ордуңузга ойногон моддор эмес; ошондой моддор PvP серверлеринин көбүндө тыюу салынган.'
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.': 'Текстура топтомдору профилдин resourcepacks папкасына орнотулат жана өзүнөн-өзү күйбөйт: оюнда Жөндөөлөр → Ресурс топтомдору бөлүмүнөн бирин тандаңыз. Топтомдогу моддор сокку кечигүүсүн алып салган же сиздин ордуңузга ойногон моддор эмес; ошондой моддор PvP серверлеринин көбүндө тыюу салынган.',
+  'Microsoft veya çevrimdışı hesaplar ekleyip aralarında geçiş yapabilirsiniz': 'Microsoft же офлайн аккаунттарды кошуп, алардын ортосунда которулуңуз',
+  'Microsoft hesabı': 'Microsoft аккаунту',
+  'Minecraft: Java Edition sahibi olduğunuz hesapla oturum açın': 'Minecraft: Java Edition ээси болгон аккаунт менен кириңиз',
+  'Çevrimdışı hesap': 'Офлайн аккаунт',
+  'Oturum açmadan, istediğiniz kullanıcı adıyla oynayın': 'Кирбей эле, каалаган колдонуучу аты менен ойноңуз',
+  'Çevrimdışı hesap ekle': 'Офлайн аккаунт кошуу',
+  'Çevrimdışı hesapla devam et': 'Офлайн аккаунт менен улантуу',
+  'Kullanıcı adı': 'Колдонуучу аты',
+  'Ekle': 'Кошуу',
+  '{name} çevrimdışı hesabı eklendi.': '{name} офлайн аккаунту кошулду.',
+  '3–16 karakter; yalnızca harf, rakam ve alt çizgi.': '3–16 белги; тамга, сан жана астыңкы сызык гана.',
+  'Çevrimdışı hesapla tek oyunculu dünyalarda ve çevrimdışı moddaki (online-mode=false) sunucularda oynayabilirsiniz. Microsoft doğrulaması isteyen sunuculara girilemez ve skin değiştirilemez.': 'Офлайн аккаунт менен жалгыз оюнчу дүйнөлөрүндө жана офлайн режимдеги (online-mode=false) серверлерде ойноого болот. Microsoft текшерүүсүн талап кылган серверлерге кирүүгө жана скинди өзгөртүүгө болбойт.',
+  'Çevrimdışı hesaplarda skin değiştirilemez': 'Офлайн аккаунттарда скинди өзгөртүүгө болбойт',
+  'Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.': 'Скиндер жана плащтар Microsoft аккаунттарында гана бар.',
 }
 
 export default table
