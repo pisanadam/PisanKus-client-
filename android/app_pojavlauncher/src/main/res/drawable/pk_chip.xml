@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A toggle on the skin editor: tools, brush sizes, layers. Selected is the
+     desktop editor's accent-tinted state. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/_8sdp" />
+            <solid android:color="@color/accent_ripple" />
+            <stroke android:width="1dp" android:color="@color/accent" />
+        </shape>
+    </item>
+    <item>
+        <ripple android:color="@color/accent_ripple">
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/_8sdp" />
+                    <solid android:color="@color/surface" />
+                    <stroke android:width="1dp" android:color="@color/border_soft" />
+                </shape>
+            </item>
+        </ripple>
+    </item>
+</selector>

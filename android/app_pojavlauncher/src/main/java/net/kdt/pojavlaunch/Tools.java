@@ -1830,9 +1830,15 @@ public final class Tools {
         MinecraftAccount currentProfile = PojavProfile.getCurrentProfileContent(ctx, null);
         return currentProfile == null || currentProfile.isLocal();
     }
+    /**
+     * PisanKus: whether there is an account the launcher's features may be used
+     * with. Upstream counted Microsoft accounts only, which locked offline
+     * players out of installing, opening folders and creating profiles; offline
+     * accounts count too now. Demo accounts still do not.
+     */
     public static boolean hasOnlineProfile(){
         for (MinecraftAccount accountToCheck : getAllProfiles()) {
-            if (!accountToCheck.isLocal() && !accountToCheck.isDemo()) {
+            if (!accountToCheck.isDemo()) {
                 return true;
             }
         }

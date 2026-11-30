@@ -12,15 +12,12 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 
 /**
- * PisanKus change: the local ("offline") sign-in path is removed.
+ * The two ways to add an account, as on the desktop launcher: a Microsoft
+ * account, or an offline one that only carries a chosen player name.
  *
- * Upstream offers a second button here that creates an account from a typed
- * username, with no Mojang session behind it. PisanKus signs in through
- * Microsoft only and verifies the account owns Minecraft: Java Edition, so the
- * button is hidden and its fragment is never reachable.
- *
- * Hiding the view rather than deleting it from the layout keeps this diff small
- * against upstream, which matters every time the vendored copy is updated.
+ * PisanKus once hid the offline button; the desktop launcher gained offline
+ * accounts and the phone follows it, so the upstream button is back with a
+ * label of our own.
  */
 public class SelectAuthFragment extends Fragment {
     public static final String TAG = "AUTH_SELECT_FRAGMENT";
@@ -36,8 +33,8 @@ public class SelectAuthFragment extends Fragment {
 
         mMicrosoftButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG, null));
 
-        // No listener is attached: an unreachable button that still responds to
-        // taps would be worse than one that is simply not there.
-        mLocalButton.setVisibility(View.GONE);
+        mMicrosoftButton.setText(R.string.pisan_auth_microsoft);
+        mLocalButton.setText(R.string.pisan_auth_offline);
+        mLocalButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null));
     }
 }

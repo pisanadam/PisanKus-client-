@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The skin editor. Tools on the left, the canvas in the middle, settings on the
+  right — the desktop editor's arrangement, which suits a phone held sideways
+  the way the launcher is. The root is a FrameLayout so the colour picker can
+  slide in over everything.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/pk_editor_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/pk_ambient_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="@dimen/padding_medium">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/pk_editor_close"
+                android:layout_width="@dimen/_30sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:background="@drawable/pk_chip"
+                android:contentDescription="@string/pisan_editor_close"
+                android:src="@drawable/ic_arrow_back_white" />
+
+            <EditText
+                android:id="@+id/pk_editor_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/padding_medium"
+                android:layout_weight="1"
+                android:hint="@string/pisan_editor_name"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLength="64"
+                android:maxLines="1"
+                android:textColor="@color/primary_text" />
+
+            <Button
+                android:id="@+id/pk_editor_import"
+                style="@style/PisanKusSecondaryButton"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="@dimen/padding_small"
+                android:paddingHorizontal="@dimen/padding_medium"
+                android:text="@string/pisan_editor_import" />
+
+            <Button
+                android:id="@+id/pk_editor_export"
+                style="@style/PisanKusSecondaryButton"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="@dimen/padding_small"
+                android:paddingHorizontal="@dimen/padding_medium"
+                android:text="@string/pisan_editor_download" />
+
+            <Button
+                android:id="@+id/pk_editor_save"
+                style="@style/PisanKusSecondaryButton"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="@dimen/padding_small"
+                android:paddingHorizontal="@dimen/padding_medium"
+                android:text="@string/pisan_editor_save" />
+
+            <com.kdt.mcgui.MineButton
+                android:id="@+id/pk_editor_apply"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/padding_small"
+                android:paddingHorizontal="@dimen/padding_medium"
+                android:text="@string/pisan_editor_apply" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/padding_medium"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <ScrollView
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent">
+
+                <LinearLayout
+                    android:id="@+id/pk_editor_tools"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+
+            <net.kdt.pojavlaunch.PisanKusSkinEditorView
+                android:id="@+id/pk_editor_canvas"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="@dimen/padding_medium"
+                android:layout_weight="1"
+                android:background="@drawable/pk_card" />
+
+            <ScrollView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.55">
+
+                <LinearLayout
+                    android:id="@+id/pk_editor_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

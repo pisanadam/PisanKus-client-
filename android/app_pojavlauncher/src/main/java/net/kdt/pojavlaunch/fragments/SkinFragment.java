@@ -14,6 +14,7 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -21,6 +22,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import net.kdt.pojavlaunch.PisanKusSkinHistory;
 import net.kdt.pojavlaunch.PisanKusSkinLibrary;
 import net.kdt.pojavlaunch.PisanKusSkinPreview;
 import net.kdt.pojavlaunch.PisanKusSkins;
@@ -34,6 +36,7 @@ import net.kdt.pojavlaunch.value.MinecraftAccount;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,8 +69,14 @@ public class SkinFragment extends Fragment {
     private Button mSaveButton;
     private RecyclerView mLibraryList;
     private RecyclerView mCapesList;
+    private TextView mHistoryHint;
+    private Button mHistoryClear;
+    private View mCapesSection;
 
     private ActivityResultLauncher<Object> mPicker;
+    private ActivityResultLauncher<String> mExporter;
+    /** The bytes waiting for the save dialog to say where they go. */
+    private byte[] mExportPending;
     /**
      * A context that outlives the screen.
      *
@@ -83,11 +92,16 @@ public class SkinFragment extends Fragment {
     /** The picked or selected file, held until the player presses apply. */
     private byte[] mPending;
     private String mPendingName;
+    /** Where the pending skin came from, for its line in the history. */
+    private String mPendingSource = PisanKusSkinHistory.SOURCE_FILE;
     /** The account's current skin bytes, so it can be saved into the library. */
     private byte[] mCurrent;
 
     private final LibraryAdapter mLibraryAdapter = new LibraryAdapter();
     private final CapeAdapter mCapeAdapter = new CapeAdapter();
+    private final HistoryAdapter mHistoryAdapter = new HistoryAdapter();
+    /** False for offline accounts: the library and the editor work, Mojang does not. */
+    private boolean mOnline;
 
     public SkinFragment() {
         super(R.layout.fragment_pisan_skin);
@@ -97,6 +111,7 @@ public class SkinFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mPicker = registerForActivityResult(new OpenDocumentWithExtension("png"), this::onPicked);
+        mExporter = registerForActivityResult(new ActivityResultContracts.CreateDocument(), this::onExported);
     }
 
     @Override
@@ -120,6 +135,14 @@ public class SkinFragment extends Fragment {
         mCapesList = view.findViewById(R.id.pisan_skin_capes_list);
         mCapesList.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
         mCapesList.setAdapter(mCapeAdapter);
+        mCapesSection = view.findViewById(R.id.pisan_skin_capes_section);
+        mHistoryHint = view.findViewById(R.id.pisan_skin_history_hint);
+        mHistoryClear = view.findViewById(R.id.pisan_skin_history_clear);
+        RecyclerView historyList = view.findViewById(R.id.pisan_skin_history_list);
+        historyList.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
+        historyList.setAdapter(mHistoryAdapter);
+        mHistoryClear.setOnClickListener(v -> confirmClearHistory());
+        view.findViewById(R.id.pisan_skin_editor).setOnClickListener(v -> openEditor());
 
         mPickButton.setOnClickListener(v -> mPicker.launch(null));
         mApplyButton.setOnClickListener(v -> apply());
@@ -129,15 +152,25 @@ public class SkinFragment extends Fragment {
         mSaveButton.setEnabled(false);
 
         mAccount = PojavProfile.getCurrentProfileContent(requireContext(), null);
-        if (mAccount == null || mAccount.isLocal() || mAccount.isDemo()) {
-            // Changing a skin needs the account it belongs to; there is nothing
-            // useful this screen can do without one.
+        if (mAccount == null || mAccount.isDemo()) {
             Tools.hasNoOnlineProfileDialog(requireActivity());
             return;
         }
+        mOnline = !mAccount.isLocal();
         mUsername.setText(mAccount.username);
         reloadLibrary();
-        loadCurrent();
+        reloadHistory();
+        if (mOnline) {
+            loadCurrent();
+        } else {
+            // An offline account has no Mojang profile to put a skin on. The
+            // editor and the library still work, as on the desktop launcher.
+            mStatus.setText(R.string.pisan_skin_offline);
+            mApplyButton.setVisibility(View.GONE);
+            mResetButton.setVisibility(View.GONE);
+            mSaveButton.setVisibility(View.GONE);
+            mCapesSection.setVisibility(View.GONE);
+        }
     }
 
     /** Reads the account's active skin and capes, and shows them. */
@@ -225,9 +258,10 @@ public class SkinFragment extends Fragment {
                     if (!isAdded()) return;
                     mPending = png;
                     mPendingName = uri.getLastPathSegment();
+                    mPendingSource = PisanKusSkinHistory.SOURCE_FILE;
                     if (preview != null) mPreview.setImageBitmap(preview);
-                    mApplyButton.setEnabled(true);
-                    mStatus.setText(R.string.pisan_skin_picked);
+                    mApplyButton.setEnabled(mOnline);
+                    mStatus.setText(mOnline ? R.string.pisan_skin_picked : R.string.pisan_skin_offline);
                     reloadLibrary();
                 });
             } catch (Exception e) {
@@ -245,17 +279,218 @@ public class SkinFragment extends Fragment {
                     if (!isAdded()) return;
                     mPending = png;
                     mPendingName = entry.name + ".png";
+                    mPendingSource = PisanKusSkinHistory.SOURCE_LIBRARY;
                     mVariantGroup.check(PisanKusSkins.SLIM.equals(entry.variant)
                             ? R.id.pisan_skin_variant_slim
                             : R.id.pisan_skin_variant_classic);
                     if (preview != null) mPreview.setImageBitmap(preview);
-                    mApplyButton.setEnabled(true);
-                    mStatus.setText(R.string.pisan_skin_picked);
+                    mApplyButton.setEnabled(mOnline);
+                    mStatus.setText(mOnline ? R.string.pisan_skin_picked : R.string.pisan_skin_offline);
                 });
             } catch (Exception e) {
                 showError(e);
             }
         });
+    }
+
+    /** What a held library skin can do: the desktop shelf's hover buttons. */
+    private void libraryActions(PisanKusSkinLibrary.Entry entry) {
+        String[] actions = {
+                getString(R.string.pisan_editor_edit),
+                getString(R.string.pisan_editor_download),
+                getString(R.string.pisan_skin_delete_title)
+        };
+        new AlertDialog.Builder(requireContext())
+                .setTitle(entry.name)
+                .setItems(actions, (d, which) -> {
+                    try {
+                        if (which == 0) {
+                            edit(PisanKusSkinLibrary.bytes(mContext, entry), PisanKusSkins.SLIM.equals(entry.variant), entry.name);
+                        } else if (which == 1) {
+                            export(PisanKusSkinLibrary.bytes(mContext, entry), entry.name);
+                        } else {
+                            confirmDelete(entry);
+                        }
+                    } catch (Exception e) {
+                        showError(e);
+                    }
+                })
+                .show();
+    }
+
+    private void openEditor() {
+        if (mPending != null) {
+            edit(mPending, isSlimSelected(), mPendingName == null ? null : mPendingName.replaceAll("(?i)\\.png$", ""));
+        } else {
+            edit(mCurrent, isSlimSelected(), mCurrent == null ? null : mAccount.username);
+        }
+    }
+
+    private void edit(@Nullable byte[] png, boolean slim, @Nullable String name) {
+        Bundle args = new Bundle();
+        if (png != null) args.putByteArray(SkinEditorFragment.ARG_PNG, png);
+        args.putBoolean(SkinEditorFragment.ARG_SLIM, slim);
+        if (name != null) args.putString(SkinEditorFragment.ARG_NAME, name);
+        Tools.swapFragment(requireActivity(), SkinEditorFragment.class, SkinEditorFragment.TAG, args);
+    }
+
+    private void export(byte[] png, String name) {
+        mExportPending = png;
+        mExporter.launch(name.replaceAll("[\\\\/:*?\"<>|]+", "_") + ".png");
+    }
+
+    private void onExported(@Nullable Uri uri) {
+        byte[] png = mExportPending;
+        mExportPending = null;
+        if (uri == null || png == null) return;
+        try (OutputStream out = mContext.getContentResolver().openOutputStream(uri)) {
+            if (out == null) throw new Exception(getString(R.string.pisan_skin_file_open_failed));
+            out.write(png);
+            mStatus.setText(R.string.pisan_editor_downloaded);
+        } catch (Exception e) {
+            showError(e);
+        }
+    }
+
+    // ---------------------------------------------------------- history
+
+    private void reloadHistory() {
+        List<PisanKusSkinHistory.Entry> entries = PisanKusSkinHistory.list(mContext);
+        mHistoryAdapter.replace(entries);
+        mHistoryHint.setText(entries.isEmpty() ? R.string.pisan_history_empty : R.string.pisan_history_hint);
+        mHistoryClear.setEnabled(!entries.isEmpty());
+        mHistoryClear.setAlpha(entries.isEmpty() ? 0.4f : 1f);
+    }
+
+    private void historyActions(PisanKusSkinHistory.Entry entry) {
+        List<String> actions = new ArrayList<>();
+        List<Integer> ids = new ArrayList<>();
+        if (mOnline) {
+            actions.add(getString(R.string.pisan_history_restore));
+            ids.add(0);
+        }
+        actions.add(getString(R.string.pisan_editor_edit)); ids.add(1);
+        actions.add(getString(R.string.pisan_editor_save)); ids.add(2);
+        actions.add(getString(R.string.pisan_editor_download)); ids.add(3);
+        actions.add(getString(R.string.pisan_history_remove)); ids.add(4);
+        new AlertDialog.Builder(requireContext())
+                .setTitle(sourceLabel(entry.source))
+                .setItems(actions.toArray(new String[0]), (d, which) -> {
+                    try {
+                        byte[] png = PisanKusSkinHistory.bytes(mContext, entry);
+                        boolean slim = PisanKusSkins.SLIM.equals(entry.variant);
+                        switch (ids.get(which)) {
+                            case 0:
+                                mPending = png;
+                                mPendingName = "skin.png";
+                                mPendingSource = PisanKusSkinHistory.SOURCE_HISTORY;
+                                mVariantGroup.check(slim ? R.id.pisan_skin_variant_slim : R.id.pisan_skin_variant_classic);
+                                apply();
+                                break;
+                            case 1:
+                                edit(png, slim, entry.accountName);
+                                break;
+                            case 2:
+                                PisanKusSkinLibrary.add(mContext, png, entry.accountName, entry.variant);
+                                reloadLibrary();
+                                mStatus.setText(R.string.pisan_editor_saved);
+                                break;
+                            case 3:
+                                export(png, "skin-" + entry.accountName);
+                                break;
+                            default:
+                                PisanKusSkinHistory.remove(mContext, entry);
+                                reloadHistory();
+                        }
+                    } catch (Exception e) {
+                        showError(e);
+                    }
+                })
+                .show();
+    }
+
+    private void confirmClearHistory() {
+        int count = mHistoryAdapter.getItemCount();
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pisan_history_clear)
+                .setMessage(getResources().getQuantityString(R.plurals.pisan_history_clear_message, count, count))
+                .setPositiveButton(R.string.pisan_history_clear_confirm, (d, w) -> {
+                    PisanKusSkinHistory.clear(mContext);
+                    reloadHistory();
+                    mStatus.setText(R.string.pisan_history_cleared);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String sourceLabel(String source) {
+        switch (source) {
+            case PisanKusSkinHistory.SOURCE_LIBRARY: return getString(R.string.pisan_history_source_library);
+            case PisanKusSkinHistory.SOURCE_EDITOR: return getString(R.string.pisan_history_source_editor);
+            case PisanKusSkinHistory.SOURCE_HISTORY: return getString(R.string.pisan_history_source_history);
+            case PisanKusSkinHistory.SOURCE_RESET: return getString(R.string.pisan_history_source_reset);
+            default: return getString(R.string.pisan_history_source_file);
+        }
+    }
+
+    private class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Holder> {
+        private final List<PisanKusSkinHistory.Entry> mItems = new ArrayList<>();
+
+        void replace(List<PisanKusSkinHistory.Entry> items) {
+            mItems.clear();
+            mItems.addAll(items);
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new Holder(LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.pk_skin_item, parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            holder.bind(mItems.get(position));
+        }
+
+        @Override
+        public int getItemCount() {
+            return mItems.size();
+        }
+
+        class Holder extends RecyclerView.ViewHolder {
+            private final ImageView mImage;
+            private final TextView mName;
+
+            Holder(@NonNull View itemView) {
+                super(itemView);
+                mImage = itemView.findViewById(R.id.pk_skin_item_image);
+                mName = itemView.findViewById(R.id.pk_skin_item_name);
+            }
+
+            void bind(PisanKusSkinHistory.Entry entry) {
+                mName.setText(android.text.format.DateUtils.getRelativeTimeSpanString(entry.appliedAt));
+                mImage.setImageDrawable(null);
+                itemView.setOnClickListener(v -> historyActions(entry));
+                PojavApplication.sExecutorService.execute(() -> {
+                    try {
+                        byte[] png = PisanKusSkinHistory.bytes(mContext, entry);
+                        final Bitmap thumb = render(png, PisanKusSkins.SLIM.equals(entry.variant), THUMB_SCALE);
+                        if (thumb == null) return;
+                        Tools.runOnUiThread(() -> {
+                            int position = getBindingAdapterPosition();
+                            if (position >= 0 && position < mItems.size()
+                                    && mItems.get(position).id.equals(entry.id)) {
+                                mImage.setImageBitmap(thumb);
+                            }
+                        });
+                    } catch (Exception ignored) {
+                        // A thumbnail that will not render is not worth reporting.
+                    }
+                });
+            }
+        }
     }
 
     private void confirmDelete(PisanKusSkinLibrary.Entry entry) {
@@ -296,12 +531,14 @@ public class SkinFragment extends Fragment {
                 // The head shown next to the account is drawn from the old skin
                 // until it is fetched again.
                 mAccount.updateSkinFace();
+                PisanKusSkinHistory.record(mContext, mAccount.accessToken, mAccount.username, mPendingSource);
                 Tools.runOnUiThread(() -> {
                     if (!isAdded()) return;
                     mPending = null;
                     setBusy(false);
                     mApplyButton.setEnabled(false);
                     mStatus.setText(R.string.pisan_skin_applied);
+                    reloadHistory();
                 });
             } catch (Exception e) {
                 Tools.runOnUiThread(() -> setBusy(false));
@@ -336,12 +573,14 @@ public class SkinFragment extends Fragment {
             try {
                 PisanKusSkins.reset(mAccount.accessToken);
                 mAccount.updateSkinFace();
+                PisanKusSkinHistory.record(mContext, mAccount.accessToken, mAccount.username, PisanKusSkinHistory.SOURCE_RESET);
                 Tools.runOnUiThread(() -> {
                     if (!isAdded()) return;
                     setBusy(false);
                     mPending = null;
                     mApplyButton.setEnabled(false);
                     loadCurrent();
+                    reloadHistory();
                 });
             } catch (Exception e) {
                 Tools.runOnUiThread(() -> setBusy(false));
@@ -432,7 +671,7 @@ public class SkinFragment extends Fragment {
                 mImage.setImageDrawable(null);
                 itemView.setOnClickListener(v -> select(entry));
                 itemView.setOnLongClickListener(v -> {
-                    confirmDelete(entry);
+                    libraryActions(entry);
                     return true;
                 });
                 PojavApplication.sExecutorService.execute(() -> {

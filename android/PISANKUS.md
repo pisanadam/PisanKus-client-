@@ -58,8 +58,7 @@ bir daha güncellenemez.
 
 ## Durum
 
-Derleme yerelde ve CI'da geçiyor, paket kimliği `com.pisankus.client`, korsan
-giriş sökülü.
+Derleme yerelde ve CI'da geçiyor, paket kimliği `com.pisankus.client`.
 
 **Sodium.** Pisan Optimized kurulumu, Sodium'un bu launcher'da başlaması için
 gerekenleri kendisi ayarlıyor: Podium yaması, MobileGlues görüntüleyicisi ve

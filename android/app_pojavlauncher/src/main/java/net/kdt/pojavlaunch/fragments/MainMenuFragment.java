@@ -24,6 +24,7 @@ import androidx.fragment.app.Fragment;
 import com.kdt.mcgui.mcVersionSpinner;
 
 import net.kdt.pojavlaunch.CustomControlsActivity;
+import net.kdt.pojavlaunch.PisanKusServers;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
@@ -66,6 +67,7 @@ public class MainMenuFragment extends Fragment {
         mDiscordButton.setVisibility(View.GONE);
         view.findViewById(R.id.mods_button).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), PisanModsFragment.class, PisanModsFragment.TAG, null));
+        view.findViewById(R.id.servers_button).setOnClickListener(v -> showRecommendedServers());
         view.findViewById(R.id.skin_button).setOnClickListener(v -> {
             if (hasOnlineProfile()) {
                 Tools.swapFragment(requireActivity(), SkinFragment.class, SkinFragment.TAG, null);
@@ -111,6 +113,57 @@ public class MainMenuFragment extends Fragment {
             Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
             return true;
         });
+    }
+
+    /**
+     * The desktop launcher's recommended servers, for the selected profile. A
+     * server already on the profile's list is shown ticked and cannot be added
+     * twice; nothing is written until the player presses add.
+     */
+    private void showRecommendedServers() {
+        File gameDir = getCurrentProfileDirectory();
+        PisanKusServers.Server[] servers = PisanKusServers.RECOMMENDED;
+        String[] labels = new String[servers.length];
+        boolean[] present = new boolean[servers.length];
+        try {
+            List<String> existing = PisanKusServers.addresses(gameDir);
+            for (int i = 0; i < servers.length; i++) {
+                for (String address : existing) present[i] |= PisanKusServers.sameAddress(address, servers[i].address);
+            }
+        } catch (Exception e) {
+            Tools.showError(requireContext(), e);
+            return;
+        }
+        boolean[] chosen = new boolean[servers.length];
+        for (int i = 0; i < servers.length; i++) {
+            labels[i] = servers[i].name + "\n" + servers[i].address
+                    + (present[i] ? "  ✓ " + getString(R.string.pisan_servers_present) : "");
+            chosen[i] = !present[i];
+        }
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pisan_servers_title)
+                .setMultiChoiceItems(labels, chosen, (d, which, checked) -> {
+                    // A server already on the list stays as it is.
+                    if (present[which]) ((AlertDialog) d).getListView().setItemChecked(which, true);
+                    chosen[which] = checked || present[which];
+                })
+                .setPositiveButton(R.string.pisan_servers_add, (d, w) -> {
+                    int added = 0;
+                    try {
+                        for (int i = 0; i < servers.length; i++) {
+                            if (chosen[i] && !present[i] && PisanKusServers.add(gameDir, servers[i])) added++;
+                        }
+                        Toast.makeText(requireContext(), added == 0
+                                ? getString(R.string.pisan_servers_nothing)
+                                : getResources().getQuantityString(R.plurals.pisan_servers_added, added, added),
+                                Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        Tools.showError(requireContext(), e);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.show();
     }
 
     private File getCurrentProfileDirectory() {
