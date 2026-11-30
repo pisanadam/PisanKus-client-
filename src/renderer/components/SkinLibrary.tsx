@@ -15,6 +15,9 @@ export function SkinLibrary({
   currentVariant,
   busy,
   onApply,
+  onEdit,
+  canApply = true,
+  refreshKey,
   notify
 }: {
   /** The skin on the account right now, if it has a custom one. */
@@ -22,6 +25,12 @@ export function SkinLibrary({
   currentVariant: 'classic' | 'slim'
   busy: boolean
   onApply: (id: string) => void
+  /** Opens a saved skin in the editor. */
+  onEdit: (texture: Texture, skin: SavedSkin) => void
+  /** False for offline accounts: the shelf still works, applying does not. */
+  canApply?: boolean
+  /** Bumped by the page when something else (the editor) added a skin. */
+  refreshKey?: number
   notify: (message: unknown, kind?: 'info' | 'error') => void
 }): JSX.Element {
   const [skins, setSkins] = useState<SavedSkin[]>([])
@@ -30,7 +39,7 @@ export function SkinLibrary({
 
   useEffect(() => {
     void api.skins.saved().then(setSkins).catch(() => undefined)
-  }, [])
+  }, [refreshKey])
 
   const guard = async (action: () => Promise<SavedSkin[]>): Promise<void> => {
     setSaving(true)
@@ -91,8 +100,16 @@ export function SkinLibrary({
               key={skin.id}
               skin={skin}
               busy={busy || saving}
+              canApply={canApply}
               confirming={pendingRemove === skin.id}
               onApply={() => onApply(skin.id)}
+              onEdit={(texture) => onEdit(texture, skin)}
+              onExport={() =>
+                void api.skins
+                  .exportSaved(skin.id)
+                  .then((done) => done && notify(t('Skin indirildi.')))
+                  .catch((error) => notify(error, 'error'))
+              }
               onAskRemove={() => setPendingRemove(skin.id)}
               onCancelRemove={() => setPendingRemove(null)}
               onRemove={() => {
@@ -115,8 +132,11 @@ function stripExtension(fileName: string): string {
 function SavedSkinCard({
   skin,
   busy,
+  canApply,
   confirming,
   onApply,
+  onEdit,
+  onExport,
   onAskRemove,
   onCancelRemove,
   onRemove,
@@ -124,8 +144,11 @@ function SavedSkinCard({
 }: {
   skin: SavedSkin
   busy: boolean
+  canApply: boolean
   confirming: boolean
   onApply: () => void
+  onEdit: (texture: Texture) => void
+  onExport: () => void
   onAskRemove: () => void
   onCancelRemove: () => void
   onRemove: () => void
@@ -144,13 +167,17 @@ function SavedSkinCard({
       <button
         className="skin-shelf__art"
         style={texture ? headStyle(texture) : undefined}
-        disabled={busy}
-        title={t('{name} · uygulamak için tıklayın', { name: skin.name })}
-        onClick={onApply}
+        disabled={busy || (!canApply && !texture)}
+        title={
+          canApply
+            ? t('{name} · uygulamak için tıklayın', { name: skin.name })
+            : t('{name} · düzenlemek için tıklayın', { name: skin.name })
+        }
+        onClick={() => (canApply ? onApply() : texture && onEdit(texture))}
       >
         {!texture && <div className="spinner" />}
         <span className="skin-shelf__apply">
-          <Icon name="check" size={16} />
+          <Icon name={canApply ? 'check' : 'edit'} size={16} />
         </span>
       </button>
 
@@ -195,14 +222,35 @@ function SavedSkinCard({
           </button>
         </div>
       ) : (
-        <button
-          className="skin-shelf__remove"
-          aria-label={t('{name} skinini kaldır', { name: skin.name })}
-          disabled={busy}
-          onClick={onAskRemove}
-        >
-          <Icon name="trash" size={13} />
-        </button>
+        <div className="skin-shelf__actions">
+          <button
+            className="skin-shelf__action"
+            title={t('Editörde düzenle')}
+            aria-label={t('{name} skinini düzenle', { name: skin.name })}
+            disabled={busy || !texture}
+            onClick={() => texture && onEdit(texture)}
+          >
+            <Icon name="edit" size={12} />
+          </button>
+          <button
+            className="skin-shelf__action"
+            title={t('PNG olarak indir')}
+            aria-label={t('{name} skinini indir', { name: skin.name })}
+            disabled={busy}
+            onClick={onExport}
+          >
+            <Icon name="download" size={12} />
+          </button>
+          <button
+            className="skin-shelf__action skin-shelf__action--danger"
+            title={t('Sil')}
+            aria-label={t('{name} skinini kaldır', { name: skin.name })}
+            disabled={busy}
+            onClick={onAskRemove}
+          >
+            <Icon name="trash" size={12} />
+          </button>
+        </div>
       )}
     </div>
   )

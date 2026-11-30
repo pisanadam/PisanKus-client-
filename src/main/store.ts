@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import type { Account, Profile, SavedSkin, Settings } from '../shared/types'
+import type { Account, Profile, SavedSkin, Settings, SkinHistoryEntry } from '../shared/types'
 import { encryptionStatus, protect, reveal } from './secrets'
 
 interface Database {
@@ -11,6 +11,7 @@ interface Database {
   accounts: Account[]
   activeAccountId?: string
   savedSkins: SavedSkin[]
+  skinHistory?: SkinHistoryEntry[]
 }
 
 // Minecraft's own launcher client id. It lives on the legacy MSA platform, not
@@ -153,7 +154,8 @@ class Store {
             refreshToken: reveal(account.refreshToken) ?? ''
           })),
           activeAccountId: parsed.activeAccountId,
-          savedSkins: parsed.savedSkins ?? []
+          savedSkins: parsed.savedSkins ?? [],
+          skinHistory: parsed.skinHistory ?? []
         }
       } catch {
         // Unreadable. Keep it for support, then try yesterday's copy before
@@ -282,6 +284,30 @@ class Store {
     if (skin) skin.name = name
     this.save()
     return this.data.savedSkins
+  }
+
+  /** Newest first. */
+  get skinHistory(): SkinHistoryEntry[] {
+    return this.data.skinHistory ?? []
+  }
+
+  /** Adds an entry and returns the ones that fell off the end. */
+  addSkinHistory(entry: SkinHistoryEntry, limit: number): SkinHistoryEntry[] {
+    const all = [entry, ...this.skinHistory]
+    this.data.skinHistory = all.slice(0, limit)
+    this.save()
+    return all.slice(limit)
+  }
+
+  removeSkinHistory(id: string): SkinHistoryEntry[] {
+    this.data.skinHistory = this.skinHistory.filter((entry) => entry.id !== id)
+    this.save()
+    return this.data.skinHistory
+  }
+
+  clearSkinHistory(): void {
+    this.data.skinHistory = []
+    this.save()
   }
 
   get accounts(): Account[] {

@@ -69,6 +69,12 @@ export interface Account {
   refreshToken: string
   /** Platform this account signed in through; renewals must use the same one. */
   authMode: AuthMode
+  /**
+   * An account added with only a name, without signing in to Microsoft. It
+   * launches the game in offline mode: single-player and servers with
+   * `online-mode=false` work, Microsoft-authenticated servers and skins do not.
+   */
+  offline?: boolean
   skinUrl?: string
   capeId?: string
   addedAt: number
@@ -306,6 +312,19 @@ export interface SavedSkin {
   /** File name inside the launcher's `skins` folder. */
   fileName: string
   addedAt: number
+}
+
+/** One skin the launcher put on an account, kept so it can be found again. */
+export interface SkinHistoryEntry {
+  id: string
+  accountId: string
+  accountName: string
+  variant: 'classic' | 'slim'
+  /** File name inside the launcher's `skin-history` folder. */
+  fileName: string
+  /** Where the skin came from, for the label under it. */
+  source: 'file' | 'url' | 'library' | 'editor' | 'history' | 'reset'
+  appliedAt: number
 }
 
 export type UpdateStatus =

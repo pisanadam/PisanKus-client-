@@ -245,13 +245,16 @@ export async function launch(context: LaunchContext): Promise<GameSession> {
     const patchedByLoader =
       (profile.loader === 'forge' || profile.loader === 'neoforge') && (await loaderPatchesClient(dataDir, versionId))
     const classpath = patchedByLoader ? libraries.classpath : [...libraries.classpath, clientJar]
+    // An offline account has no token even when the network is up.
+    const noSession = offline || account.offline === true
     const values: Record<string, string> = {
       auth_player_name: account.name,
       auth_uuid: account.id,
-      auth_access_token: offline ? '0' : account.accessToken,
-      auth_xuid: account.xuid ?? '',
-      auth_session: `token:${offline ? '0' : account.accessToken}:${account.id}`,
-      user_type: 'msa',
+      auth_access_token: noSession ? '0' : account.accessToken,
+      auth_xuid: account.offline ? '' : account.xuid ?? '',
+      auth_session: `token:${noSession ? '0' : account.accessToken}:${account.id}`,
+      // An offline account has no Microsoft identity to claim.
+      user_type: account.offline ? 'legacy' : 'msa',
       user_properties: '{}',
       clientid: settings.msClientId,
       version_name: versionId,

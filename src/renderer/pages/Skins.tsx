@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import type { LocalSkin, SkinInfo } from '../../preload'
+import type { LocalSkin, SkinInfo, Texture } from '../../preload'
 import { Icon } from '../components/Icon'
+import { SkinEditor } from '../components/SkinEditor'
+import { SkinHistory } from '../components/SkinHistory'
 import { SkinLibrary } from '../components/SkinLibrary'
 import { SkinViewer } from '../components/SkinViewer'
 import { api } from '../lib/api'
@@ -21,9 +23,13 @@ export function Skins(): JSX.Element {
   const [variant, setVariant] = useState<'classic' | 'slim'>('classic')
   const [urlInput, setUrlInput] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
+  const [editor, setEditor] = useState<{ texture?: Texture; slim: boolean; name?: string } | null>(null)
+  /** Bumped whenever the library or the history may have changed elsewhere. */
+  const [refreshKey, setRefreshKey] = useState(0)
+  const bump = useCallback(() => setRefreshKey((value) => value + 1), [])
 
   const load = useCallback(async () => {
-    if (!activeAccount) return
+    if (!activeAccount || activeAccount.offline) return
     setLoading(true)
     try {
       const loaded = await api.skins.get(activeAccount.id)
@@ -49,6 +55,7 @@ export function Skins(): JSX.Element {
         setInfo(updated)
         setVariant(updated.variant)
         setPending(null)
+        bump()
         await refreshAccounts()
         notify(t('Skin güncellendi.'))
       }
@@ -64,6 +71,78 @@ export function Skins(): JSX.Element {
       <div className="page">
         <div className="empty">
           <div className="empty__title">{t('Hesap seçili değil')}</div>
+        </div>
+      </div>
+    )
+  }
+
+  if (editor) {
+    return (
+      <div className="page">
+        <SkinEditor
+          initial={editor.texture}
+          initialSlim={editor.slim}
+          initialName={editor.name}
+          onApplied={() => {
+            bump()
+            void load()
+            void refreshAccounts()
+          }}
+          onSaved={bump}
+          onClose={() => setEditor(null)}
+        />
+      </div>
+    )
+  }
+
+  /** Opens the editor on the account's current skin, or a template without one. */
+  const openEditor = async (): Promise<void> => {
+    try {
+      if (pending?.kind === 'file') {
+        setEditor({ texture: pending.file.texture, slim: variant === 'slim', name: pending.file.name.replace(/\.png$/i, '') })
+        return
+      }
+      const texture = info?.skinUrl ? await api.skins.texture(info.skinUrl) : undefined
+      setEditor({ texture, slim: variant === 'slim', name: texture ? activeAccount.name : undefined })
+    } catch (error) {
+      notify(error, 'error')
+      setEditor({ slim: variant === 'slim' })
+    }
+  }
+
+  const editorButton = (
+    <button className="btn btn--primary" onClick={() => void openEditor()}>
+      <Icon name="edit" size={16} />
+      {t('Skin editörü')}
+    </button>
+  )
+
+  if (activeAccount.offline) {
+    return (
+      <div className="page">
+        <header className="page__header">
+          <div>
+            <h1 className="page__title">{t('Skin')}</h1>
+            <p className="page__subtitle">
+              {t('Çevrimdışı hesaplarda skin değiştirilemez')} · {t('Skin ve pelerin yalnızca Microsoft hesaplarında kullanılabilir.')}
+            </p>
+          </div>
+          <div className="topbar__spacer" />
+          {editorButton}
+        </header>
+        <div className="stack" style={{ maxWidth: 760 }}>
+          <p className="faint">
+            {t('Editörde skin çizip kitaplığa kaydedebilir ya da PNG olarak indirebilirsiniz.')}
+          </p>
+          <SkinLibrary
+            currentVariant={variant}
+            busy={busy}
+            notify={notify}
+            canApply={false}
+            refreshKey={refreshKey}
+            onApply={() => undefined}
+            onEdit={(texture, skin) => setEditor({ texture, slim: skin.variant === 'slim', name: skin.name })}
+          />
         </div>
       </div>
     )
@@ -89,6 +168,8 @@ export function Skins(): JSX.Element {
             {t('{name} · seçtiğiniz skini önce burada görün, sonra uygulayın', { name: activeAccount.name })}
           </p>
         </div>
+        <div className="topbar__spacer" />
+        {editorButton}
       </header>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) minmax(320px, 420px)', gap: 22 }}>
@@ -120,7 +201,21 @@ export function Skins(): JSX.Element {
             currentVariant={variant}
             busy={busy}
             notify={notify}
+            refreshKey={refreshKey}
             onApply={(id) => void mutate(() => api.skins.applySaved(activeAccount.id, id))}
+            onEdit={(texture, skin) => setEditor({ texture, slim: skin.variant === 'slim', name: skin.name })}
+          />
+
+          <SkinHistory
+            busy={busy}
+            canApply
+            refreshKey={refreshKey}
+            notify={notify}
+            onSaved={bump}
+            onApply={(id) => void mutate(() => api.skins.applyHistory(activeAccount.id, id))}
+            onEdit={(texture, entry) =>
+              setEditor({ texture, slim: entry.variant === 'slim', name: `${entry.accountName} skin` })
+            }
           />
         </div>
 

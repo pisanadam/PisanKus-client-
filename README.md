@@ -1,7 +1,7 @@
 # PisanKus Client
 
 Modern arayüzlü, açık kaynak bir Minecraft: Java Edition launcher'ı. Modrinth içeriklerini doğrudan
-profillerine kurar, skin ve pelerin yönetimi sunar, Microsoft oturumunu zorunlu tutar.
+profillerine kurar, skin editörü ve pelerin yönetimi sunar; Microsoft ya da çevrimdışı hesapla oynanır.
 
 <p align="center">
   <a href="https://pisanadam.github.io/PisanKus-client-/"><strong>İndirme sayfası →</strong></a>
@@ -24,6 +24,15 @@ profillerine kurar, skin ve pelerin yönetimi sunar, Microsoft oturumunu zorunlu
   bilgisayarda aynı resim.
 - **3B skin değiştirici** — Skin yükle, bağlantıdan uygula, klasik/ince model seç, pelerin değiştir. Model saf
   CSS 3D ile çizilir, sürüklenerek döndürülebilir.
+- **Skin editörü** — İç ve dış katmanı doğrudan 3B model üzerinde ya da düz doku üzerinde boya. Kalem, silgi,
+  renk seçici, boya kovası, doku fırçası, açıklaştır/koyulaştır, ayna modu, geri al/yinele. Kafa, gövde, kol ve
+  bacakların iç/dış katman parçaları tek tek gizlenebilir. PNG içe aktar, kitaplığa kaydet, indir ya da hesaba
+  uygula.
+- **Skin geçmişi ve kitaplık** — Hesaba uygulanan her skin geçmişte saklanır; geri dönülebilir, indirilebilir,
+  editörde açılabilir ya da tek tuşla sıfırlanabilir. Kitaplıktaki skinler de indirilebilir, düzenlenebilir,
+  silinebilir.
+- **Çevrimdışı hesap** — Microsoft oturumu açmadan istediğin kullanıcı adıyla tek oyunculu ya da
+  `online-mode=false` sunucularda oyna.
 - **Otomatik Java** — Sistemdeki JVM'leri tarar; sürümün gerektirdiği Java yoksa Eclipse Temurin runtime'ını
   indirir. İstenirse her profile ayrı Java ve pencere çözünürlüğü atanabilir.
 - **Yükleyiciler** — Vanilla, Fabric, Quilt, NeoForge, Forge, OptiFine.
