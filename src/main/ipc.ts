@@ -23,6 +23,7 @@ import { packById } from '../shared/curatedPack'
 import { defaultOptionsText, parseOptions, readOption } from '../shared/options'
 import * as auth from './auth/microsoft'
 import { createOfflineAccount } from './auth/offline'
+import { refreshBundled } from './content/bundled'
 import * as curated from './content/curated'
 import * as install from './content/install'
 import * as modrinth from './content/modrinth'
@@ -713,6 +714,16 @@ export function registerIpc(
         .then(publishCrash)
         .catch((error) => reportAfterExit(`Çökme raporu hazırlanamadı: ${errorMessage(error)}`))
     }
+
+    // An old copy of the menu still works, so failing to renew it is no reason not to play.
+    await refreshBundled(profile).catch((error) =>
+      recordedLog({
+        profileId,
+        stream: 'launcher',
+        line: `Mod menüsü yenilenemedi: ${errorMessage(error)}`,
+        at: Date.now()
+      })
+    )
 
     // What the jars in `mods/` say about themselves, before the game gets a
     // chance to refuse them. Not a refusal of its own: the player may know

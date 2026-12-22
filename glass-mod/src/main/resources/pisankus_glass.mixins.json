@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.pisankus.glass.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "client": ["GameRendererMixin", "PostChainAccess", "PostPassAccess", "ScreenMixin", "ShaderManagerMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

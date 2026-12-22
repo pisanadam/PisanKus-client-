@@ -2,6 +2,7 @@ import { loaderApplies, type ContentKind } from '../../shared/types'
 import { packById, type CuratedPack, type PackMod } from '../../shared/curatedPack'
 import { store } from '../store'
 import { installContent, type ProgressReporter } from './install'
+import { installBundled } from './bundled'
 import * as modrinth from './modrinth'
 
 export interface PackReport {
@@ -198,6 +199,15 @@ async function installPack(
       installed.push({ name: entry.mod.name, role: entry.mod.role })
     } catch (error) {
       missing.push({ name: entry.mod.name, reason: error instanceof Error ? error.message : 'kurulamadı' })
+    }
+  }
+
+  for (const mod of pack.bundled ?? []) {
+    try {
+      if (await installBundled(profileId, mod)) installed.push({ name: mod.name, role: mod.role })
+      else missing.push({ name: mod.name, reason: 'Bu sürüme yayınlanmamış' })
+    } catch (error) {
+      missing.push({ name: mod.name, reason: error instanceof Error ? error.message : 'kurulamadı' })
     }
   }
 

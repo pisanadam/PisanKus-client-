@@ -205,7 +205,7 @@ test('the PvP pack carries the client features without the clash', () => {
 test('every sentence a pack shows has a translation', () => {
   const english = readFileSync('src/shared/i18n/en.ts', 'utf8')
   for (const pack of PACKS) {
-    const shown = [pack.summary, pack.note, ...pack.mods.map((mod) => mod.role)]
+    const shown = [pack.summary, pack.note, ...[...pack.mods, ...(pack.bundled ?? [])].map((mod) => mod.role)]
     for (const sentence of shown) {
       if (sentence) assert.ok(english.includes(`'${sentence}':`), `çevirisi yok: ${sentence}`)
     }

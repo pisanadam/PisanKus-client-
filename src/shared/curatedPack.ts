@@ -32,6 +32,14 @@ export interface PackMod {
   essential?: boolean
 }
 
+/** A mod that ships inside the launcher rather than on Modrinth, built from `glass-mod/`. */
+export interface BundledMod {
+  /** Start of the jar's file name in `resources/mods`. */
+  id: string
+  name: string
+  role: string
+}
+
 export interface CuratedPack {
   id: string
   name: string
@@ -59,6 +67,8 @@ export interface CuratedPack {
   /** Versions worth defaulting to, newest first. Others stay selectable. */
   recommended: { version: string; why: string }[]
   mods: PackMod[]
+  /** Installed after the rest, on the versions the launcher carries a build for. */
+  bundled?: BundledMod[]
   /** Extra sentence shown in the dialog, when the pack needs explaining. */
   note?: string
 }
@@ -252,13 +262,15 @@ const PVP: CuratedPack = {
     { slug: 'mace-fusion', name: 'Mace Fusion', role: 'Mace için üç boyutlu doku' },
     { slug: 'low-mace', name: 'Low Mace', role: 'Mace’i aşağı çeken doku — ekranı kapatmaz' }
   ],
+  bundled: [
+    { id: 'pisankus-glass', name: 'PisanKus Glass', role: 'Cam görünümlü mod menüsü — Sağ Shift ile açılır' }
+  ],
   note:
     'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde ' +
     'Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da ' +
     'yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır. ' +
-    'Lunar ve Feather tarzı özellikler AxolotlClient’tadır ve kapalı gelir: oyunda Sağ Shift → ' +
-    'Client Options’tan açın. Motion blur’u /mb komutuyla ayarlayın; AxolotlClient’ın kendi Motion Blur ' +
-    'ayarını 26.3’te açmayın, sizi sunucudan düşürür.'
+    'Lunar ve Feather tarzı özellikler oyunda Sağ Shift ile açılan mod menüsündedir ve kapalı gelir; ' +
+    'motion blur da oradan ayarlanır.'
 }
 
 export const PACKS: CuratedPack[] = [MODERN, PVP]

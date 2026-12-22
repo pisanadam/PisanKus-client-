@@ -1,0 +1,14 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+ext {
+    minecraft = '26.1.2'; minecraftRange = '~26.1.2-'; javaRelease = 25; axolotl = '3.2.3+26.1'
+    port = [
+        '//@26 ': '',
+        'com.mojang.renderpearl.api.buffers.': 'com.mojang.blaze3d.buffers.',
+        'minecraft.gameRenderer.mainRenderTarget()': 'minecraft.getMainRenderTarget()',
+        'minecraft.gui.setScreen(': 'minecraft.setScreen(',
+        'minecraft.gui.screen()': 'minecraft.screen',
+        '@Mixin(Gui.class)': '@Mixin(net.minecraft.client.Minecraft.class)'
+    ]
+    shaderHeader = 'in vec2 texCoord;\nout vec4 fragColor;'
+}
+apply from: '../version.gradle'

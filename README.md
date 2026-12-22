@@ -18,6 +18,8 @@ profillerine kurar, skin editörü ve pelerin yönetimi sunar; Microsoft ya da �
   filtreleme; zorunlu bağımlılıkların otomatik kurulumu. Hesap ya da API anahtarı gerekmez.
 - **Mod paketi kurulumu** — Modrinth `.mrpack` paketleri açılır, `overrides` içeriği uygulanır, profilin sürümü
   ve yükleyicisi pakete göre ayarlanır.
+- **PisanPvP Optimizet** — Performans modları ve Lunar/Feather tarzı özellikler tek pakette; oyunda Sağ Shift
+  ile açılan cam görünümlü mod menüsü ve ekran düzenleyici bize ait ([glass-mod](glass-mod/README.md)).
 - **Yerel içe aktarma** — Elindeki `.jar` / `.zip` dosyalarını ve dünya arşivlerini profile aktar.
 - **Simge düzenleyici** — Profil simgesini bir arka plan ve bir simge seçerek oluşturun. Şekiller görsel
   dosyası değil, birim karedeki geometri; aynı tablo Android'de de duruyor, yani telefonda yapılan simge
@@ -96,6 +98,8 @@ src/
 ├── renderer/                React arayüzü
 ├── shared/i18n/             Çeviri tabloları — anahtar, Türkçe metnin kendisi
 └── shared/types.ts          İki tarafın paylaştığı tipler
+glass-mod/                   Oyun içi mod menüsü (Fabric modu, ayrı Gradle projesi)
+resources/mods/              Onun derlenmiş jar’ları; launcher paketine buradan girer
 ```
 
 Erişim jetonları hiçbir zaman renderer'a geçmez; `ipc.ts` hesapları `PublicAccount` biçimine indirger.

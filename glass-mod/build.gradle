@@ -1,0 +1,11 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2' apply false
+}
+
+// `./gradlew ship`: builds every version and puts the jars where the launcher packages them from.
+tasks.register('ship', Sync) {
+    dependsOn subprojects.collect { "${it.path}:build" }
+    from(subprojects.collect { "${it.projectDir}/build/libs" }) { include "pisankus-glass-${mod_version}+mc*.jar" }
+    into '../resources/mods'
+}

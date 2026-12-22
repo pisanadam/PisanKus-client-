@@ -1,0 +1,87 @@
+// One source tree for every Minecraft version. The sources are written against the newest one;
+// each version lists the names that differ there in `port`, and they are swapped before compiling.
+version = "${mod_version}+mc${minecraft}"
+base { archivesName = 'pisankus-glass' }
+
+def shared = rootProject.file('src/main')
+def renames = port
+def shaderInputs = shaderHeader
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+configurations { axolotlJar { transitive = false } }
+
+def deobfuscated = minecraft != '1.21.11'
+
+// AxolotlClient's shared half and its settings library are jars inside its jar, the latter one level deeper.
+def nested = layout.buildDirectory.dir('nested')
+def nestedJars = tasks.register('nestedJars') {
+    inputs.files(configurations.axolotlJar)
+    outputs.dir(nested)
+    doLast {
+        delete nested
+        def unpack = { jar, pattern, target ->
+            copy {
+                from(zipTree(jar)) { include pattern }
+                into target
+                eachFile { path = name }
+                includeEmptyDirs = false
+            }
+        }
+        def outer = temporaryDir
+        delete fileTree(outer)
+        unpack(configurations.axolotlJar.singleFile, 'META-INF/jars/AxolotlClient-common-*.jar', nested)
+        unpack(configurations.axolotlJar.singleFile, 'META-INF/jars/AxolotlClient-config-*.jar', outer)
+        fileTree(outer).each { unpack(it, 'META-INF/jars/*.jar', nested) }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft}"
+    if (!deobfuscated) mappings loom.officialMojangMappings()
+    add(deobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc:fabric-loader:${loader_version}")
+
+    // AxolotlClient is only compiled against, never shipped. Its shared half is nested in its jar.
+    axolotlJar "maven.modrinth:axolotlclient:${axolotl}"
+    add(deobfuscated ? 'compileOnly' : 'modCompileOnly', "maven.modrinth:axolotlclient:${axolotl}") { transitive = false }
+    compileOnly fileTree(nested) { builtBy nestedJars }
+}
+
+def portSources = tasks.register('portSources', Sync) {
+    inputs.property 'renames', renames
+    from(new File(shared, 'java'))
+    into layout.buildDirectory.dir('ported')
+    filteringCharset = 'UTF-8'
+    filter { String line -> renames.inject(line) { text, rename -> text.replace(rename.key, rename.value) } }
+}
+
+sourceSets.main {
+    java.srcDirs = [portSources]
+    resources.srcDirs = [new File(shared, 'resources')]
+}
+
+java {
+    sourceCompatibility = targetCompatibility = JavaVersion.toVersion(javaRelease)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaRelease
+}
+
+processResources {
+    def values = [version: project.version, minecraft: minecraftRange, java: javaRelease]
+    inputs.properties values
+    inputs.property 'shaderInputs', shaderInputs
+    filteringCharset = 'UTF-8'
+    filesMatching('fabric.mod.json') { expand values }
+    filesMatching('**/*.mixins.json') { expand values }
+    filesMatching('**/*.fsh') { filter { String line -> line.replace('//@INPUTS', shaderInputs) } }
+}
+
+jar { from(rootProject.file('LICENSES')) { into 'META-INF/licenses' } }

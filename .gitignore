@@ -22,3 +22,8 @@ android/**/.cxx/
 android/app_pojavlauncher/src/main/assets/components/jre/
 android/app_pojavlauncher/src/main/assets/components/jre-new/
 android/app_pojavlauncher/src/main/assets/components/jre-21/
+
+# The glass menu mod. Only its finished jars, in resources/mods, are kept.
+glass-mod/.gradle/
+glass-mod/**/build/
+glass-mod/**/run/
