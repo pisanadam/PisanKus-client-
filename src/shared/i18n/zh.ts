@@ -720,7 +720,6 @@ const table: Dictionary = {
   'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'Lunar 和 Feather 的功能集于一个模组：粒子、按键显示、CPS、受击颜色、缩放',
   'Motion blur — /mb komutuyla ayarlanır': '动态模糊——用 /mb 命令设置',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': '玻璃风格的模组菜单——按 右 Shift 打开',
-  'PvP seslerini ve görsellerini ayarlamanızı sağlar': '可自定义 PvP 的音效与画面',
   'Mace elinizdeyken çarpışma kutularını açar': '手持重锤时自动显示碰撞箱',
   'PvP için hazırlanmış doku paketi': '为 PvP 制作的材质包',
   'Görüşü kapatan efektleri kısan doku paketi': '削弱挡视线特效的材质包',

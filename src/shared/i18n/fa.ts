@@ -720,7 +720,6 @@ const table: Dictionary = {
   'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'امکانات Lunar و Feather در یک ماد: ذرات، نمایش کلیدها، CPS، رنگ ضربه، بزرگ‌نمایی',
   'Motion blur — /mb komutuyla ayarlanır': 'تاری حرکت — با دستور ‎/mb تنظیم می‌شود',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': 'منوی مادها با ظاهر شیشه‌ای — با Shift راست باز می‌شود',
-  'PvP seslerini ve görsellerini ayarlamanızı sağlar': 'امکان تنظیم صداها و جلوه‌های PvP',
   'Mace elinizdeyken çarpışma kutularını açar': 'وقتی گُرز در دست است هیت‌باکس‌ها را نشان می‌دهد',
   'PvP için hazırlanmış doku paketi': 'بسته‌ی بافت ساخته‌شده برای PvP',
   'Görüşü kapatan efektleri kısan doku paketi': 'بسته‌ی بافتی که جلوه‌های مزاحم دید را کم می‌کند',

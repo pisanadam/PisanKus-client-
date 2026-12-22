@@ -274,7 +274,8 @@ test('a build that breaks one version is left out of it', () => {
   const pvp = PACKS.find((pack) => pack.id === 'pisanpvp-optimized')!
   const broken = (slug: string): string[] => pvp.mods.find((mod) => mod.slug === slug)?.brokenOn ?? []
   assert.deepEqual(broken('natural-motion-blur'), ['1.20.1'])
-  assert.deepEqual(broken('pvptweak'), ['1.21.10'])
+  // Its zoom multiplies with AxolotlClient's, so it is in no version's list.
+  assert.ok(![pvp, ...pvp.editions!].some((list) => list.mods.some((mod) => mod.slug === 'pvptweak')))
 
   const curated = readFileSync('src/main/content/curated.ts', 'utf8')
   assert.match(curated, /mod\.brokenOn\?\.includes\(gameVersion\)/)

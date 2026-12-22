@@ -720,7 +720,6 @@ const table: Dictionary = {
   'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'Возможности Lunar и Feather в одном моде: частицы, keystrokes, CPS, цвет удара, зум',
   'Motion blur — /mb komutuyla ayarlanır': 'Размытие в движении — настраивается командой /mb',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': 'Меню модов в стиле стекла — открывается правым Shift',
-  'PvP seslerini ve görsellerini ayarlamanızı sağlar': 'Позволяет настроить звуки и графику PvP',
   'Mace elinizdeyken çarpışma kutularını açar': 'Включает хитбоксы, когда в руках булава',
   'PvP için hazırlanmış doku paketi': 'Набор текстур для PvP',
   'Görüşü kapatan efektleri kısan doku paketi': 'Набор текстур, убирающий мешающие обзору эффекты',

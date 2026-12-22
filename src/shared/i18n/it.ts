@@ -720,7 +720,6 @@ const table: Dictionary = {
   'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'Le funzioni di Lunar e Feather in una sola mod: particelle, keystrokes, CPS, colore dei colpi, zoom',
   'Motion blur — /mb komutuyla ayarlanır': 'Sfocatura di movimento — si regola con il comando /mb',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': 'Menu delle mod effetto vetro — si apre con Maiusc destro',
-  'PvP seslerini ve görsellerini ayarlamanızı sağlar': 'Permette di regolare suoni ed effetti del PvP',
   'Mace elinizdeyken çarpışma kutularını açar': 'Mostra le hitbox quando tieni la mazza',
   'PvP için hazırlanmış doku paketi': 'Un pacchetto di texture pensato per il PvP',
   'Görüşü kapatan efektleri kısan doku paketi': 'Pacchetto di texture che attenua gli effetti che coprono la vista',

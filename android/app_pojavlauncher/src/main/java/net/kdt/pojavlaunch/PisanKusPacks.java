@@ -383,7 +383,6 @@ public class PisanKusPacks {
             mod("durability-tooltip", "Durability Tooltip"),
             mod("totemcounter", "TotemCounter"),
             mod("pvphitsound", "PvP Hit Sound"),
-            new Mod("pvptweak", "PvP Tweaks", false, "1.21.10"),
             mod("mace-hitboxes", "Mace Hitboxes"),
             mod("mouse-tweaks", "Mouse Tweaks"),
             mod("3dskinlayers", "3D Skin Layers"),

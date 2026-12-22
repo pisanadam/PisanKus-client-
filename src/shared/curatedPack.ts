@@ -238,10 +238,8 @@ const MODERN: CuratedPack = {
  * running the pack rather than by reading about it:
  *
  *  - Its zoom and Zoomify both sit on C and multiply, so a 4x zoom came out as
- *    16x. AxolotlClient brings its own, so Zoomify is not in this pack. On
- *    1.21.11 PvP Tweaks has a third zoom on the same key, which it only turns off
- *    by itself when Zoomify is present; there the player switches it off in PvP
- *    Tweaks. Its 26.x builds do not register the key.
+ *    16x. AxolotlClient brings its own, so Zoomify is not in this pack. Neither
+ *    is PvP Tweaks, whose 1.21.11 build has a third zoom on the same key.
  *  - Its motion blur does not compile on 26.3 (3.2.2 and 3.2.3 both): turning it
  *    on fails the resource reload and drops the player out of the server. Motion
  *    blur therefore comes from Natural Motion Blur, which works on every version
@@ -395,13 +393,6 @@ const PVP: CuratedPack = {
     { slug: 'durability-tooltip', name: 'Durability Tooltip', role: 'Eşyanın kalan dayanıklılığını gösterir' },
     { slug: 'totemcounter', name: 'TotemCounter', role: 'Patlayan totemleri sayar' },
     { slug: 'pvphitsound', name: 'PvP Hit Sound', role: 'Tam vuruşta sesli geri bildirim' },
-    {
-      slug: 'pvptweak',
-      name: 'PvP Tweaks',
-      role: 'PvP seslerini ve görsellerini ayarlamanızı sağlar',
-      // One of its mixins looks for something 1.21.10 no longer has.
-      brokenOn: ['1.21.10']
-    },
     { slug: 'mace-hitboxes', name: 'Mace Hitboxes', role: 'Mace elinizdeyken çarpışma kutularını açar' },
     { slug: 'mouse-tweaks', name: 'Mouse Tweaks', role: 'Envanterde fare ile hızlı taşıma' },
     { slug: '3dskinlayers', name: '3D Skin Layers', role: 'Skin’in üst katmanını üç boyutlu gösterir' },
