@@ -1,12 +1,14 @@
 package net.kdt.pojavlaunch;
 
+import android.content.res.AssetManager;
+
 import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
 
 /**
- * Downloads a pack's mods into a profile's mods folder.
+ * Downloads a pack's mods, and its resource packs, into a profile's own folder.
  *
  * The list is resolved per game version rather than pinned: a mod's file for
  * 1.20.1 is not the file for 26.2, and Modrinth is the only thing that knows
@@ -46,8 +48,9 @@ public class PisanKusPackInstaller {
      *
      * Blocking; call it off the main thread.
      */
-    public static int install(PisanKusPacks.Pack pack, File modsDir, String gameVersion,
+    public static int install(PisanKusPacks.Pack pack, File gameDir, String gameVersion, AssetManager assets,
                               Listener listener) throws IOException {
+        File modsDir = new File(gameDir, "mods");
         if (!modsDir.exists() && !modsDir.mkdirs()) {
             throw new IOException(PisanKusText.get(R.string.pisan_pack_mods_dir_failed, modsDir));
         }
@@ -67,12 +70,15 @@ public class PisanKusPackInstaller {
                 skipped++;
                 continue;
             }
+            boolean resourcePack = false;
             if (version == null) {
-                // Resource packs travel with the pack but are published without a
-                // loader, so a second ask without one is not a fallback — it is
-                // the right question for them.
+                // Resource packs travel with the pack but are published for the
+                // game itself, so this second ask is not a fallback — it is the
+                // right question for them. Asking without any loader would also
+                // find a mod's build for a loader this profile does not run.
                 try {
-                    version = PisanKusModrinth.latestVersion(mod.slug, null, gameVersion);
+                    version = PisanKusModrinth.latestVersion(mod.slug, "minecraft", gameVersion);
+                    resourcePack = version != null;
                 } catch (Exception ignored) {
                     version = null;
                 }
@@ -84,7 +90,11 @@ public class PisanKusPackInstaller {
                 continue;
             }
             try {
-                listener.onModInstalled(mod, PisanKusModrinth.downloadPrimaryFile(version, modsDir));
+                File target = resourcePack ? new File(gameDir, "resourcepacks") : modsDir;
+                String fileName = PisanKusModrinth.downloadPrimaryFile(version, target);
+                // They used to land among the mods, where the game never looked.
+                if (resourcePack) new File(modsDir, fileName).delete();
+                listener.onModInstalled(mod, fileName);
             } catch (Exception e) {
                 if (mod.essential) {
                     throw new IOException(PisanKusText.get(R.string.pisan_pack_mod_download_failed, mod.name), e);
@@ -92,6 +102,11 @@ public class PisanKusPackInstaller {
                 listener.onModSkipped(mod, describe(e));
                 skipped++;
             }
+        }
+        for (String id : pack.bundled) {
+            // Without it the pack is still a pack, its features keep the menus
+            // their own mods bring.
+            if (PisanKusBundled.install(assets, modsDir, id, gameVersion) == null) skipped++;
         }
         return skipped;
     }

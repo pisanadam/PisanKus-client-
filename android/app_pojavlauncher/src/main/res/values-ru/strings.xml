@@ -431,6 +431,8 @@
     <string name="pisankus_update_installing">Открывается установщик…</string>
     <string name="pisankus_update_failed">Не удалось: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">Установить PisanPvP Optimizet</string>
+    <string name="pisan_pack_note_pvp">Меню модов входит в пакет: в игре откройте экран паузы и нажмите PisanKus menu. Наборы текстур копируются в профиль, но остаются выключенными; выберите нужные в разделе «Настройки → Наборы ресурсов».</string>
     <string name="pisan_pack_sweetie_button">Установить Sweetie Pack</string>
     <string name="pisan_pack_summary">Сборка PisanKus из %1$d элементов — устанавливается как профиль %2$s.</string>
     <string name="pisan_pack_note_forge">Эта сборка работает на Forge, а Forge ставится собственным установщиком. Сначала пройдите шаг Forge ниже; вернувшись, вы сможете установить сборку.\n\nМоды попадают в отдельную папку этого профиля, другие профили не затрагиваются. То, что не выпущено для выбранной версии, пропускается.</string>

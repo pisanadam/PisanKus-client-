@@ -2,6 +2,7 @@ package com.pisankus.glass.mc;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pisankus.glass.axolotl.AxolotlSource;
+import com.pisankus.glass.model.Effects;
 import com.pisankus.glass.model.MotionBlur;
 import com.pisankus.glass.ui.Host;
 import com.pisankus.glass.ui.Menu;
@@ -31,6 +32,12 @@ final class GlassScreen extends Screen implements Host {
         super(Component.translatable("pisankus.glass.title"));
         this.parent = parent;
         menu = new Menu(this, GlassMod.look, AxolotlSource.sections(this, GlassMod.look));
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        Phone.tell(Phone.MENU_OPEN);
     }
 
     boolean show(OptionCategory category) {
@@ -135,9 +142,11 @@ final class GlassScreen extends Screen implements Host {
             AxolotlSource.save();
             MotionBlur.save();
             GlassMod.look.save();
+            Effects.save();
         } catch (RuntimeException failure) {
             GlassMod.LOG.error("Could not save the settings", failure);
         }
+        Phone.tell(Phone.MENU_CLOSED);
         super.removed();
     }
 
@@ -180,10 +189,21 @@ final class GlassScreen extends Screen implements Host {
     @Override
     public void typing(boolean active) {
         //@26 minecraft.onTextInputFocusChange(this, active);
+        Phone.tell(active ? Phone.KEYBOARD : Phone.KEYBOARD_AWAY);
     }
 
     @Override
     public String clipboard() {
         return minecraft.keyboardHandler.getClipboard();
+    }
+
+    @Override
+    public float guiScale() {
+        return minecraft.getWindow().getGuiScale();
+    }
+
+    @Override
+    public boolean touch() {
+        return GlassMod.TOUCH;
     }
 }

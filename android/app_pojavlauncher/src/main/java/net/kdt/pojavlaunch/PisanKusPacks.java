@@ -3,7 +3,7 @@ package net.kdt.pojavlaunch;
 /**
  * The launcher's own packs, as lists rather than as files.
  *
- * Neither of these is a Modrinth project or an .mrpack. They are lists we
+ * None of these is a Modrinth project or an .mrpack. They are lists we
  * curate, resolved against Modrinth at install time, so a pack written today
  * still works on a Minecraft version that did not exist when it was written.
  *
@@ -32,13 +32,24 @@ public class PisanKusPacks {
         public final String loader;
         /** The version the pack is built around; others stay selectable. */
         public final String defaultVersion;
+        /** The oldest version the pack is offered for, or null for any. */
+        public final String since;
+        /** Mods that ship with the launcher, by the start of their file name. */
+        public final String[] bundled;
         public final Mod[] mods;
 
         Pack(String id, String name, String loader, String defaultVersion, Mod[] mods) {
+            this(id, name, loader, defaultVersion, null, new String[0], mods);
+        }
+
+        Pack(String id, String name, String loader, String defaultVersion, String since,
+             String[] bundled, Mod[] mods) {
             this.id = id;
             this.name = name;
             this.loader = loader;
             this.defaultVersion = defaultVersion;
+            this.since = since;
+            this.bundled = bundled;
             this.mods = mods;
         }
 
@@ -229,7 +240,63 @@ public class PisanKusPacks {
             mod("better-dogs", "Better Dogs")
     });
 
-    public static final Pack[] ALL = {PISAN_OPTIMIZED, SWEETIE};
+    /**
+     * The PvP pack: what the Lunar and Feather clients offer, and the texture
+     * packs that go with it.
+     *
+     * Its menu is PisanKus Glass, which ships with this launcher instead of
+     * coming from Modrinth. On a phone it opens from the pause screen, since
+     * there is no Right Shift to press.
+     */
+    public static final Pack PISAN_PVP = new Pack(
+            "pisanpvp-optimized", "PisanPvP Optimizet", "fabric", "26.2", "1.21.11",
+            new String[]{PisanKusBundled.GLASS}, new Mod[]{
+            essential("fabric-api", "Fabric API"),
+            mod("cloth-config", "Cloth Config"),
+            mod("yacl", "YetAnotherConfigLib"),
+
+            essential("sodium", "Sodium"),
+            // Android only, see PISAN_OPTIMIZED.
+            mod("podium", "Podium"),
+            mod("lithium", "Lithium"),
+            mod("ferrite-core", "FerriteCore"),
+            mod("immediatelyfast", "ImmediatelyFast"),
+            mod("entityculling", "Entity Culling"),
+            mod("moreculling", "More Culling"),
+            mod("sodium-extra", "Sodium Extra"),
+            mod("krypton", "Krypton"),
+            mod("c2me-fabric", "C2ME"),
+            mod("vmp-fabric", "Very Many Players"),
+            mod("scalablelux", "ScalableLux"),
+            mod("dynamic-fps", "Dynamic FPS"),
+            mod("fastquit", "FastQuit"),
+
+            mod("modmenu", "Mod Menu"),
+            mod("reeses-sodium-options", "Reese’s Sodium Options"),
+            mod("axolotlclient", "AxolotlClient"),
+            mod("natural-motion-blur", "Natural Motion Blur"),
+            mod("raised", "Raised"),
+            mod("appleskin", "AppleSkin"),
+            mod("durability-tooltip", "Durability Tooltip"),
+            mod("totemcounter", "TotemCounter"),
+            mod("pvphitsound", "PvP Hit Sound"),
+            mod("pvptweak", "PvP Tweaks"),
+            mod("mace-hitboxes", "Mace Hitboxes"),
+            mod("mouse-tweaks", "Mouse Tweaks"),
+            mod("3dskinlayers", "3D Skin Layers"),
+            mod("no-chat-reports", "No Chat Reports"),
+
+            mod("spunky-pvp-texture-pack", "Spunky PvP"),
+            mod("pvp-essentials", "PvP Essentials"),
+            mod("pvp-utils", "PvP Utils"),
+            mod("pvp-crosshair", "PvP Crosshair"),
+            mod("short-pvp-swords", "PvP Swords"),
+            mod("crystal-pvp-perfect-pack", "Crystal PvP Perfect Pack"),
+            mod("mace-fusion", "Mace Fusion"),
+            mod("low-mace", "Low Mace")
+    });
+
+    public static final Pack[] ALL = {PISAN_OPTIMIZED, PISAN_PVP, SWEETIE};
 
     public static Pack byId(String id) {
         for (Pack pack : ALL) {

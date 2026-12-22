@@ -85,3 +85,17 @@ test('the launcher carries the mods its packs name, one version of each', () => 
   }
   assert.match(readFileSync('electron-builder.yml', 'utf8'), /from: resources\/mods\n\s+to: mods/)
 })
+
+/** The Android launcher keeps its own copy of the list, in Java. */
+test('the PvP pack on Android installs what the desktop one does', () => {
+  const java = readFileSync(
+    path.join(import.meta.dirname, '../android/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/PisanKusPacks.java'),
+    'utf8'
+  )
+  const body = java.slice(java.indexOf('Pack PISAN_PVP'), java.indexOf('Pack[] ALL'))
+  const phone = [...body.matchAll(/(?:mod|essential)\("([^"]+)"/g)].map((match) => match[1])
+  const desktop = PACKS.find((pack) => pack.id === 'pisanpvp-optimized')!.mods.map((mod) => mod.slug)
+  // Podium takes away Sodium's refusal to start on a phone.
+  assert.deepEqual(phone.filter((slug) => slug !== 'podium'), desktop)
+  assert.ok(phone.includes('podium'))
+})

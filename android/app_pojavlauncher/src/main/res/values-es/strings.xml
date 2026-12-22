@@ -365,6 +365,8 @@
     <string name="pisankus_update_installing">Abriendo el instalador…</string>
     <string name="pisankus_update_failed">Error: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">Instalar PisanPvP Optimizet</string>
+    <string name="pisan_pack_note_pvp">El menú de mods viene con el paquete: en el juego, abre el menú de pausa y toca PisanKus menu. Los paquetes de texturas se copian en el perfil, pero desactivados; elige los que quieras en Opciones → Paquetes de recursos.</string>
     <string name="pisan_pack_sweetie_button">Instalar Sweetie Pack</string>
     <string name="pisan_pack_summary">Paquete PisanKus de %1$d elementos — se instala como perfil de %2$s.</string>
     <string name="pisan_pack_note_forge">Este paquete funciona con Forge, y Forge se instala ejecutando su propio instalador. Completa primero el paso de Forge de abajo; al volver podrás instalar el paquete.\n\nLos mods van a una carpeta propia de este perfil, así que tus otros perfiles no se tocan. Lo que no esté publicado para la versión elegida se omite.</string>

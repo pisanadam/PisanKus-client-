@@ -75,6 +75,29 @@ public final class Icon {
     public static final String BRUSH = "\ue2e7";
     public static final String SWORDS = "\ue2b4";
     public static final String EYE = "\ue0ba";
+    public static final String VOLUME = "\ue1ab";
+    public static final String MUSIC = "\ue122";
+    public static final String PENCIL = "\ue1f9";
+    public static final String ERASER = "\ue28f";
+    public static final String UNDO = "\ue2a1";
+    public static final String FLIP = "\ue35e";
+    public static final String TRASH = "\ue18e";
+    public static final String DOWN = "\ue06d";
+    public static final String SWAP = "\ue3db";
+    public static final String SWORD = "\ue2b3";
+    public static final String SKULL = "\ue221";
+    public static final String BELL = "\ue059";
+    public static final String TARGET = "\ue180";
+    public static final String FOOD = "\ue2f6";
+    public static final String DOOR = "\ue3d6";
+    public static final String PICKAXE = "\ue5c6";
+    public static final String ANCHOR = "\ue03f";
+    public static final String HEART_CRACK = "\ue2d6";
+    public static final String HAMMER = "\ue0ec";
+    public static final String FEATHER = "\ue0be";
+    public static final String DROPLET = "\ue0b4";
+    public static final String MOUNTAIN = "\ue231";
+    public static final String ORBIT = "\ue3e7";
 
     private Icon() {
     }

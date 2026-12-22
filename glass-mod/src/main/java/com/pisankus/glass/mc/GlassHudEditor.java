@@ -31,6 +31,13 @@ final class GlassHudEditor extends HudEditScreen {
         for (GuiEventListener child : List.copyOf(children())) {
             if (child instanceof Button) removeWidget(child);
         }
+        Phone.tell(Phone.MENU_OPEN);
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        Phone.tell(Phone.MENU_CLOSED);
     }
 
     @Override
@@ -47,7 +54,8 @@ final class GlassHudEditor extends HudEditScreen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.nextStratum();
         canvas.on(graphics).begin();
-        HudBar.Action action = bar.frame(canvas, passed, pointerX(), pointerY(), HudManagerCommon.getInstance().isSnappingEnabled());
+        HudBar.Action action = bar.frame(canvas, passed, pointerX(), pointerY(), HudManagerCommon.getInstance().isSnappingEnabled(),
+                GlassMod.TOUCH);
         canvas.end();
         GlassRenderer.queue(bar.shapes());
         switch (action) {

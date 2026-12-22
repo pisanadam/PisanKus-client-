@@ -1,7 +1,7 @@
 plugins { id 'net.fabricmc.fabric-loom' }
 ext {
     minecraft = '26.2'; minecraftRange = '~26.2-'; javaRelease = 25; axolotl = '3.2.3+26.2'
-    port = ['//@26 ': '', 'com.mojang.renderpearl.api.buffers.': 'com.mojang.blaze3d.buffers.']
+    port = ['method = "getOrResolve"': 'method = "resolve"', '//@26 ': '', 'com.mojang.renderpearl.api.buffers.': 'com.mojang.blaze3d.buffers.']
     shaderHeader = 'in vec2 texCoord;\nout vec4 fragColor;'
 }
 apply from: '../version.gradle'

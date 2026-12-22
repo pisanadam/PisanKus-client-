@@ -26,6 +26,17 @@ public final class ScreenSwap {
         }
     }
 
+    /** Whether a phone needs a button for the menu: there is no Right Shift on a touch screen. */
+    public static boolean needsButton() {
+        return enabled && GlassMod.TOUCH;
+    }
+
+    /** What Right Shift does. */
+    public static void open() {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.gui.setScreen(new HudEditScreen(minecraft.gui.screen()));
+    }
+
     static void disable(Throwable reason) {
         if (enabled) GlassMod.LOG.error("The glass menu is off until the next start, AxolotlClient's own screens take over", reason);
         enabled = false;

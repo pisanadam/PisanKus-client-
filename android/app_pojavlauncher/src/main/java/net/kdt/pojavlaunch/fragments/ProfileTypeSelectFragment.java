@@ -37,6 +37,8 @@ public class ProfileTypeSelectFragment extends Fragment {
                 tryInstall(OptiFineInstallFragment.class, OptiFineInstallFragment.TAG));
         view.findViewById(R.id.modded_profile_pisan_optimized).setOnClickListener((v)->
                 installPack(net.kdt.pojavlaunch.PisanKusPacks.PISAN_OPTIMIZED.id));
+        view.findViewById(R.id.modded_profile_pisan_pvp).setOnClickListener((v)->
+                installPack(net.kdt.pojavlaunch.PisanKusPacks.PISAN_PVP.id));
         view.findViewById(R.id.modded_profile_sweetie).setOnClickListener((v)->
                 installPack(net.kdt.pojavlaunch.PisanKusPacks.SWEETIE.id));
         view.findViewById(R.id.modded_profile_fabric).setOnClickListener((v)->
@@ -53,7 +55,7 @@ public class ProfileTypeSelectFragment extends Fragment {
                 tryInstall(QuiltInstallFragment.class, QuiltInstallFragment.TAG));
     }
 
-    /** Both of the launcher's own packs share one screen; the id says which. */
+    /** All of the launcher's own packs share one screen; the id says which. */
     private void installPack(String packId) {
         if (!hasOnlineProfile()) {
             hasNoOnlineProfileDialog(requireActivity());

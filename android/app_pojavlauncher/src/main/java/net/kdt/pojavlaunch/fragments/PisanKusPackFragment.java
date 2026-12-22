@@ -91,11 +91,13 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
 
         ((TextView) view.findViewById(R.id.title_textview)).setText(mPack.name);
         ((TextView) view.findViewById(R.id.pisan_optimized_summary))
-                .setText(getString(R.string.pisan_pack_summary, mPack.mods.length,
+                .setText(getString(R.string.pisan_pack_summary, mPack.mods.length + mPack.bundled.length,
                         mPack.loader.substring(0, 1).toUpperCase() + mPack.loader.substring(1)));
         mNote.setText(needsForge()
                 ? getString(R.string.pisan_pack_note_forge)
-                : getString(R.string.pisan_optimized_note));
+                : mPack.bundled.length > 0
+                        ? getString(R.string.pisan_pack_note_pvp) + "\n\n" + getString(R.string.pisan_optimized_note)
+                        : getString(R.string.pisan_optimized_note));
         mLoaderButton.setVisibility(needsForge() ? View.VISIBLE : View.GONE);
 
         ModloaderListenerProxy proxy = getListenerProxy();
@@ -223,7 +225,8 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
         }
         ModloaderListenerProxy proxy = new ModloaderListenerProxy();
         PisanKusPackDownloadTask task =
-                new PisanKusPackDownloadTask(proxy, mPack, mSelectedGameVersion);
+                new PisanKusPackDownloadTask(proxy, mPack, mSelectedGameVersion,
+                        requireContext().getApplicationContext().getAssets());
         proxy.attachListener(this);
         setListenerProxy(proxy);
         mStartButton.setEnabled(false);
@@ -312,6 +315,8 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
             if (!version.stable) continue;
             if (mPack.defaultVersion.equals(version.version)) defaultIndex = releases.size();
             releases.add(version);
+            // Newest first, so everything after this one is older.
+            if (version.version.equals(mPack.since)) break;
         }
         releases.trimToSize();
         mGameVersionSpinner.setAdapter(new ArrayAdapter<>(requireContext(),

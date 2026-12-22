@@ -258,3 +258,24 @@ seçili profilin `servers.dat` dosyasına yalnızca oyuncu "Ekle"ye basınca ve
 yalnızca listede olmayan adresler yazılıyor. Dosya düz NBT; olduğu gibi okunup
 geri yazılıyor, Minecraft'ın sunucu yanında sakladığı simge ve kaynak paketi
 tercihi kaybolmuyor. Yazılan dosya masaüstünün NBT okuyucusuyla da doğrulandı.
+
+### 15. PisanPvP Optimizet ve oyun içi menü
+
+`PisanKusPacks.java` (`PISAN_PVP`), `PisanKusBundled.java`, `org/lwjgl/glfw/CallbackBridge.java`,
+`MainActivity.java`, `app_pojavlauncher/build.gradle`
+
+Masaüstündeki PvP paketinin aynısı; Pisan Optimized'dan tek farkı, menüsünün
+(PisanKus Glass) Modrinth'ten değil uygulamanın içinden gelmesi. Jar'lar
+depodaki `resources/mods` klasöründen derleme sırasında pakete kopyalanıyor,
+ikinci bir kopya tutulmuyor. Uygulama güncellendiğinde profildeki eski kopya
+oyun başlarken yenileniyor; oyuncunun sildiği geri gelmiyor, kapattığı kapalı
+kalıyor.
+
+Telefonda Sağ Shift olmadığı için menü duraklatma ekranındaki düğmeyle açılıyor.
+Açıkken dokunmatik tuşlar gizleniyor, yoksa menünün üstünde duruyorlardı:
+mod, `nativeNotifyLauncher` ile (tür 5075) menünün açılıp kapandığını ve arama
+kutusunun klavye istediğini haber veriyor. Oyuncunun kendi gizlediği tuşlar
+menü kapanınca geri gelmiyor.
+
+Doku paketleri artık profilin `resourcepacks` klasörüne iniyor. Önceden, Sweetie
+Pack'tekiler dahil, `mods` klasörüne konuyorlardı ve oyun onları hiç görmüyordu.

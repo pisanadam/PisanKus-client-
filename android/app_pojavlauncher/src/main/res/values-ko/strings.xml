@@ -422,6 +422,8 @@
     <string name="pisankus_update_installing">설치 화면을 여는 중…</string>
     <string name="pisankus_update_failed">실패: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">PisanPvP Optimizet 설치</string>
+    <string name="pisan_pack_note_pvp">모드 메뉴는 팩에 포함되어 있습니다. 게임에서 일시 정지 화면을 열고 PisanKus menu를 누르세요. 텍스처 팩은 프로필에 복사되지만 꺼진 상태입니다. 설정 → 리소스 팩에서 원하는 것을 선택하세요.</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack 설치</string>
     <string name="pisan_pack_summary">%1$d개 구성의 PisanKus 팩 — %2$s 프로필로 설치됩니다.</string>
     <string name="pisan_pack_note_forge">이 팩은 Forge에서 동작하며, Forge는 자체 설치 프로그램을 실행해 설치합니다. 먼저 아래 Forge 단계를 마치세요. 돌아오면 팩을 설치할 수 있습니다.\n\n모드는 이 프로필 전용 폴더에 들어가므로 다른 프로필은 영향을 받지 않습니다. 선택한 버전으로 배포되지 않은 항목은 건너뜁니다.</string>

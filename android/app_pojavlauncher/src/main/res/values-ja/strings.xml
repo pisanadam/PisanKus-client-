@@ -295,6 +295,8 @@
     <string name="pisankus_update_installing">インストール画面を開いています…</string>
     <string name="pisankus_update_failed">失敗しました: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">PisanPvP Optimizet をインストール</string>
+    <string name="pisan_pack_note_pvp">Modメニューはパックに含まれています。ゲーム内でポーズ画面を開き、「PisanKus menu」をタップしてください。テクスチャパックはプロファイルにコピーされますが無効のままです。使うものを「設定 → リソースパック」で選んでください。</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack をインストール</string>
     <string name="pisan_pack_summary">%1$d 個入りの PisanKus パック — %2$s プロファイルとしてインストールされます。</string>
     <string name="pisan_pack_note_forge">このパックは Forge で動き、Forge は専用のインストーラーを実行して導入します。まず下の Forge の手順を終えてください。戻ってきたらパックをインストールできます。\n\nMod はこのプロファイル専用のフォルダーに入るので、ほかのプロファイルには影響しません。選んだバージョン向けに公開されていないものは飛ばされます。</string>

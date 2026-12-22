@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch.modloaders;
 
+import android.content.res.AssetManager;
 import android.util.Log;
 
 import com.kdt.mcgui.ProgressLayout;
@@ -44,12 +45,14 @@ public class PisanKusPackDownloadTask implements Runnable {
     private final ModloaderDownloadListener mListener;
     private final PisanKusPacks.Pack mPack;
     private final String mGameVersion;
+    private final AssetManager mAssets;
 
     public PisanKusPackDownloadTask(ModloaderDownloadListener listener, PisanKusPacks.Pack pack,
-                                    String gameVersion) {
+                                    String gameVersion, AssetManager assets) {
         this.mListener = listener;
         this.mPack = pack;
         this.mGameVersion = gameVersion;
+        this.mAssets = assets;
     }
 
     /** Whether the loader this pack needs is already installed for that version. */
@@ -87,8 +90,8 @@ public class PisanKusPackDownloadTask implements Runnable {
                 : installFabric();
         if (versionId == null) return false;
 
-        File modsDir = new File(Tools.DIR_GAME_HOME, mPack.gameDirFor(mGameVersion) + "/mods");
-        int skipped = PisanKusPackInstaller.install(mPack, modsDir, mGameVersion, new ProgressReporter());
+        File gameDir = new File(Tools.DIR_GAME_HOME, mPack.gameDirFor(mGameVersion));
+        int skipped = PisanKusPackInstaller.install(mPack, gameDir, mGameVersion, mAssets, new ProgressReporter());
 
         // Only now: a profile that points at a folder the install never finished
         // filling would look ready and start without the pack.

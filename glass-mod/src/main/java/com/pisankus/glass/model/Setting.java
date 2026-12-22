@@ -106,6 +106,30 @@ public abstract sealed class Setting {
         }
     }
 
+    /** A small picture the player draws square by square, row after row from the top left. */
+    public abstract static non-sealed class Pixels extends Setting {
+        public final int size;
+
+        protected Pixels(String id, String name, String about, int size) {
+            super(id, name, about);
+            this.size = size;
+        }
+
+        public abstract int[] pixels();
+
+        public abstract void set(int[] pixels);
+
+        public java.util.List<int[]> presets() {
+            return java.util.List.of();
+        }
+
+        /** Window pixels one square takes up in the game. */
+        public abstract float scale();
+
+        /** How a square looks in the game in front of {@code behind}. */
+        public abstract int shown(int pixel, int behind);
+    }
+
     /** Something the menu has no control for: a button that runs the mod's own code. */
     public abstract static non-sealed class Action extends Setting {
         public final String label;

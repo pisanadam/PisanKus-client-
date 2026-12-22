@@ -23,7 +23,12 @@ public final class Ui {
     public float opacity = 1;
 
     private final Map<Object, Spring> springs = new HashMap<>();
+    private static final Object PAN = new Object();
     private Object active;
+    /** Whether what holds the pointer moves with it, like a slider. */
+    private boolean grabbed;
+    private boolean panning;
+    private float panY;
     private boolean clipped;
     private float clipX0;
     private float clipY0;
@@ -51,7 +56,10 @@ public final class Ui {
     }
 
     public void end() {
-        if (released || !down) active = null;
+        if (released || !down) {
+            active = null;
+            grabbed = false;
+        }
         pressed = false;
         released = false;
         scroll = 0;
@@ -67,6 +75,9 @@ public final class Ui {
         if (spring == null) {
             springs.put(id, spring = new Spring());
             spring.value = target;
+        } else if (spring.frame == frame) {
+            // Asked again while laying out the same frame; it has moved already.
+            return spring.value;
         }
         spring.frame = frame;
         float left = dt;
@@ -126,8 +137,30 @@ public final class Ui {
 
     /** Takes the pointer on press and keeps it until release, wherever it goes. */
     public boolean dragging(Object id, float x, float y, float w, float h) {
-        if (pressed && active == null && inside(x, y, w, h)) active = id;
+        if (pressed && active == null && inside(x, y, w, h)) {
+            active = id;
+            grabbed = true;
+        }
         return id.equals(active);
+    }
+
+    /**
+     * How far a finger moved the page up or down in this frame. A press that wanders off scrolls instead of clicking,
+     * unless it began on something that is dragged itself.
+     */
+    public float pan(float x, float y, float w, float h) {
+        if (pressed) {
+            panY = mouseY;
+            panning = inside(x, y, w, h) && !grabbed;
+        }
+        if (!down && !released || !panning || grabbed) return 0;
+        if (active != PAN) {
+            if (Math.abs(mouseY - panY) < 7) return 0;
+            active = PAN;
+        }
+        float moved = mouseY - panY;
+        panY = mouseY;
+        return moved;
     }
 
     // --- Scrolling area ---
@@ -181,6 +214,13 @@ public final class Ui {
         canvas.rect(Math.round(x0 * unit), py, Math.round(x1 * unit), py + thickness, fade(argb, y));
     }
 
+    /** A plain rectangle on whole window pixels. */
+    public void rect(float x, float y, float w, float h, int argb) {
+        if (!visible(y, h)) return;
+        canvas.rect(Math.round(x * unit), Math.round(y * unit), Math.round((x + w) * unit), Math.round((y + h) * unit),
+                fade(argb, y + h / 2));
+    }
+
     public float width(String text, Face face, float size) {
         return canvas.measure(text, face, pixels(size)) / unit;
     }
@@ -214,6 +254,16 @@ public final class Ui {
             else high = middle - 1;
         }
         return low == 0 ? "" : text.substring(0, low).stripTrailing() + "…";
+    }
+
+    /**
+     * Window pixels per design unit: the menu takes up about the same part of every monitor, and nearly all of a phone,
+     * where a finger needs larger things to touch.
+     */
+    public static float unit(Canvas canvas, boolean touch) {
+        float fit = touch ? Math.min(canvas.height() / 430f, canvas.width() / 900f)
+                : Math.min(canvas.height() / 720f, canvas.width() / 1040f);
+        return Math.max(touch ? 0.625f : 1, Math.round(fit * 8) / 8f);
     }
 
     private int pixels(float size) {

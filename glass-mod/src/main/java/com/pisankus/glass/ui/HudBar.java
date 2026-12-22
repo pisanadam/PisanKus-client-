@@ -43,9 +43,9 @@ public final class HudBar {
         ui.down = false;
     }
 
-    public Action frame(Canvas canvas, float dt, float mouseX, float mouseY, boolean snapping) {
+    public Action frame(Canvas canvas, float dt, float mouseX, float mouseY, boolean snapping, boolean touch) {
         seconds += dt;
-        float unit = Math.max(1, Math.round(Math.min(canvas.height() / 720f, canvas.width() / 1040f) * 8) / 8f);
+        float unit = Ui.unit(canvas, touch);
         ui.begin(canvas, unit, dt, seconds);
         ui.mouseX = mouseX / unit;
         ui.mouseY = mouseY / unit;
@@ -59,7 +59,7 @@ public final class HudBar {
         String snap = Lang.get("pisankus.glass.snap");
         String menu = Lang.get("pisankus.glass.menu");
         String done = Lang.get("pisankus.glass.done");
-        String hint = Lang.get("pisankus.glass.hud_hint");
+        String hint = Lang.get(touch ? "pisankus.glass.hud_hint.touch" : "pisankus.glass.hud_hint");
         float snapWidth = ui.width(snap, Face.MEDIUM, 12.5f) + 40 + 34;
         float menuWidth = ui.width(menu, Face.MEDIUM, 12.5f) + 32;
         float doneWidth = ui.width(done, Face.MEDIUM, 12.5f) + 36;

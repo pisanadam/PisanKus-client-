@@ -19,6 +19,8 @@
          file on purpose, like the strings above: these name our own features,
          and upstream's translations will never carry them. -->
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">Install PisanPvP Optimizet</string>
+    <string name="pisan_pack_note_pvp">The mod menu comes with the pack: in the game, open the pause screen and tap PisanKus menu. Texture packs are copied into the profile but stay off; choose the ones you want under Options → Resource Packs.</string>
     <string name="pisan_pack_sweetie_button">Install Sweetie Pack</string>
     <string name="pisan_pack_summary">PisanKus pack of %1$d pieces — installed as a %2$s profile.</string>
     <string name="pisan_pack_note_forge">This pack runs on Forge, and Forge installs by running its own installer. Complete the Forge step below first; once you are back, you can install the pack.\n\nMods go into a folder of this profile\'s own, so your other profiles are untouched. Anything not published for the version you pick is skipped.</string>

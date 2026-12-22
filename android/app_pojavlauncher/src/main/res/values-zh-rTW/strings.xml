@@ -438,6 +438,8 @@
     <string name="pisankus_update_installing">正在開啟安裝程式…</string>
     <string name="pisankus_update_failed">失敗：%1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">安裝 PisanPvP Optimizet</string>
+    <string name="pisan_pack_note_pvp">模組選單已包含在整合包中：在遊戲裡開啟暫停畫面，點按「PisanKus menu」。材質包會複製到該設定檔中，但預設不啟用；請在「選項 → 資源包」中選擇需要的材質包。</string>
     <string name="pisan_pack_sweetie_button">安裝 Sweetie Pack</string>
     <string name="pisan_pack_summary">包含 %1$d 項的 PisanKus 整合包 — 以 %2$s 設定檔安裝。</string>
     <string name="pisan_pack_note_forge">這個整合包以 Forge 為基礎，而 Forge 需要執行自己的安裝程式。請先完成下方的 Forge 步驟；返回後即可安裝整合包。\n\n模組會放進這個設定檔專屬的資料夾，不影響你的其他設定檔。所選版本沒有發布的內容會被略過。</string>

@@ -33,11 +33,9 @@ def nestedJars = tasks.register('nestedJars') {
                 includeEmptyDirs = false
             }
         }
-        def outer = temporaryDir
-        delete fileTree(outer)
         unpack(configurations.axolotlJar.singleFile, 'META-INF/jars/AxolotlClient-common-*.jar', nested)
-        unpack(configurations.axolotlJar.singleFile, 'META-INF/jars/AxolotlClient-config-*.jar', outer)
-        fileTree(outer).each { unpack(it, 'META-INF/jars/*.jar', nested) }
+        unpack(configurations.axolotlJar.singleFile, 'META-INF/jars/AxolotlClient-config-*.jar', nested)
+        fileTree(nested) { include 'AxolotlClient-config-*.jar' }.files.each { unpack(it, 'META-INF/jars/*.jar', nested) }
     }
 }
 

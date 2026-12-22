@@ -12,6 +12,8 @@
     <string name="pisankus_update_installing">در حال باز کردن نصب‌کننده…</string>
     <string name="pisankus_update_failed">ناموفق: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">نصب PisanPvP Optimizet</string>
+    <string name="pisan_pack_note_pvp">منوی مادها همراه بسته است: در بازی صفحهٔ توقف را باز کنید و PisanKus menu را لمس کنید. بسته‌های بافت در پروفایل کپی می‌شوند اما خاموش می‌مانند؛ آن‌ها را از تنظیمات ← بسته‌های منابع انتخاب کنید.</string>
     <string name="pisan_pack_sweetie_button">نصب Sweetie Pack</string>
     <string name="pisan_pack_summary">بستهٔ PisanKus با %1$d مورد — به‌صورت پروفایل %2$s نصب می‌شود.</string>
     <string name="pisan_pack_note_forge">این بسته روی Forge کار می‌کند و Forge با اجرای نصب‌کنندهٔ خودش نصب می‌شود. ابتدا مرحلهٔ Forge را در پایین کامل کنید؛ پس از بازگشت می‌توانید بسته را نصب کنید.\n\nماد‌ها در پوشهٔ اختصاصی همین پروفایل قرار می‌گیرند و پروفایل‌های دیگر دست‌نخورده می‌مانند. هر چیزی که برای نسخهٔ انتخابی منتشر نشده باشد رد می‌شود.</string>

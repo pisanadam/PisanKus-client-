@@ -596,6 +596,47 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if(touchCharInput != null) touchCharInput.switchKeyboardState();
     }
 
+    // What PisanKus Glass reports about itself, see its Phone.java
+    private static final int MOD_MENU_CLOSED = 0;
+    private static final int MOD_MENU_OPEN = 1;
+    private static final int MOD_MENU_KEYBOARD_AWAY = 2;
+    private static final int MOD_MENU_KEYBOARD = 3;
+    private boolean mHiddenForModMenu;
+
+    /**
+     * Makes room for the mod menu: the on-screen buttons lie over the game, so
+     * they would cover the menu's own. Called from the game's thread.
+     */
+    public static boolean onModMenu(int action) {
+        if (touchCharInput == null || !(touchCharInput.getContext() instanceof MainActivity)) return false;
+        MainActivity activity = (MainActivity) touchCharInput.getContext();
+        activity.runOnUiThread(() -> activity.makeRoomForModMenu(action));
+        return true;
+    }
+
+    private void makeRoomForModMenu(int action) {
+        switch (action) {
+            case MOD_MENU_OPEN:
+                // Buttons the player hid themselves stay hidden afterwards.
+                if (mHiddenForModMenu || !mControlLayout.areControlVisible()) break;
+                mHiddenForModMenu = true;
+                mControlLayout.setControlVisible(false);
+                break;
+            case MOD_MENU_CLOSED:
+                if (touchCharInput.isEnabled()) touchCharInput.disable();
+                if (!mHiddenForModMenu) break;
+                mHiddenForModMenu = false;
+                mControlLayout.setControlVisible(true);
+                break;
+            case MOD_MENU_KEYBOARD:
+                if (!touchCharInput.isEnabled()) touchCharInput.enable();
+                break;
+            case MOD_MENU_KEYBOARD_AWAY:
+                if (touchCharInput.isEnabled()) touchCharInput.disable();
+                break;
+        }
+    }
+
     @Keep
     public static void openLink(String link) {
         Context ctx = touchpad.getContext(); // no more better way to obtain a context statically

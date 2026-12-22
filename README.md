@@ -19,7 +19,9 @@ profillerine kurar, skin editörü ve pelerin yönetimi sunar; Microsoft ya da �
 - **Mod paketi kurulumu** — Modrinth `.mrpack` paketleri açılır, `overrides` içeriği uygulanır, profilin sürümü
   ve yükleyicisi pakete göre ayarlanır.
 - **PisanPvP Optimizet** — Performans modları ve Lunar/Feather tarzı özellikler tek pakette; oyunda Sağ Shift
-  ile açılan cam görünümlü mod menüsü ve ekran düzenleyici bize ait ([glass-mod](glass-mod/README.md)).
+  ile açılan cam görünümlü mod menüsü ve ekran düzenleyici bize ait ([glass-mod](glass-mod/README.md)). Menüden
+  parçacıklar ve sesler başkalarıyla değiştirilebiliyor, crosshair çizilebiliyor. Android'de de kuruluyor; orada
+  menü duraklatma ekranından açılıyor.
 - **Yerel içe aktarma** — Elindeki `.jar` / `.zip` dosyalarını ve dünya arşivlerini profile aktar.
 - **Simge düzenleyici** — Profil simgesini bir arka plan ve bir simge seçerek oluşturun. Şekiller görsel
   dosyası değil, birim karedeki geometri; aynı tablo Android'de de duruyor, yani telefonda yapılan simge

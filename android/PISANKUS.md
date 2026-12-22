@@ -65,6 +65,9 @@ gerekenleri kendisi ayarlıyor: Podium yaması, MobileGlues görüntüleyicisi v
 launcher'ın Sodium engelinin kapatılması. Ayrıntı `UPSTREAM.md` §7'de.
 Cihazda oynanarak doğrulanmadı.
 
+**PisanPvP Optimizet.** Paketin kurulumu ve cam menü (`UPSTREAM.md` §15) eklendi.
+Menü masaüstünde telefon modunda denendi; cihazda oynanarak doğrulanmadı.
+
 **Oyun gerçek bir cihazda çalışıyor.** 1.7.10 ve 26.2 açıldı; 26.2 ile sunucuda
 oynandı. Üç Java çalışma zamanı da (8, 17, 21) pakete giriyor, yani eski ve
 güncel sürümler birlikte destekleniyor.

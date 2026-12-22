@@ -358,6 +358,8 @@
     <string name="pisankus_update_installing">جارٍ فتح شاشة التثبيت…</string>
     <string name="pisankus_update_failed">فشل: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">تثبيت PisanPvP Optimizet</string>
+    <string name="pisan_pack_note_pvp">قائمة المودات مضمّنة في الحزمة: داخل اللعبة افتح شاشة الإيقاف المؤقت واضغط PisanKus menu. تُنسخ حزم الخامات إلى الملف الشخصي لكنها تبقى معطّلة؛ اختر ما تريده من الخيارات ← حزم الموارد.</string>
     <string name="pisan_pack_sweetie_button">تثبيت Sweetie Pack</string>
     <string name="pisan_pack_summary">حزمة PisanKus من %1$d عنصرًا — تُثبَّت كملف تعريف %2$s.</string>
     <string name="pisan_pack_note_forge">تعمل هذه الحزمة على Forge، وForge يُثبَّت بتشغيل مثبِّته الخاص. أكمل خطوة Forge بالأسفل أولًا، وعند عودتك يمكنك تثبيت الحزمة.\n\nتذهب الإضافات إلى مجلد خاص بهذا الملف التعريفي، فلا تتأثر ملفاتك الأخرى. وما لم يُنشر للإصدار الذي اخترته يُتخطّى.</string>

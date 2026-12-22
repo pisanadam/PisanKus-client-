@@ -1,5 +1,7 @@
 package com.pisankus.glass.axolotl;
 
+import com.pisankus.glass.model.Crosshairs;
+import com.pisankus.glass.model.EffectCards;
 import com.pisankus.glass.model.Lang;
 import com.pisankus.glass.model.MenuLook;
 import com.pisankus.glass.model.Module;
@@ -13,9 +15,11 @@ import io.github.axolotlclient.AxolotlClientConfig.api.manager.ConfigManager;
 import io.github.axolotlclient.AxolotlClientConfig.api.options.Option;
 import io.github.axolotlclient.AxolotlClientConfig.api.options.OptionCategory;
 import io.github.axolotlclient.AxolotlClientConfig.api.util.Color;
+import io.github.axolotlclient.AxolotlClientConfig.api.util.Graphics;
 import io.github.axolotlclient.AxolotlClientConfig.impl.options.BooleanOption;
 import io.github.axolotlclient.AxolotlClientConfig.impl.options.ColorOption;
 import io.github.axolotlclient.AxolotlClientConfig.impl.options.EnumOption;
+import io.github.axolotlclient.AxolotlClientConfig.impl.options.GraphicsOption;
 import io.github.axolotlclient.AxolotlClientConfig.impl.options.NumberOption;
 import io.github.axolotlclient.AxolotlClientConfig.impl.options.StringArrayOption;
 import io.github.axolotlclient.AxolotlClientConfig.impl.options.StringOption;
@@ -31,13 +35,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Turns AxolotlClient's option tree into the menu's cards. The tree is walked as it is, so options a later version adds
  * show up by themselves; only icons, groups and the picks on the first page are written down here.
  */
 public final class AxolotlSource {
-    private static final List<String> FEATURED = List.of("motionblur", "keystrokehud", "cpshud", "crosshairhud", "particles",
+    private static final List<String> FEATURED = List.of("motionblur", "keystrokehud", "cpshud", "crosshairhud", "particlechange", "particles",
             "zoom", "hitColor", "reachhud", "combohud", "fpshud", "pinghud", "armorhud", "potionshud", "togglesprint", "freelook",
             "timeChanger", "fullBright", "blockOutlines", "lowFire", "lowShield", "noHurtCam");
 
@@ -53,6 +58,14 @@ public final class AxolotlSource {
 
     /** The particles a fight is made of come before the hundred others. */
     private static final List<String> FIGHT = List.of("Crit", "Enchanted Hit", "Damage Indicator", "Sweep Attack", "Totem Of Undying");
+
+    /** The crosshair's page opens with what players come for: drawing one, its size, shape and colour. */
+    private static final List<String> CROSSHAIR = List.of("customTextureGraphics", "scale", "crosshair_type", "defaultcolor",
+            "entitycolor", "blockcolor", "applyBlend");
+
+    /** Which switch of shape decides whether a drawing is used. */
+    private static final Map<String, String> DRAWINGS = Map.of("customTextureGraphics", "crosshair_type",
+            "entity_crosshair_graphics", "entity_crosshair_type", "container_crosshair_graphics", "container_crosshair_type");
 
     private static final Map<String, String> ICONS = Map.ofEntries(
             Map.entry("keystrokehud", Icon.KEYBOARD), Map.entry("cpshud", Icon.CLICK), Map.entry("fpshud", Icon.GAUGE),
@@ -105,6 +118,7 @@ public final class AxolotlSource {
         general.add(look.module());
         Module blur = MotionBlur.module();
         if (blur != null) view.add(blur);
+        view.add(EffectCards.particles());
 
         for (OptionCategory category : config.getRoot().getSubCategories()) {
             String id = category.getName();
@@ -131,6 +145,7 @@ public final class AxolotlSource {
         section(sections, "featured", Icon.STAR, featured);
         section(sections, "hud", Icon.GAUGE, hud);
         section(sections, "view", Icon.SPARKLES, view);
+        section(sections, "sounds", Icon.VOLUME, EffectCards.sounds());
         section(sections, "server", Icon.SERVER, server);
         section(sections, "general", Icon.SETTINGS, general);
         return sections;
@@ -174,8 +189,11 @@ public final class AxolotlSource {
 
     private Module module(OptionCategory category, String path) {
         String id = category.getName();
-        Module module = new Module(id, Lang.or("pisankus.glass.name." + id, Lang.get(id)), Lang.or("pisankus.glass.about." + id, ""),
-                icon(id, path.contains("particles.") ? Icon.SPARKLES : Icon.SLIDERS));
+        // AxolotlClient names the pages after the particles' ids: "Enchanted Hit" is enchanted_hit.
+        String particle = path.contains("particles.") ? id.toLowerCase(Locale.ROOT).replace(' ', '_') : null;
+        String name = particle == null ? "pisankus.glass.name." + id : "pisankus.glass.particle." + particle;
+        Module module = new Module(id, Lang.or(name, Lang.get(id)), Lang.or("pisankus.glass.about." + id, ""),
+                icon(id, particle != null ? Icon.SPARKLES : Icon.SLIDERS));
         module.origin = category;
         for (Option<?> option : category.getOptions()) {
             if (skipped.contains(option.getName())) continue;
@@ -188,13 +206,20 @@ public final class AxolotlSource {
         for (OptionCategory child : category.getSubCategories()) {
             if (!skipped.contains(child.getName())) module.children.add(module(child, path + "." + child.getName()));
         }
+        if (id.equals("crosshairhud")) sort(module.settings, setting -> setting.id.substring(path.length() + 1), CROSSHAIR);
+        if (particle != null && EffectCards.particleKnown.test(particle)) module.settings.add(0, EffectCards.look(particle));
         if (id.equals("particles")) {
-            module.children.sort(Comparator.comparingInt(child -> {
-                int place = FIGHT.indexOf(child.id);
-                return place < 0 ? FIGHT.size() : place;
-            }));
+            sort(module.children, child -> child.id, FIGHT);
         }
         return module;
+    }
+
+    /** Moves what {@code first} names to the front, in that order, and leaves the rest as it was. */
+    private static <T> void sort(List<T> list, Function<T, String> id, List<String> first) {
+        list.sort(Comparator.comparingInt(entry -> {
+            int place = first.indexOf(id.apply(entry));
+            return place < 0 ? first.size() : place;
+        }));
     }
 
     /** The switch of a HUD element, which also finds it a place of its own. */
@@ -253,7 +278,9 @@ public final class AxolotlSource {
                     button.get().onClick();
                 }
             };
-            // Hand-drawn textures and whatever else comes later keep the editor they were made with.
+            case GraphicsOption drawing when drawing.get().getWidth() == drawing.get().getHeight() && DRAWINGS.containsKey(option.getName()) ->
+                    crosshair(drawing, category, id, name, about.isEmpty() ? Lang.get("pisankus.glass.crosshair.about") : about);
+            // Whatever else comes later keeps the editor it was made with.
             default -> new Setting.Action(id, name, about, Lang.get("pisankus.glass.open")) {
                 @Override
                 public void run() {
@@ -460,6 +487,89 @@ public final class AxolotlSource {
                 option.setDefault();
             }
         };
+    }
+
+    /** A hand-drawn crosshair. Drawing one also puts it to use, whatever shape was chosen before. */
+    private Setting crosshair(GraphicsOption option, OptionCategory category, String id, String name, String about) {
+        BooleanOption enabled = find(category, "enabled", BooleanOption.class);
+        BooleanOption invert = find(category, "applyBlend", BooleanOption.class);
+        ColorOption colour = find(category, "defaultcolor", ColorOption.class);
+        NumberOption<?> scale = find(category, "scale", NumberOption.class);
+        EnumOption<?> shape = find(category, DRAWINGS.get(option.getName()), EnumOption.class);
+        List<int[]> presets = Crosshairs.presets();
+        return new Setting.Pixels(id, name, about, option.get().getWidth()) {
+            @Override
+            public int[] pixels() {
+                Graphics drawing = option.get();
+                int[] pixels = new int[size * size];
+                for (int i = 0; i < pixels.length; i++) {
+                    int pixel = drawing.getPixelColor(i % size, i / size);
+                    pixels[i] = pixel >>> 24 == 0 ? 0 : pixel;
+                }
+                return pixels;
+            }
+
+            @Override
+            public void set(int[] pixels) {
+                boolean before = coloured(pixels());
+                Graphics drawing = option.get();
+                for (int i = 0; i < pixels.length; i++) drawing.setPixelColor(i % size, i / size, pixels[i]);
+                option.set(drawing);
+                if (enabled != null) enabled.set(true);
+                if (shape != null) use(shape, "CUSTOM");
+                // Inverting what lies behind works for white only; colours would come out as their opposite.
+                if (invert != null && before != coloured(pixels)) invert.set(before);
+            }
+
+            @Override
+            public List<int[]> presets() {
+                return size == Crosshairs.SIZE ? presets : List.of();
+            }
+
+            @Override
+            public float scale() {
+                return (scale == null ? 1 : scale.get().floatValue()) * host.guiScale();
+            }
+
+            @Override
+            public int shown(int pixel, int behind) {
+                int tint = colour == null ? -1 : colour.get().toInt();
+                int result = 0xFF;
+                for (int shift = 16; shift >= 0; shift -= 8) {
+                    int part = (pixel >> shift & 255) * (tint >> shift & 255) / 255;
+                    int back = behind >> shift & 255;
+                    // The same sum as the game's crosshair pipeline.
+                    if (invert != null && invert.get() && (tint & 0xFFFFFF) == 0xFFFFFF) part = (part * (255 - back) + back * (255 - part)) / 255;
+                    result = result << 8 | part;
+                }
+                return result;
+            }
+
+            @Override
+            public boolean changed() {
+                return !option.get().equals(option.getDefault());
+            }
+
+            @Override
+            public void reset() {
+                option.setDefault();
+            }
+        };
+    }
+
+    private static boolean coloured(int[] pixels) {
+        return Arrays.stream(pixels).anyMatch(pixel -> pixel != 0 && (pixel & 0xFFFFFF) != 0xFFFFFF);
+    }
+
+    private static <T> T find(OptionCategory category, String name, Class<T> type) {
+        return category.getOptions().stream().filter(option -> option.getName().equals(name)).filter(type::isInstance)
+                .map(type::cast).findFirst().orElse(null);
+    }
+
+    private static <T> void use(EnumOption<T> option, String name) {
+        for (T value : option.getClazz().getEnumConstants()) {
+            if (value.toString().equals(name)) option.set(value);
+        }
     }
 
     /** "potionshud.mode.icons_only" is translated; a bare "TOP_LEFT" at least reads like words. */

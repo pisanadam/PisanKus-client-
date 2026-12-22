@@ -12,6 +12,8 @@
     <string name="pisankus_update_installing">Орнотуу терезеси ачылууда…</string>
     <string name="pisankus_update_failed">Ишке ашкан жок: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">PisanPvP Optimizet орнотуу</string>
+    <string name="pisan_pack_note_pvp">Мод менюсу топтом менен кошо келет: оюнда тыныгуу экранын ачып, PisanKus menu баскычын басыңыз. Текстура топтомдору профилге көчүрүлөт, бирок өчүк бойдон калат; керектүүлөрүн Жөндөөлөр → Ресурс топтомдору бөлүмүнөн тандаңыз.</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack орнотуу</string>
     <string name="pisan_pack_summary">%1$d бөлүктөн турган PisanKus топтому — %2$s профили катары орнотулат.</string>
     <string name="pisan_pack_note_forge">Бул топтом Forge менен иштейт, Forge болсо өзүнүн орноткучун иштетүү аркылуу орнотулат. Адегенде төмөнкү Forge кадамын аягына чыгарыңыз; кайтып келгенде топтомду орнотсоңуз болот.\n\nМоддор ушул профилдин өзүнчө папкасына түшөт, башка профилдериңизге тийбейт. Тандаган версияңызга чыкпагандары калтырылат.</string>

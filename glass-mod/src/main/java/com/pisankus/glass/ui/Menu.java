@@ -42,7 +42,9 @@ public final class Menu {
     private final TextField field = new TextField();
     private Page page;
     private String query = "";
-    private Setting openPaint;
+    /** The one row that shows more than its name: a colour picker, a long list of options, or a drawing. */
+    private Setting unfolded;
+    private final PixelEditor editor;
     private boolean typing;
     private boolean closing;
     private float seconds;
@@ -50,6 +52,8 @@ public final class Menu {
     private float viewTop;
     private float viewHeight;
     private float lastScroll = -10;
+    private float passed;
+    private float roll;
     private float sideX;
     /** The first click on reset only asks; a second one before this moment does it. */
     private float resetUntil;
@@ -58,6 +62,7 @@ public final class Menu {
         this.host = host;
         this.look = look;
         this.sections = sections;
+        editor = new PixelEditor(ui, host);
         page = new Page(sections.get(0), null);
         ui.jump("open", 0);
         ui.jump("page", 1);
@@ -70,6 +75,7 @@ public final class Menu {
             Module found = find(section.modules(), origin);
             if (found != null) {
                 page = new Page(section, found);
+                unfold(found);
                 return true;
             }
         }
@@ -169,7 +175,7 @@ public final class Menu {
             query = field.text;
         } else if (field.id instanceof Setting.Words words) {
             words.set(field.text);
-        } else if (field.id instanceof String id && id.equals("hex") && openPaint instanceof Setting.Paint paint) {
+        } else if (field.id instanceof String id && id.equals("hex") && unfolded instanceof Setting.Paint paint) {
             Integer colour = parse(field.text, paint.argb());
             if (colour != null) paint.set(colour);
         }
@@ -212,11 +218,17 @@ public final class Menu {
     private void turn(Page next, int direction) {
         page = next;
         field.blur();
-        openPaint = null;
+        unfold(next.module);
         resetUntil = 0;
         sideX = direction;
         ui.jump("page", 0);
         ui.jump("scroll:" + next.key(), scrolls.getOrDefault(next.key(), 0f));
+    }
+
+    /** A page that begins with a drawing has it open: it is what the page is for. */
+    private void unfold(Module module) {
+        unfolded = module != null && !module.settings.isEmpty() && module.settings.get(0) instanceof Setting.Pixels drawing ? drawing : null;
+        if (unfolded != null) ui.jump("fold:" + unfolded.id, 1);
     }
 
     // --- Frame ---
@@ -224,8 +236,8 @@ public final class Menu {
     /** Lays out and draws one frame. Returns false once the closing animation has finished. */
     public boolean frame(Canvas canvas, float dt) {
         seconds += dt;
-        float unit = Math.min(canvas.height() / 720f, canvas.width() / 1040f);
-        unit = Math.max(1, Math.round(unit * 8) / 8f);
+        passed = dt;
+        float unit = Ui.unit(canvas, host.touch());
         float mx = ui.mouseX * ui.unit;
         float my = ui.mouseY * ui.unit;
         ui.begin(canvas, unit, dt, seconds);
@@ -251,8 +263,9 @@ public final class Menu {
         content(x + SIDEBAR + 34, y, w - SIDEBAR - 34 - 24, h, accent);
 
         if (ui.pressed && !ui.over(x, y, w, h) && field.id == null) close();
-        // Newer versions only report letters while text input is on, and the grid is searched by simply typing.
-        boolean wants = field.id != null || page.module == null;
+        // Newer versions only report letters while text input is on, and the grid is searched by simply typing. On a phone
+        // text input is a keyboard over half the screen, so there it waits for a tap on the field.
+        boolean wants = field.id != null || page.module == null && !host.touch();
         if (wants != typing) host.typing(typing = wants);
         ui.end();
         return true;
@@ -265,29 +278,31 @@ public final class Menu {
         ui.text(Lang.get("pisankus.glass.subtitle"), Face.MEDIUM, 11, x + 55, y + 41, FAINT);
 
         float top = y + 66;
+        float step = Math.min(42, (h - 66 - 58) / sections.size());
+        float tall = step - 4;
         int current = sections.indexOf(page.section);
         boolean searching = !query.isBlank() && page.module == null;
         float at = ui.spring("side", current, 20, 0.78f);
         float stretch = Math.min(Math.abs(ui.speed("side")) * 1.1f, 14);
         float lit = ui.spring("sideLit", searching ? 0 : 1);
-        ui.fill(x + 8, top + at * 42 - stretch / 2, w - 16, 38 + stretch, 13,
+        ui.fill(x + 8, top + at * step - stretch / 2, w - 16, tall + stretch, 13,
                 Ui.alpha(accent, 0.62f * lit), 1, 0);
         for (int i = 0; i < sections.size(); i++) {
             Section section = sections.get(i);
-            float ry = top + i * 42;
-            boolean over = ui.over(x + 8, ry, w - 16, 38);
+            float ry = top + i * step;
+            boolean over = ui.over(x + 8, ry, w - 16, tall);
             float glow = ui.hoverGlow(section, over && i != current);
-            if (glow > 0.01f) ui.card(x + 8, ry, w - 16, 38, 13, Ui.alpha(0xFFFFFF, 0.08f * glow), 0.3f * glow, 0);
+            if (glow > 0.01f) ui.card(x + 8, ry, w - 16, tall, 13, Ui.alpha(0xFFFFFF, 0.08f * glow), 0.3f * glow, 0);
             int colour = Ui.mix(SOFT, WHITE, Math.max(glow, i == current && !searching ? 1 : 0));
-            ui.icon(section.icon(), 17, x + 28, ry + 19, colour);
-            ui.text(section.name(), Face.MEDIUM, 13, x + 46, ry + 19, colour);
+            ui.icon(section.icon(), 17, x + 28, ry + tall / 2, colour);
+            ui.text(section.name(), Face.MEDIUM, 13, x + 46, ry + tall / 2, colour);
             long on = section.modules().stream().filter(Module::on).count();
             if (on > 0) {
                 String count = Long.toString(on);
-                ui.text(count, Face.MEDIUM, 11, x + w - 20 - ui.width(count, Face.MEDIUM, 11), ry + 19,
+                ui.text(count, Face.MEDIUM, 11, x + w - 20 - ui.width(count, Face.MEDIUM, 11), ry + tall / 2,
                         i == current && !searching ? SOFT : FAINT);
             }
-            if (ui.clicked(section, x + 8, ry, w - 16, 38)) {
+            if (ui.clicked(section, x + 8, ry, w - 16, tall)) {
                 host.click();
                 open(section);
             }
@@ -354,9 +369,10 @@ public final class Menu {
         float most = Math.max(0, contentHeight - viewHeight);
         float goal = scrolls.getOrDefault(key, 0f);
         if (ui.scroll != 0 && ui.over(x - 20, viewTop, w + 40, viewHeight)) goal -= ui.scroll * 64;
+        if (host.touch()) goal = swipe(goal, x - 20, w + 40);
         goal = Ui.clamp(goal, 0, most);
         scrolls.put(key, goal);
-        float offset = ui.spring("scroll:" + key, goal, 26, 1);
+        float offset = ui.spring("scroll:" + key, goal, ui.down ? 70 : 26, 1);
         scrollbar(right + 11, offset, most);
 
         ui.clip(x - 8, viewTop, w + 16, viewHeight, 14);
@@ -366,6 +382,20 @@ public final class Menu {
         contentHeight = end - from + 26;
         ui.unclip();
         ui.opacity = before;
+    }
+
+    /** A finger drags the page, and the page rolls on a little when it lets go. */
+    private float swipe(float goal, float x, float w) {
+        float moved = ui.pan(x, viewTop, w, viewHeight);
+        if (ui.down) {
+            roll = Ui.lerp(roll, moved / Math.max(passed, 0.001f), 0.4f);
+        } else {
+            moved = roll * passed;
+            roll *= (float) Math.exp(-4 * passed);
+            if (Math.abs(roll) < 4) roll = 0;
+        }
+        if (moved != 0) lastScroll = seconds;
+        return goal - moved;
     }
 
     private void scrollbar(float x, float offset, float most) {
@@ -459,11 +489,11 @@ public final class Menu {
         float top = y;
         if (!module.settings.isEmpty()) {
             float height = 0;
-            for (Setting setting : module.settings) height += rowHeight(setting);
+            for (Setting setting : module.settings) height += rowHeight(setting, w);
             ui.card(x, y, w, height, 18, 0x14FFFFFF, 0.36f, 0);
             for (int i = 0; i < module.settings.size(); i++) {
                 Setting setting = module.settings.get(i);
-                float row = rowHeight(setting);
+                float row = rowHeight(setting, w);
                 if (i > 0) ui.line(x + 16, y, x + w - 16, 0x17FFFFFF);
                 if (ui.visible(y, row)) row(setting, x, y, w, accent);
                 y += row;
@@ -501,10 +531,29 @@ public final class Menu {
         }
     }
 
-    private float rowHeight(Setting setting) {
+    private float rowHeight(Setting setting, float w) {
         float base = setting.about.isEmpty() ? ROW : ROW + 10;
-        float open = setting instanceof Setting.Paint ? ui.spring("paint:" + setting.id, openPaint == setting ? 1 : 0, 22, 1) : 0;
-        return base + open * 176;
+        float more = switch (setting) {
+            case Setting.Paint paint -> 176;
+            case Setting.Pixels pixels -> PixelEditor.HEIGHT + 18;
+            case Setting.Choice choice when !segmented(choice, w) -> chips(choice, 0, 0, w - 32, 0, false) + 16;
+            default -> 0;
+        };
+        return more == 0 ? base : base + ui.spring("fold:" + setting.id, unfolded == setting ? 1 : 0, 22, 1) * more;
+    }
+
+    /** The head of a row that unfolds: a click anywhere on it opens the row, and closes whichever was open. */
+    private boolean folds(Setting setting, float x, float y, float w, float base) {
+        if (!ui.clicked(setting, x, y, w, base)) return false;
+        host.click();
+        field.blur();
+        unfolded = unfolded == setting ? null : setting;
+        return unfolded == setting;
+    }
+
+    /** How visible the unfolded part is; it only shows once there is room for it. */
+    private float unfoldedPart(Setting setting) {
+        return Ui.clamp((ui.spring("fold:" + setting.id, unfolded == setting ? 1 : 0, 22, 1) - 0.6f) / 0.4f, 0, 1);
     }
 
     private void row(Setting setting, float x, float y, float w, int accent) {
@@ -518,6 +567,7 @@ public final class Menu {
             case Setting.Choice choice -> choiceWidth(choice, w);
             case Setting.Words words -> Math.min(260, w * 0.45f);
             case Setting.Paint paint -> 118;
+            case Setting.Pixels pixels -> 46;
             case Setting.Action action -> ui.width(action.label, Face.MEDIUM, 12) + 28;
         };
 
@@ -545,9 +595,11 @@ public final class Menu {
                 if (!switched && ui.clicked(toggle, x, y, w, base)) flip(toggle);
             }
             case Setting.Range range -> range(range, right - 232, cy, accent);
-            case Setting.Choice choice -> choice(choice, right - room, cy, room, accent);
+            case Setting.Choice choice when segmented(choice, w) -> segments(choice, right - room, cy, room, accent);
+            case Setting.Choice choice -> list(choice, x, y, w, base, room, accent);
             case Setting.Words words -> words(words, words.value(), right - room, cy, room, words.limit());
             case Setting.Paint paint -> paint(paint, x, y, w, base, accent);
+            case Setting.Pixels pixels -> drawing(pixels, x, y, w, base, accent);
             case Setting.Action action -> {
                 if (button(action, action.label, null, right - room, cy - 15, room, 30, 15, 0x22FFFFFF)) action.run();
             }
@@ -605,12 +657,15 @@ public final class Menu {
     }
 
     private float choiceWidth(Setting.Choice choice, float w) {
+        if (segmented(choice, w)) return segments(choice.labels());
+        String chosen = choice.labels().isEmpty() ? "" : choice.labels().get(Math.max(0, choice.chosen()));
+        return Ui.clamp(ui.width(chosen, Face.MEDIUM, 12) + 50, 100, w * 0.5f);
+    }
+
+    /** Few short options lie side by side; more unfold into a page of their own under the row. */
+    private boolean segmented(Setting.Choice choice, float w) {
         List<String> labels = choice.labels();
-        float all = segments(labels);
-        if (labels.size() <= 4 && all <= w * 0.55f) return all;
-        float widest = 0;
-        for (String label : labels) widest = Math.max(widest, ui.width(label, Face.MEDIUM, 12));
-        return Ui.clamp(widest + 72, 120, w * 0.5f);
+        return labels.size() <= 4 && segments(labels) <= w * 0.55f;
     }
 
     private float segments(List<String> labels) {
@@ -619,46 +674,89 @@ public final class Menu {
         return (widest + 22) * labels.size() + 6;
     }
 
-    /** Few short options lie side by side with a drop sliding between them; more become a stepper. */
-    private void choice(Setting.Choice choice, float x, float cy, float w, int accent) {
+    /** Options side by side with a drop sliding between them. */
+    private void segments(Setting.Choice choice, float x, float cy, float w, int accent) {
         List<String> labels = choice.labels();
         int chosen = Math.max(0, choice.chosen());
         ui.shape(Shapes.WELL, x, cy - 15, w, 30, 15, 0x33101418, 1, 0, 0, 0);
-        if (Math.abs(w - segments(labels)) < 0.5f && labels.size() <= 4) {
-            float each = (w - 6) / labels.size();
-            float at = ui.spring(choice, chosen, 22, 0.75f);
-            float stretch = Math.min(Math.abs(ui.speed(choice)) * 1.4f, 16);
-            ui.fill(x + 3 + at * each - stretch / 2, cy - 12, each + stretch, 24, 12, Ui.alpha(accent, 0.85f), 1, 0);
-            for (int i = 0; i < labels.size(); i++) {
-                float sx = x + 3 + i * each;
-                boolean over = ui.over(sx, cy - 15, each, 30);
-                ui.centred(labels.get(i), Face.MEDIUM, 12, sx + each / 2, cy, i == chosen || over ? WHITE : SOFT);
-                if (ui.clicked(choice.id + "#" + i, sx, cy - 15, each, 30) && i != chosen) {
+        float each = (w - 6) / labels.size();
+        float at = ui.spring(choice, chosen, 22, 0.75f);
+        float stretch = Math.min(Math.abs(ui.speed(choice)) * 1.4f, 16);
+        ui.fill(x + 3 + at * each - stretch / 2, cy - 12, each + stretch, 24, 12, Ui.alpha(accent, 0.85f), 1, 0);
+        for (int i = 0; i < labels.size(); i++) {
+            float sx = x + 3 + i * each;
+            boolean over = ui.over(sx, cy - 15, each, 30);
+            ui.centred(labels.get(i), Face.MEDIUM, 12, sx + each / 2, cy, i == chosen || over ? WHITE : SOFT);
+            if (ui.clicked(choice.id + "#" + i, sx, cy - 15, each, 30) && i != chosen) {
+                host.click();
+                choice.choose(i);
+            }
+        }
+    }
+
+    private void list(Setting.Choice choice, float x, float y, float w, float base, float room, int accent) {
+        float right = x + w - 16;
+        float cy = y + base / 2;
+        List<String> labels = choice.labels();
+        float glow = ui.hoverGlow(choice, ui.over(x, y, w, base) || unfolded == choice);
+        ui.shape(Shapes.WELL, right - room, cy - 15, room, 30, 15, Ui.mix(0x33101418, 0x4D101418, glow), 1, 0, 0, glow);
+        if (!labels.isEmpty()) {
+            String chosen = ui.fit(labels.get(Math.max(0, choice.chosen())), Face.MEDIUM, 12, room - 46);
+            ui.text(chosen, Face.MEDIUM, 12, right - room + 15, cy, WHITE);
+        }
+        ui.icon(Icon.DOWN, 14, right - 18, cy, Ui.mix(SOFT, WHITE, glow));
+        folds(choice, x, y, w, base);
+
+        float part = unfoldedPart(choice);
+        if (part <= 0) return;
+        float before = ui.opacity;
+        ui.opacity *= part;
+        chips(choice, x + 16, y + base, w - 32, accent, true);
+        ui.opacity = before;
+    }
+
+    /** All options of a long choice, flowing like words on a page. Returns how tall they are. */
+    private float chips(Setting.Choice choice, float x, float y, float w, int accent, boolean draw) {
+        List<String> labels = choice.labels();
+        int chosen = Math.max(0, choice.chosen());
+        float at = 0;
+        float down = 0;
+        for (int i = 0; i < labels.size(); i++) {
+            float width = Math.min(w, ui.width(labels.get(i), Face.MEDIUM, 12) + 26);
+            if (at > 0 && at + width > w) {
+                at = 0;
+                down += 36;
+            }
+            if (draw && ui.visible(y + down, 30)) {
+                String id = choice.id + "#" + i;
+                float glow = ui.hoverGlow(id, ui.over(x + at, y + down, width, 30));
+                float lit = ui.spring("chip:" + id, i == chosen ? 1 : 0, 20, 1);
+                ui.fill(x + at, y + down, width, 30, 15, Ui.mix(Ui.alpha(0xFFFFFF, 0.09f + 0.12f * glow), Ui.alpha(accent, 0.9f), lit),
+                        0.8f * Math.max(glow, lit), 0);
+                ui.centred(ui.fit(labels.get(i), Face.MEDIUM, 12, width - 16), Face.MEDIUM, 12, x + at + width / 2, y + down + 15,
+                        i == chosen || glow > 0.5f ? WHITE : 0xD9FFFFFF);
+                if (ui.clicked(id, x + at, y + down, width, 30)) {
                     host.click();
                     choice.choose(i);
                 }
             }
-            return;
+            at += width + 6;
         }
-        int step = 0;
-        if (arrow(choice.id + "<", Icon.BACK, x + 15, cy)) step = -1;
-        if (arrow(choice.id + ">", Icon.NEXT, x + w - 15, cy)) step = 1;
-        if (ui.clicked(choice.id + "=", x + 30, cy - 15, w - 60, 30)) step = 1;
-        if (!labels.isEmpty()) {
-            if (step != 0) {
-                host.click();
-                chosen = Math.floorMod(chosen + step, labels.size());
-                choice.choose(chosen);
-            }
-            ui.centred(ui.fit(labels.get(chosen), Face.MEDIUM, 12, w - 62), Face.MEDIUM, 12, x + w / 2, cy, WHITE);
-        }
+        return down + 30;
     }
 
-    private boolean arrow(Object id, String icon, float cx, float cy) {
-        float glow = ui.hoverGlow(id, ui.over(cx - 13, cy - 15, 26, 30));
-        ui.fill(cx - 12, cy - 12, 24, 24, 12, Ui.alpha(0xFFFFFF, 0.10f + 0.12f * glow), 0.5f, 0);
-        ui.icon(icon, 14, cx, cy, Ui.mix(SOFT, WHITE, glow));
-        return ui.clicked(id, cx - 13, cy - 15, 26, 30);
+    private void drawing(Setting.Pixels drawing, float x, float y, float w, float base, int accent) {
+        float right = x + w - 16;
+        float cy = y + base / 2;
+        ui.shape(Shapes.WELL, right - 40, cy - 17, 40, 34, 10, 0x4D101418, 1, 0, 0, 0);
+        editor.thumbnail(drawing.pixels(), drawing.size, right - 37, cy - 17, 34);
+        folds(drawing, x, y, w, base);
+        float part = unfoldedPart(drawing);
+        if (part <= 0) return;
+        float before = ui.opacity;
+        ui.opacity *= part;
+        editor.draw(drawing, x + 16, y + base, w - 32, accent);
+        ui.opacity = before;
     }
 
     private void words(Object id, String value, float x, float cy, float w, int limit) {
@@ -705,18 +803,12 @@ public final class Menu {
         String hex = String.format(Locale.ROOT, "#%06X", argb & 0xFFFFFF);
         ui.text(hex, Face.MEDIUM, 12, right - 50 - ui.width(hex, Face.MEDIUM, 12), cy, SOFT);
         ui.shape(Shapes.SWATCH, right - 40, cy - 11, 40, 22, 11, argb, 1, 0, 0, 0);
-        boolean here = openPaint == paint;
-        if (ui.clicked(paint, x, y, w, base)) {
-            host.click();
-            openPaint = here ? null : paint;
-            if (!here) hsv(argb);
-            field.blur();
-        }
-
-        float open = ui.spring("paint:" + paint.id, here ? 1 : 0, 22, 1);
-        if (open < 0.6f) return;
+        if (folds(paint, x, y, w, base)) hsv(argb);
+        boolean here = unfolded == paint;
+        float part = unfoldedPart(paint);
+        if (part <= 0) return;
         float before = ui.opacity;
-        ui.opacity *= (open - 0.6f) / 0.4f;
+        ui.opacity *= part;
         float top = y + base;
         float left = x + 16;
         float box = w - 32 - 168;

@@ -276,6 +276,8 @@
     <string name="pisankus_update_installing">Quraşdırma ekranı açılır…</string>
     <string name="pisankus_update_failed">Alınmadı: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_pvp_button">PisanPvP Optimizet quraşdır</string>
+    <string name="pisan_pack_note_pvp">Mod menyusu paketlə birlikdə gəlir: oyunda fasilə ekranını açıb PisanKus menu düyməsinə toxunun. Tekstura paketləri profilə kopyalanır, amma sönülü qalır; istədiklərinizi Seçimlər → Resurs paketləri bölməsindən seçin.</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack quraşdır</string>
     <string name="pisan_pack_summary">%1$d hissəlik PisanKus dəsti — %2$s profili kimi quraşdırılır.</string>
     <string name="pisan_pack_note_forge">Bu dəst Forge ilə işləyir, Forge isə öz quraşdırıcısını işə salaraq qurulur. Əvvəlcə aşağıdakı Forge addımını tamamlayın; qayıdanda dəsti quraşdıra bilərsiniz.\n\nModlar bu profilin öz qovluğuna düşür, digər profilləriniz toxunulmaz qalır. Seçdiyiniz versiya üçün buraxılmayanlar ötürülür.</string>

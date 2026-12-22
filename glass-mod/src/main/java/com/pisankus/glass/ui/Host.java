@@ -14,4 +14,10 @@ public interface Host {
     void typing(boolean active);
 
     String clipboard();
+
+    /** Window pixels per unit of the game's own interface. */
+    float guiScale();
+
+    /** Whether a finger does the pointing: everything is larger then, and dragging the page scrolls it. */
+    boolean touch();
 }
