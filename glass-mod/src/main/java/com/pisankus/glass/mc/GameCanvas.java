@@ -6,7 +6,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+//? >=1.21.9
 import net.minecraft.network.chat.FontDescription;
+//? end
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
@@ -38,6 +40,25 @@ final class GameCanvas implements Canvas {
     GameCanvas on(GuiGraphicsExtractor graphics) {
         this.graphics = graphics;
         return this;
+    }
+
+    /** What is drawn from here on lies on the glass, what came before is seen through it. */
+    void glassHere() {
+        graphics.blurBeforeThisStratum();
+    }
+
+    /** What is drawn from here on covers what came before. */
+    void above() {
+        graphics.nextStratum();
+    }
+
+    /** Where the pointer is, in window pixels. */
+    float pointerX() {
+        return (float) (minecraft.mouseHandler.xpos() * width() / minecraft.getWindow().getScreenWidth());
+    }
+
+    float pointerY() {
+        return (float) (minecraft.mouseHandler.ypos() * height() / minecraft.getWindow().getScreenHeight());
     }
 
     void begin() {
@@ -90,7 +111,11 @@ final class GameCanvas implements Canvas {
                 case ICON -> "lucide_";
             };
             Identifier id = Identifier.fromNamespaceAndPath(GlassMod.ID, name + available(size));
+            //? >=1.21.9
             Component styled = Component.literal(text).withStyle(Style.EMPTY.withFont(new FontDescription.Resource(id)));
+            //? else
+            //~ Component styled = Component.literal(text).withStyle(Style.EMPTY.withFont(id));
+            //? end
             return new Line(styled, 0, font.width(styled));
         });
     }

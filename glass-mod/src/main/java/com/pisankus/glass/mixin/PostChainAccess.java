@@ -1,3 +1,4 @@
+//? >=1.21.6
 package com.pisankus.glass.mixin;
 
 import net.minecraft.client.renderer.PostChain;
@@ -12,3 +13,4 @@ public interface PostChainAccess {
     @Accessor("passes")
     List<PostPass> pisankusGlass$passes();
 }
+//? end

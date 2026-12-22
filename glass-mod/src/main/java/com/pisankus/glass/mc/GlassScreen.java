@@ -6,22 +6,28 @@ import com.pisankus.glass.model.Effects;
 import com.pisankus.glass.model.MotionBlur;
 import com.pisankus.glass.ui.Host;
 import com.pisankus.glass.ui.Menu;
-import io.github.axolotlclient.AxolotlClientCommon;
 import io.github.axolotlclient.AxolotlClientConfig.api.options.OptionCategory;
 import io.github.axolotlclient.AxolotlClientConfig.api.ui.ConfigUI;
 import io.github.axolotlclient.modules.hud.HudEditScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+//? >=1.21.9
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+//? end
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
 /** The game's side of {@link Menu}: hands it input and a canvas, and does what it asks for. */
 final class GlassScreen extends Screen implements Host {
+    //? >=1.21.11
+    private static final int SIDE_BUTTON = InputConstants.MOUSE_BUTTON_4;
+    //? else
+    //~ private static final int SIDE_BUTTON = org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_4;
+    //? end
     private final Screen parent;
     private final Menu menu;
     private final GameCanvas canvas = new GameCanvas();
@@ -44,8 +50,13 @@ final class GlassScreen extends Screen implements Host {
         return menu.show(category);
     }
 
+    //? >=1.20.2
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    //? else
+    //~ @Override
+    //~ public void extractBackground(GuiGraphicsExtractor graphics) {
+    //? end
         // The glass is the background; the game's own blur and dimming would cover the world it refracts.
     }
 
@@ -58,10 +69,8 @@ final class GlassScreen extends Screen implements Host {
         canvas.on(graphics).begin();
         boolean open;
         try {
-            graphics.blurBeforeThisStratum();
-            int scale = minecraft.getWindow().getGuiScale();
-            menu.pointer((float) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) * scale,
-                    (float) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) * scale);
+            canvas.glassHere();
+            menu.pointer(canvas.pointerX(), canvas.pointerY());
             open = menu.frame(canvas, passed);
             GlassRenderer.queue(menu.shapes());
         } catch (Throwable failure) {
@@ -78,23 +87,15 @@ final class GlassScreen extends Screen implements Host {
         }
     }
 
+    //? >=1.21.9
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) menu.press();
-        else if (event.button() == InputConstants.MOUSE_BUTTON_4) menu.key(Menu.Key.BACK);
-        return true;
+        return pressed(event.button());
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) menu.release();
-        return true;
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double sideways, double amount) {
-        menu.scroll((float) amount);
-        return true;
+        return released(event.button());
     }
 
     @Override
@@ -105,25 +106,82 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        Menu.Key key = translate(event);
-        if (key != null) {
-            menu.key(key);
-            return true;
-        }
-        // The key that opened the menu closes it again.
-        KeyMapping opener = KeyMapping.get("key.openHud");
-        if (!menu.typing() && opener != null && opener.matches(event)) {
-            menu.close();
-            return true;
-        }
-        return false;
+        KeyMapping opener = opener();
+        return pressed(translate(event), opener != null && opener.matches(event));
     }
 
     private static Menu.Key translate(KeyEvent event) {
         if (event.isSelectAll()) return Menu.Key.ALL;
         if (event.isPaste()) return Menu.Key.PASTE;
-        int key = event.key();
-        if (key == InputConstants.KEY_F && event.hasControlDownWithQuirk()) return Menu.Key.FIND;
+        return translate(event.key(), event.hasControlDownWithQuirk());
+    }
+    //? else
+    //~ @Override
+    //~ public boolean mouseClicked(double x, double y, int button) {
+    //~     return pressed(button);
+    //~ }
+    //~
+    //~ @Override
+    //~ public boolean mouseReleased(double x, double y, int button) {
+    //~     return released(button);
+    //~ }
+    //~
+    //~ @Override
+    //~ public boolean charTyped(char typed, int modifiers) {
+    //~     menu.type(String.valueOf(typed));
+    //~     return true;
+    //~ }
+    //~
+    //~ @Override
+    //~ public boolean keyPressed(int key, int scan, int modifiers) {
+    //~     KeyMapping opener = opener();
+    //~     Menu.Key meant = isSelectAll(key) ? Menu.Key.ALL : isPaste(key) ? Menu.Key.PASTE : translate(key, hasControlDown());
+    //~     return pressed(meant, opener != null && opener.matches(key, scan));
+    //~ }
+    //? end
+
+    private boolean pressed(int button) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) menu.press();
+        else if (button == SIDE_BUTTON) menu.key(Menu.Key.BACK);
+        return true;
+    }
+
+    private boolean released(int button) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) menu.release();
+        return true;
+    }
+
+    //? >=1.20.2
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double sideways, double amount) {
+    //? else
+    //~ @Override
+    //~ public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    //? end
+        menu.scroll((float) amount);
+        return true;
+    }
+
+    private KeyMapping opener() {
+        for (KeyMapping key : minecraft.options.keyMappings) {
+            if (key.getName().equals("key.openHud")) return key;
+        }
+        return null;
+    }
+
+    private boolean pressed(Menu.Key key, boolean opener) {
+        if (key != null) {
+            menu.key(key);
+            return true;
+        }
+        // The key that opened the menu closes it again.
+        if (menu.typing() || !opener) return false;
+        menu.close();
+        return true;
+    }
+
+    private static Menu.Key translate(int key, boolean control) {
+        if (key == InputConstants.KEY_F && control) return Menu.Key.FIND;
         if (key == InputConstants.KEY_ESCAPE) return Menu.Key.ESCAPE;
         if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) return Menu.Key.ENTER;
         if (key == InputConstants.KEY_BACKSPACE) return Menu.Key.BACKSPACE;
@@ -175,7 +233,7 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public void openOriginal(Object category) {
-        OptionCategory shown = category instanceof OptionCategory known ? known : AxolotlClientCommon.getInstance().getConfigManager().getRoot();
+        OptionCategory shown = category instanceof OptionCategory known ? known : AxolotlSource.manager().getRoot();
         Screen back = leaving ? parent : this;
         ScreenSwap.show(ConfigUI.getInstance().getScreen(HudEditScreen.class.getClassLoader(), shown, back));
         last = 0;
@@ -188,7 +246,9 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public void typing(boolean active) {
-        //@26 minecraft.onTextInputFocusChange(this, active);
+        //? >=26.1
+        minecraft.onTextInputFocusChange(this, active);
+        //? end
         Phone.tell(active ? Phone.KEYBOARD : Phone.KEYBOARD_AWAY);
     }
 
@@ -199,7 +259,7 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public float guiScale() {
-        return minecraft.getWindow().getGuiScale();
+        return (float) minecraft.getWindow().getGuiScale();
     }
 
     @Override

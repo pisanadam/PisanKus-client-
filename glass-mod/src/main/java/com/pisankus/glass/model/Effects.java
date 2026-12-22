@@ -115,12 +115,12 @@ public final class Effects {
 
     public static float volume(String event) {
         Sound sound = active(event);
-        return sound == null ? 1 : (float) Math.clamp(sound.volume / 100, 0, 4);
+        return sound == null ? 1 : (float) Math.max(0, Math.min(4, sound.volume / 100));
     }
 
     public static float pitch(String event) {
         Sound sound = active(event);
-        return sound == null ? 1 : (float) Math.clamp(sound.pitch, 0.25, 4);
+        return sound == null ? 1 : (float) Math.max(0.25, Math.min(4, sound.pitch));
     }
 
     private Effects() {

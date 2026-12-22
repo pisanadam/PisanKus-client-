@@ -1,3 +1,4 @@
+//? >=1.21.6
 package com.pisankus.glass.mixin;
 
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -12,3 +13,4 @@ public interface PostPassAccess {
     @Accessor("customUniforms")
     Map<String, GpuBuffer> pisankusGlass$uniforms();
 }
+//? end

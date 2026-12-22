@@ -1,3 +1,4 @@
+//? >=1.21.6
 package com.pisankus.glass.mixin;
 
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
@@ -26,3 +27,4 @@ abstract class GameRendererMixin {
         if (GlassRenderer.draw(minecraft.gameRenderer.mainRenderTarget(), resourcePool)) info.cancel();
     }
 }
+//? end

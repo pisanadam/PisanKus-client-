@@ -1,3 +1,4 @@
+//? >=1.21.6
 package com.pisankus.glass.mixin;
 
 import com.pisankus.glass.mc.GlassRenderer;
@@ -18,3 +19,4 @@ abstract class ShaderManagerMixin {
         if (GlassRenderer.loading()) info.cancel();
     }
 }
+//? end

@@ -1,7 +1,3 @@
 plugins { id 'net.fabricmc.fabric-loom' }
-ext {
-    minecraft = '26.3'; minecraftRange = '~26.3-'; javaRelease = 25; axolotl = '3.2.3+26.3'
-    port = ['//@26 ': '']
-    shaderHeader = '#extension GL_ARB_separate_shader_objects : require\nlayout(location = 0) in vec2 texCoord;\nlayout(location = 0) out vec4 fragColor;'
-}
+ext { minecraft = '26.3'; minecraftRange = '~26.3-'; javaRelease = 25; axolotl = '3.2.3+26.3' }
 apply from: '../version.gradle'

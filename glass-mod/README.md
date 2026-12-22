@@ -36,12 +36,29 @@ Bütün Minecraft sürümlerini derler ve jar’ları `../resources/mods` klasö
 alır; paket kurulurken profile kopyalar, launcher güncellendiyse oyunu başlatmadan önce eski kopyayı yeniler.
 Jar’lar depoda tutulur, yani kaynak değiştiğinde `ship` çalıştırıp onları da commit edin.
 
-## Yeni bir Minecraft sürümü eklemek
+## Sürümler
+
+| Minecraft | Not |
+| --- | --- |
+| 26.3, 26.2, 26.1.2, 1.21.11, 1.21.10, 1.21.8 | Cam, oyunun kendi efekt sistemiyle çizilir |
+| 1.21.4, 1.21.1, 1.20.1 | Aynı gölgelendiriciler, kendi OpenGL çizicimizle (`src/older`) |
+
+1.16.5 Java 8 ile çalıştığı için, 1.12.2 ve 1.8.9 ise Forge kullandığı için kapsam dışında; paket orada
+AxolotlClient’ın ve OneConfig’in kendi menülerini kullanır.
+
+Kaynak tektir (`src/main`) ve en yeni sürüme göre yazılıdır. Farklar derlemeden önce `version.gradle`’da çözülür:
+
+- `names` tablosu: sürümler arasında adı değişen sınıf ve metotlar.
+- Kaynaktaki `//? >=1.21.9` … `//? else` … `//? end` blokları: gerçekten farklı olan satırlar. Eski sürümün
+  satırları `//~` ile başlar. `//? axolotl>=3.2` Minecraft’a değil AxolotlClient’ın sürümüne bakar.
+- `src/older`: 1.21.6 öncesinde aynı adlı dosyanın yerine geçenler.
+
+Yeni bir sürüm eklemek için:
 
 1. AxolotlClient’ın o sürüme çıkmış olması gerekir.
-2. En yeni `v…` klasörünü kopyalayın, `build.gradle` içindeki sürümleri değiştirin, `settings.gradle`’a ekleyin.
-3. Kaynak tektir (`src/main`) ve en yeni sürümün adlarıyla yazılıdır. Bir ad değiştiyse eski sürümlerin `port`
-   tablosuna eklenir.
+2. En yakın `v…` klasörünü kopyalayın, `build.gradle` içindeki sürümleri değiştirin, `settings.gradle`’a ekleyin.
+3. Derleme hataları hangi adın ya da satırın değiştiğini söyler; kaynağı yeni sürüme göre düzeltip eskisini
+   yukarıdaki yollardan biriyle koruyun.
 
 ## Parçalar
 
@@ -51,6 +68,7 @@ Jar’lar depoda tutulur, yani kaynak değiştiğinde `ship` çalıştırıp onl
 | `axolotl/` | AxolotlClient’ın ayar ağacını menüye çevirir |
 | `model/` | Ayarların menüdeki hâli, parçacık ve ses değişiklikleri, hazır crosshair’ler |
 | `mc/`, `mixin/` | Ekran değişimi, çizim, parçacık ve seslere müdahale |
+| `src/older` | 1.21.6 öncesi için çizici ve tuval |
 | `assets/…/shaders`, `post_effect` | Cam efekti: bulanıklık, kırılma, kenar ışığı |
 | `assets/…/lang` | Türkçe ve İngilizce. Diğer dillerde ayar adları AxolotlClient’ın kendi çevirisidir |
 | `tools/fonts.py` | Yazı tipi ve simge dosyalarını üretir |

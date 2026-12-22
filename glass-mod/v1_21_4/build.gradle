@@ -1,0 +1,3 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' }
+ext { minecraft = '1.21.4'; minecraftRange = '1.21.4'; javaRelease = 21; axolotl = '3.1.2+1.21.4' }
+apply from: '../version.gradle'

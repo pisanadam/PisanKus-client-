@@ -69,7 +69,11 @@ public final class ParticleSwap {
                                  double z, RandomSource random) {
         // A note takes its colour from the first number; nothing else offered here minds a small one.
         double colour = to == ParticleTypes.NOTE ? random.nextDouble() : 0;
+        //? >=1.21.9
         return provider.createParticle(to, level, x, y, z, colour, 0, 0, random);
+        //? else
+        //~ return provider.createParticle(to, level, x, y, z, colour, 0, 0);
+        //? end
     }
 
     /** How many blocks a particle gets away from its start, for a speed of one. */
@@ -83,7 +87,7 @@ public final class ParticleSwap {
 
     /** Sends a particle as far as the original would have gone, however much the new one is slowed down on its way. */
     private static void push(Particle particle, double x, double y, double z) {
-        double loss = Math.clamp(1 - ((ParticleAccess) particle).pisankusGlass$friction(), 0.05, 0.5);
+        double loss = Math.max(0.05, Math.min(0.5, 1 - ((ParticleAccess) particle).pisankusGlass$friction()));
         particle.setParticleSpeed(x * loss, y * loss, z * loss);
     }
 

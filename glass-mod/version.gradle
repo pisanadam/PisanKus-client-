@@ -1,11 +1,69 @@
-// One source tree for every Minecraft version. The sources are written against the newest one;
-// each version lists the names that differ there in `port`, and they are swapped before compiling.
+// One source tree for every Minecraft version, written against the newest one. For an older version three things
+// happen before compiling:
+//   - files in src/older take the place of those with the same name (another way of drawing, before 1.21.6);
+//   - blocks marked `//? >=1.21.9` … `//? else` … `//? end` are switched; the lines for older versions start with `//~`.
+//     `//? axolotl>=3.2` goes by the version of AxolotlClient instead, since old Minecraft versions stay behind on it;
+//   - names that have changed since are swapped for the old ones, see `names`.
 version = "${mod_version}+mc${minecraft}"
 base { archivesName = 'pisankus-glass' }
 
 def shared = rootProject.file('src/main')
-def renames = port
-def shaderInputs = shaderHeader
+def older = rootProject.file('src/older')
+
+def number = { String version ->
+    def parts = version.tokenize('.').collect { it as int }
+    (parts[0] * 10000) + ((parts[1] ?: 0) * 100) + (parts[2] ?: 0)
+}
+def before = { String version -> number(minecraft) < number(version) }
+
+// [the first version with the new name, the new name, the old name], applied in this order.
+def names = [
+    ['26.3', 'com.mojang.renderpearl.api.buffers.', 'com.mojang.blaze3d.buffers.'],
+    ['26.3', 'method = "getOrResolve"', 'method = "resolve"'],
+    ['26.2', 'minecraft.gameRenderer.mainRenderTarget()', 'minecraft.getMainRenderTarget()'],
+    ['26.2', 'minecraft.gui.setScreen(', 'minecraft.setScreen('],
+    ['26.2', 'minecraft.gui.screen()', 'minecraft.screen'],
+    ['26.2', '@Mixin(Gui.class)', '@Mixin(net.minecraft.client.Minecraft.class)'],
+    ['26.1', 'GuiGraphicsExtractor', 'GuiGraphics'],
+    ['26.1', 'extractRenderState(', 'render('],
+    ['26.1', 'extractBackground(', 'renderBackground('],
+    ['26.1', 'graphics.text(', 'graphics.drawString('],
+    ['1.21.11', 'getIdentifier()', 'getLocation()'],
+    ['1.21.11', 'Identifier', 'ResourceLocation'],
+    ['1.21.11', 'hasControlDownWithQuirk()', 'hasControlDown()'],
+    ['1.21.2', 'BuiltInRegistries.PARTICLE_TYPE.getValue(', 'BuiltInRegistries.PARTICLE_TYPE.get('],
+    ['1.21', 'ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation('],
+    ['1.21', 'ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(']
+]
+def renames = names.findAll { before(it[0]) }.collect { [it[1], it[2]] }
+
+def shaderInputs = before('26.3')
+        ? 'in vec2 texCoord;\nout vec4 fragColor;'
+        : '#extension GL_ARB_separate_shader_objects : require\nlayout(location = 0) in vec2 texCoord;\nlayout(location = 0) out vec4 fragColor;'
+
+// Keeps the number of lines, so that an error points at the right one.
+def port = { String text ->
+    String branch = null
+    boolean wanted = true
+    def lines = text.split('\n', -1).collect { String line ->
+        def mark = line.trim()
+        if (mark.startsWith('//? ')) {
+            def what = mark.substring(4)
+            if (what != 'else' && what != 'end') {
+                def (thing, since) = what.tokenize('>=')*.trim().with { it.size() == 2 ? it : ['', it[0]] }
+                branch = 'new'
+                wanted = number(thing == 'axolotl' ? axolotl.tokenize('+')[0] : minecraft) >= number(since)
+            } else {
+                branch = what == 'else' ? 'old' : null
+            }
+            return ''
+        }
+        if (branch != null && (branch == 'new') != wanted) return ''
+        if (branch == 'old') line = line.replaceFirst('//~ ?', '')
+        return renames.inject(line) { result, rename -> result.replace(rename[0], rename[1]) }
+    }
+    lines.join('\n')
+}
 
 repositories {
     exclusiveContent {
@@ -16,7 +74,7 @@ repositories {
 
 configurations { axolotlJar { transitive = false } }
 
-def deobfuscated = minecraft != '1.21.11'
+def deobfuscated = !minecraft.startsWith('1.')
 
 // AxolotlClient's shared half and its settings library are jars inside its jar, the latter one level deeper.
 def nested = layout.buildDirectory.dir('nested')
@@ -50,12 +108,27 @@ dependencies {
     compileOnly fileTree(nested) { builtBy nestedJars }
 }
 
-def portSources = tasks.register('portSources', Sync) {
-    inputs.property 'renames', renames
-    from(new File(shared, 'java'))
-    into layout.buildDirectory.dir('ported')
-    filteringCharset = 'UTF-8'
-    filter { String line -> renames.inject(line) { text, rename -> text.replace(rename.key, rename.value) } }
+def portSources = tasks.register('portSources') {
+    def target = layout.buildDirectory.dir('ported')
+    def replaced = before('1.21.6') ? new File(older, 'java') : null
+    inputs.dir(new File(shared, 'java'))
+    if (replaced) inputs.dir(replaced)
+    inputs.file(rootProject.file('version.gradle'))
+    outputs.dir(target)
+    doLast {
+        delete target
+        [new File(shared, 'java'), replaced].findAll().each { root ->
+            root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+                def name = root.toPath().relativize(file.toPath()).toString()
+                def ported = port(file.getText('UTF-8'))
+                // A file whose first block leaves nothing does not exist in this version.
+                def out = target.get().file(name).asFile
+                if (!ported.contains('package ')) return
+                out.parentFile.mkdirs()
+                out.setText(ported, 'UTF-8')
+            }
+        }
+    }
 }
 
 sourceSets.main {
@@ -73,13 +146,27 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 processResources {
-    def values = [version: project.version, minecraft: minecraftRange, java: javaRelease]
+    def values = [version: project.version, minecraft: minecraftRange, java: javaRelease,
+                  drawing: before('1.21.6') ? '' : '"GameRendererMixin", "PostChainAccess", "PostPassAccess", "ShaderManagerMixin",']
     inputs.properties values
     inputs.property 'shaderInputs', shaderInputs
+    inputs.file(rootProject.file('version.gradle'))
     filteringCharset = 'UTF-8'
     filesMatching('fabric.mod.json') { expand values }
     filesMatching('**/*.mixins.json') { expand values }
-    filesMatching('**/*.fsh') { filter { String line -> line.replace('//@INPUTS', shaderInputs) } }
+    filesMatching('**/*.fsh') {
+        filter { String line -> line.replace('//@INPUTS', shaderInputs).replace('#version 330', before('1.21.9') ? '#version 150' : '#version 330') }
+    }
+    if (before('1.21.9')) {
+        filesMatching('**/post_effect/*.json') { filter { String line -> line.replace('minecraft:core/screenquad', 'minecraft:core/blit_screen') } }
+    }
+    if (before('1.21.6')) exclude '**/post_effect/**'
+    if (before('1.20.5')) {
+        // Up to there the size of a font was the height of a line, from the top of Inter to its bottom, and not the em.
+        filesMatching('**/font/inter_*.json') {
+            filter { String line -> line.replaceAll(/"size": (\d+)/) { all, size -> "\"size\": ${((size as int) * 2478 / 2048).toBigDecimal().setScale(4, java.math.RoundingMode.HALF_UP)}" } }
+        }
+    }
 }
 
 jar { from(rootProject.file('LICENSES')) { into 'META-INF/licenses' } }

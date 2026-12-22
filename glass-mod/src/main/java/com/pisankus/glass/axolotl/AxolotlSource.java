@@ -10,7 +10,11 @@ import com.pisankus.glass.model.Section;
 import com.pisankus.glass.model.Setting;
 import com.pisankus.glass.ui.Host;
 import com.pisankus.glass.ui.Icon;
+//? axolotl>=3.1.3
 import io.github.axolotlclient.AxolotlClientCommon;
+//? else
+//~ import io.github.axolotlclient.AxolotlClient;
+//? end
 import io.github.axolotlclient.AxolotlClientConfig.api.manager.ConfigManager;
 import io.github.axolotlclient.AxolotlClientConfig.api.options.Option;
 import io.github.axolotlclient.AxolotlClientConfig.api.options.OptionCategory;
@@ -42,7 +46,7 @@ import java.util.function.Function;
  * show up by themselves; only icons, groups and the picks on the first page are written down here.
  */
 public final class AxolotlSource {
-    private static final List<String> FEATURED = List.of("motionblur", "keystrokehud", "cpshud", "crosshairhud", "particlechange", "particles",
+    private static final List<String> FEATURED = List.of("motionblur", "motionBlur", "keystrokehud", "cpshud", "crosshairhud", "particlechange", "particles",
             "zoom", "hitColor", "reachhud", "combohud", "fpshud", "pinghud", "armorhud", "potionshud", "togglesprint", "freelook",
             "timeChanger", "fullBright", "blockOutlines", "lowFire", "lowShield", "noHurtCam");
 
@@ -50,7 +54,7 @@ public final class AxolotlSource {
      * Left to AxolotlClient's own screens: its accounts and its social network need their sign-in and consent dialogs,
      * and its motion blur makes 26.3 drop the connection, which is why the pack brings another one.
      */
-    private static final Set<String> HIDDEN = Set.of("auth", "api.category", "storedOptions", "motionBlur");
+    private static final Set<String> HIDDEN = Set.of("auth", "api.category", "storedOptions");
 
     /** A colour and the switch that belongs to it share one card. */
     private static final Map<String, String> COMPANIONS = Map.of("hit_color_on_armor", "hitColor",
@@ -80,7 +84,7 @@ public final class AxolotlSource {
             Map.entry("subtitleshud", Icon.CAPTIONS), Map.entry("actionbarhud", Icon.MESSAGE), Map.entry("bossbarhud", Icon.HEART),
             Map.entry("debugcountershud", Icon.BUG), Map.entry("hotbarhud", Icon.GRID), Map.entry("scoreboardhud", Icon.TROPHY),
             Map.entry("packdisplayhud", Icon.LAYERS), Map.entry("playerhud", Icon.USER), Map.entry("hud", Icon.SLIDERS),
-            Map.entry("blockOutlines", Icon.BOX), Map.entry("nametagOptions", Icon.TAG), Map.entry("timeChanger", Icon.SUN_MOON),
+            Map.entry("motionBlur", Icon.WIND), Map.entry("menublur", Icon.LAYERS), Map.entry("blockOutlines", Icon.BOX), Map.entry("nametagOptions", Icon.TAG), Map.entry("timeChanger", Icon.SUN_MOON),
             Map.entry("scrollableTooltips", Icon.SCROLL), Map.entry("particles", Icon.SPARKLES), Map.entry("beams", Icon.LIGHT),
             Map.entry("tnttime", Icon.BOMB), Map.entry("zoom", Icon.ZOOM), Map.entry("dynamicFov", Icon.APERTURE),
             Map.entry("fullBright", Icon.LIGHT), Map.entry("removeVignette", Icon.APERTURE), Map.entry("lowFire", Icon.FLAME),
@@ -97,7 +101,7 @@ public final class AxolotlSource {
 
     private AxolotlSource(Host host) {
         this.host = host;
-        config = AxolotlClientCommon.getInstance().getConfigManager();
+        config = manager();
         skipped = new HashSet<>(config.getSuppressedNames());
         skipped.addAll(List.of("x", "y"));
     }
@@ -107,7 +111,15 @@ public final class AxolotlSource {
     }
 
     public static void save() {
-        AxolotlClientCommon.getInstance().getConfigManager().save();
+        manager().save();
+    }
+
+    public static ConfigManager manager() {
+        //? axolotl>=3.1.3
+        return AxolotlClientCommon.getInstance().getConfigManager();
+        //? else
+        //~ return AxolotlClient.configManager;
+        //? end
     }
 
     private List<Section> build(MenuLook look) {
@@ -117,12 +129,16 @@ public final class AxolotlSource {
         List<Module> general = new ArrayList<>();
         general.add(look.module());
         Module blur = MotionBlur.module();
-        if (blur != null) view.add(blur);
+        // Two blurs on top of each other are a smear, so AxolotlClient's shows only where the better one is missing.
+        if (blur != null) {
+            view.add(blur);
+            skipped.add("motionBlur");
+        }
         view.add(EffectCards.particles());
 
         for (OptionCategory category : config.getRoot().getSubCategories()) {
             String id = category.getName();
-            if (HIDDEN.contains(id)) continue;
+            if (HIDDEN.contains(id) || skipped.contains(id)) continue;
             switch (id) {
                 case "hud" -> spread(category, hud, false);
                 case "rendering" -> spread(category, view, true);
@@ -265,28 +281,29 @@ public final class AxolotlSource {
         String tooltip = option.getTooltip();
         String about = tooltip == null || tooltip.isBlank() ? "" : Lang.plain(Lang.get(tooltip));
         if (about.equals(tooltip)) about = "";
-        return switch (option) {
-            case BooleanOption bool -> bool(bool, id, name, about);
-            case NumberOption<?> number -> number(number, id, name, about);
-            case ColorOption colour -> colour(colour, id, name, about);
-            case EnumOption<?> choice -> choice(choice, id, name, about);
-            case StringArrayOption choice -> choice(choice, id, name, about);
-            case StringOption words -> words(words, id, name, about);
-            case GenericOption button -> new Setting.Action(id, name, about, label(button.getLabel())) {
+        if (option instanceof BooleanOption bool) return bool(bool, id, name, about);
+        if (option instanceof NumberOption<?> number) return number(number, id, name, about);
+        if (option instanceof ColorOption colour) return colour(colour, id, name, about);
+        if (option instanceof EnumOption<?> choice) return choice(choice, id, name, about);
+        if (option instanceof StringArrayOption choice) return choice(choice, id, name, about);
+        if (option instanceof StringOption words) return words(words, id, name, about);
+        if (option instanceof GenericOption button) {
+            return new Setting.Action(id, name, about, label(button.getLabel())) {
                 @Override
                 public void run() {
                     button.get().onClick();
                 }
             };
-            case GraphicsOption drawing when drawing.get().getWidth() == drawing.get().getHeight() && DRAWINGS.containsKey(option.getName()) ->
-                    crosshair(drawing, category, id, name, about.isEmpty() ? Lang.get("pisankus.glass.crosshair.about") : about);
-            // Whatever else comes later keeps the editor it was made with.
-            default -> new Setting.Action(id, name, about, Lang.get("pisankus.glass.open")) {
-                @Override
-                public void run() {
-                    host.openOriginal(category);
-                }
-            };
+        }
+        if (option instanceof GraphicsOption drawing && drawing.get().getWidth() == drawing.get().getHeight() && DRAWINGS.containsKey(option.getName())) {
+            return crosshair(drawing, category, id, name, about.isEmpty() ? Lang.get("pisankus.glass.crosshair.about") : about);
+        }
+        // Whatever else comes later keeps the editor it was made with.
+        return new Setting.Action(id, name, about, Lang.get("pisankus.glass.open")) {
+            @Override
+            public void run() {
+                host.openOriginal(category);
+            }
         };
     }
 
@@ -513,7 +530,11 @@ public final class AxolotlSource {
             public void set(int[] pixels) {
                 boolean before = coloured(pixels());
                 Graphics drawing = option.get();
+                //? axolotl>=3.2
                 for (int i = 0; i < pixels.length; i++) drawing.setPixelColor(i % size, i / size, pixels[i]);
+                //? else
+                //~ for (int i = 0; i < pixels.length; i++) drawing.setPixelColor(i % size, i / size, new Color(pixels[i]));
+                //? end
                 option.set(drawing);
                 if (enabled != null) enabled.set(true);
                 if (shape != null) use(shape, "CUSTOM");

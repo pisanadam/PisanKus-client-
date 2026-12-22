@@ -4,8 +4,8 @@
   "package": "com.pisankus.glass.mixin",
   "compatibilityLevel": "JAVA_${java}",
   "client": [
-    "GameRendererMixin", "ParticleAccess", "ParticleEngineMixin", "PauseScreenMixin", "PostChainAccess", "PostPassAccess", "ScreenMixin",
-    "ShaderManagerMixin", "SoundEngineMixin", "SoundInstanceMixin"
+    ${drawing}
+    "ParticleAccess", "ParticleEngineMixin", "PauseScreenMixin", "ScreenMixin", "SoundEngineMixin", "SoundInstanceMixin"
   ],
   "injectors": { "defaultRequire": 0 }
 }

@@ -533,12 +533,10 @@ public final class Menu {
 
     private float rowHeight(Setting setting, float w) {
         float base = setting.about.isEmpty() ? ROW : ROW + 10;
-        float more = switch (setting) {
-            case Setting.Paint paint -> 176;
-            case Setting.Pixels pixels -> PixelEditor.HEIGHT + 18;
-            case Setting.Choice choice when !segmented(choice, w) -> chips(choice, 0, 0, w - 32, 0, false) + 16;
-            default -> 0;
-        };
+        float more = 0;
+        if (setting instanceof Setting.Paint) more = 176;
+        else if (setting instanceof Setting.Pixels) more = PixelEditor.HEIGHT + 18;
+        else if (setting instanceof Setting.Choice choice && !segmented(choice, w)) more = chips(choice, 0, 0, w - 32, 0, false) + 16;
         return more == 0 ? base : base + ui.spring("fold:" + setting.id, unfolded == setting ? 1 : 0, 22, 1) * more;
     }
 
@@ -561,15 +559,7 @@ public final class Menu {
         boolean over = ui.over(x, y, w, base);
         float cy = y + base / 2;
         float right = x + w - 16;
-        float room = switch (setting) {
-            case Setting.Toggle toggle -> 40;
-            case Setting.Range range -> 232;
-            case Setting.Choice choice -> choiceWidth(choice, w);
-            case Setting.Words words -> Math.min(260, w * 0.45f);
-            case Setting.Paint paint -> 118;
-            case Setting.Pixels pixels -> 46;
-            case Setting.Action action -> ui.width(action.label, Face.MEDIUM, 12) + 28;
-        };
+        float room = room(setting, w);
 
         float label = w - 32 - room - 16;
         float reset = ui.spring("undo:" + setting.id, over && setting.changed() ? 1 : 0, 20, 1);
@@ -589,21 +579,34 @@ public final class Menu {
             }
         }
 
-        switch (setting) {
-            case Setting.Toggle toggle -> {
-                boolean switched = toggle(toggle, right - 40, cy - 11, accent);
-                if (!switched && ui.clicked(toggle, x, y, w, base)) flip(toggle);
-            }
-            case Setting.Range range -> range(range, right - 232, cy, accent);
-            case Setting.Choice choice when segmented(choice, w) -> segments(choice, right - room, cy, room, accent);
-            case Setting.Choice choice -> list(choice, x, y, w, base, room, accent);
-            case Setting.Words words -> words(words, words.value(), right - room, cy, room, words.limit());
-            case Setting.Paint paint -> paint(paint, x, y, w, base, accent);
-            case Setting.Pixels pixels -> drawing(pixels, x, y, w, base, accent);
-            case Setting.Action action -> {
-                if (button(action, action.label, null, right - room, cy - 15, room, 30, 15, 0x22FFFFFF)) action.run();
-            }
+        if (setting instanceof Setting.Toggle toggle) {
+            boolean switched = toggle(toggle, right - 40, cy - 11, accent);
+            if (!switched && ui.clicked(toggle, x, y, w, base)) flip(toggle);
+        } else if (setting instanceof Setting.Range range) {
+            range(range, right - 232, cy, accent);
+        } else if (setting instanceof Setting.Choice choice) {
+            if (segmented(choice, w)) segments(choice, right - room, cy, room, accent);
+            else list(choice, x, y, w, base, room, accent);
+        } else if (setting instanceof Setting.Words words) {
+            words(words, words.value(), right - room, cy, room, words.limit());
+        } else if (setting instanceof Setting.Paint paint) {
+            paint(paint, x, y, w, base, accent);
+        } else if (setting instanceof Setting.Pixels pixels) {
+            drawing(pixels, x, y, w, base, accent);
+        } else if (setting instanceof Setting.Action action) {
+            if (button(action, action.label, null, right - room, cy - 15, room, 30, 15, 0x22FFFFFF)) action.run();
         }
+    }
+
+    /** What a setting's control takes up at the right end of its row. */
+    private float room(Setting setting, float w) {
+        if (setting instanceof Setting.Toggle) return 40;
+        if (setting instanceof Setting.Range) return 232;
+        if (setting instanceof Setting.Choice choice) return choiceWidth(choice, w);
+        if (setting instanceof Setting.Words) return Math.min(260, w * 0.45f);
+        if (setting instanceof Setting.Paint) return 118;
+        if (setting instanceof Setting.Pixels) return 46;
+        return ui.width(((Setting.Action) setting).label, Face.MEDIUM, 12) + 28;
     }
 
     // --- Controls ---

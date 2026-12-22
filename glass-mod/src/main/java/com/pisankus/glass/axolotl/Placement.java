@@ -1,10 +1,15 @@
 package com.pisankus.glass.axolotl;
 
+import com.mojang.blaze3d.platform.Window;
 import io.github.axolotlclient.AxolotlClientConfig.api.options.OptionCategory;
-import io.github.axolotlclient.bridge.render.AxoWindow;
+//? axolotl>=3.1.3
 import io.github.axolotlclient.modules.hud.HudManagerCommon;
+//? else
+//~ import io.github.axolotlclient.modules.hud.HudManager;
+//? end
 import io.github.axolotlclient.modules.hud.gui.component.HudEntry;
 import io.github.axolotlclient.modules.hud.util.Rectangle;
+import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,22 +26,26 @@ final class Placement {
     private static final double FLOOR = 0.72;
 
     static void settle(OptionCategory category) {
-        HudManagerCommon hud = HudManagerCommon.getInstance();
+        //? axolotl>=3.1.3
+        var hud = HudManagerCommon.getInstance();
+        //? else
+        //~ var hud = HudManager.getInstance();
+        //? end
         List<Rectangle> taken = new ArrayList<>();
         HudEntry entry = null;
         for (HudEntry other : hud.getMoveableEntries()) {
             if (other.getCategory() == category) entry = other;
             else taken.add(other.getTrueBounds());
         }
-        AxoWindow window = AxoWindow.getWindow();
-        if (entry == null || window == null) return;
+        Window window = Minecraft.getInstance().getWindow();
+        if (entry == null) return;
         entry.onBoundsUpdate();
         if (entry.getRawTrueX() != 0 || entry.getRawTrueY() != 0) return;
 
         int width = entry.getTrueWidth();
         int height = entry.getTrueHeight();
-        int right = (int) window.br$getScaledWidth() - GAP - width;
-        int floor = (int) (window.br$getScaledHeight() * FLOOR);
+        int right = window.getGuiScaledWidth() - GAP - width;
+        int floor = (int) (window.getGuiScaledHeight() * FLOOR);
         for (int x : new int[]{GAP, right}) {
             int y = drop(taken, x, width, height);
             if (y + height <= floor) {
@@ -68,7 +77,12 @@ final class Placement {
     }
 
     private static void move(HudEntry entry, int x, int y) {
+        //? axolotl>=3.2
         entry.setPos(x + entry.offsetTrueWidth(), y + entry.offsetTrueHeight());
+        //? else
+        //~ entry.setX(x + entry.offsetTrueWidth());
+        //~ entry.setY(y + entry.offsetTrueHeight());
+        //? end
     }
 
     private Placement() {
