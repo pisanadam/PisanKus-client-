@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { dropEmptyOptions } from '../src/main/minecraft/launchArgs.ts'
 import { mavenPath } from '../src/main/minecraft/libraries.ts'
+import { PACKS } from '../src/shared/curatedPack.ts'
 
 /**
  * Forge and NeoForge from 1.17 on do not ship a ready client. Their installer
@@ -177,6 +178,37 @@ test('the PvP pack ships nothing that plays for the player', () => {
     'autototem-plus'
   ]) {
     assert.doesNotMatch(pack, new RegExp(`slug: '${slug}'`), `${slug} must stay out of the PvP pack`)
+  }
+})
+
+/**
+ * The Lunar and Feather style features come from AxolotlClient, and two of them
+ * need care. Its zoom multiplies with Zoomify's on the same key, and its motion
+ * blur fails to compile on 26.3 and drops the player out of the server — so the
+ * pack carries a separate motion blur and leaves Zoomify out.
+ */
+test('the PvP pack carries the client features without the clash', () => {
+  const pvp = PACKS.find((pack) => pack.id === 'pisanpvp-optimized')
+  assert.ok(pvp)
+  const slugs = pvp.mods.map((mod) => mod.slug)
+
+  assert.ok(slugs.includes('axolotlclient'))
+  assert.ok(slugs.includes('natural-motion-blur'))
+  assert.ok(!slugs.includes('zoomify'), 'Zoomify and AxolotlClient both zoom on C')
+  assert.equal(new Set(slugs).size, slugs.length)
+})
+
+/**
+ * The Turkish sentence is the translation key, so a note reworded here and not in
+ * the tables quietly shows Turkish to everyone else.
+ */
+test('every sentence a pack shows has a translation', () => {
+  const english = readFileSync('src/shared/i18n/en.ts', 'utf8')
+  for (const pack of PACKS) {
+    const shown = [pack.summary, pack.note, ...pack.mods.map((mod) => mod.role)]
+    for (const sentence of shown) {
+      if (sentence) assert.ok(english.includes(`'${sentence}':`), `çevirisi yok: ${sentence}`)
+    }
   }
 })
 

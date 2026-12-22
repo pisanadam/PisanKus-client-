@@ -171,6 +171,21 @@ const MODERN: CuratedPack = {
  * one happened to sort last on top. They are installed and left switched off,
  * and the player picks one in game — which is also why the kit packs for crystal
  * and mace can sit side by side here without fighting each other.
+ *
+ * What Lunar, Badlion and Feather add on top of the game — particles,
+ * keystrokes, CPS, hit colour, freelook and the rest — comes from AxolotlClient,
+ * where those modules start switched off. Two things about it were found by
+ * running the pack rather than by reading about it:
+ *
+ *  - Its zoom and Zoomify both sit on C and multiply, so a 4x zoom came out as
+ *    16x. AxolotlClient brings its own, so Zoomify is not in this pack. On
+ *    1.21.11 PvP Tweaks has a third zoom on the same key, which it only turns off
+ *    by itself when Zoomify is present; there the player switches it off in PvP
+ *    Tweaks. Its 26.x builds do not register the key.
+ *  - Its motion blur does not compile on 26.3 (3.2.2 and 3.2.3 both): turning it
+ *    on fails the resource reload and drops the player out of the server. Motion
+ *    blur therefore comes from Natural Motion Blur, which works on every version
+ *    the pack is offered for, and the note says to leave the other one alone.
  */
 const PVP: CuratedPack = {
   id: 'pisanpvp-optimized',
@@ -215,6 +230,8 @@ const PVP: CuratedPack = {
 
     { slug: 'modmenu', name: 'Mod Menu', role: 'Kurulu modları ve ayarlarını oyun içinden yönetir' },
     { slug: 'reeses-sodium-options', name: 'Reese’s Sodium Options', role: 'Sodium ayar ekranını kullanışlı hale getirir' },
+    { slug: 'axolotlclient', name: 'AxolotlClient', role: 'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom' },
+    { slug: 'natural-motion-blur', name: 'Natural Motion Blur', role: 'Motion blur — /mb komutuyla ayarlanır' },
     { slug: 'raised', name: 'Raised', role: 'Arayüzü yukarı alır — can ve sayılar net görünür' },
     { slug: 'appleskin', name: 'AppleSkin', role: 'Açlık ve doygunluk bilgisini gösterir' },
     { slug: 'durability-tooltip', name: 'Durability Tooltip', role: 'Eşyanın kalan dayanıklılığını gösterir' },
@@ -223,7 +240,6 @@ const PVP: CuratedPack = {
     { slug: 'pvptweak', name: 'PvP Tweaks', role: 'PvP seslerini ve görsellerini ayarlamanızı sağlar' },
     { slug: 'mace-hitboxes', name: 'Mace Hitboxes', role: 'Mace elinizdeyken çarpışma kutularını açar' },
     { slug: 'mouse-tweaks', name: 'Mouse Tweaks', role: 'Envanterde fare ile hızlı taşıma' },
-    { slug: 'zoomify', name: 'Zoomify', role: 'Yakınlaştırma tuşu' },
     { slug: '3dskinlayers', name: '3D Skin Layers', role: 'Skin’in üst katmanını üç boyutlu gösterir' },
     { slug: 'no-chat-reports', name: 'No Chat Reports', role: 'Sohbet mesajlarının imzalanmasını kapatır' },
 
@@ -239,7 +255,10 @@ const PVP: CuratedPack = {
   note:
     'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde ' +
     'Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da ' +
-    'yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır.'
+    'yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır. ' +
+    'Lunar ve Feather tarzı özellikler AxolotlClient’tadır ve kapalı gelir: oyunda Sağ Shift → ' +
+    'Client Options’tan açın. Motion blur’u /mb komutuyla ayarlayın; AxolotlClient’ın kendi Motion Blur ' +
+    'ayarını 26.3’te açmayın, sizi sunucudan düşürür.'
 }
 
 export const PACKS: CuratedPack[] = [MODERN, PVP]
