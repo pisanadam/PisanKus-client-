@@ -19,7 +19,7 @@ import type {
   TaskProgress
 } from '../shared/types'
 import { reauthError } from '../shared/authErrors'
-import { packById } from '../shared/curatedPack'
+import { packById, packFits, packFor } from '../shared/curatedPack'
 import { defaultOptionsText, parseOptions, readOption } from '../shared/options'
 import * as auth from './auth/microsoft'
 import { createOfflineAccount } from './auth/offline'
@@ -1418,8 +1418,9 @@ export function registerIpc(
    * finished from the outside.
    */
   handle('content:installPack', async (request: { packId: string; gameVersion: string; name: string }) => {
-    const pack = packById(request.packId)
-    if (!pack) throw new Error(`Paket bulunamadı: ${request.packId}`)
+    const listed = packById(request.packId)
+    if (!listed) throw new Error(`Paket bulunamadı: ${request.packId}`)
+    const pack = packFor(listed, request.gameVersion)
 
     const loaderVersion = (await listLoaderVersions(pack.loader, request.gameVersion))[0]?.version
     if (!loaderVersion) {
@@ -1476,17 +1477,16 @@ export function registerIpc(
    * being deleted the way a freshly created one is.
    */
   handle('content:installPackInto', async (packId: string, profileId: string) => {
-    const pack = packById(packId)
-    if (!pack) throw new Error(`Paket bulunamadı: ${packId}`)
+    const listed = packById(packId)
+    if (!listed) throw new Error(`Paket bulunamadı: ${packId}`)
     const profile = store.profile(profileId)
     if (!profile) throw new Error('Profil bulunamadı.')
+    const pack = packFor(listed, profile.gameVersion)
 
     // Fabric mods do run under Quilt, and nothing else mixes: a Fabric jar in a
     // Forge profile is not a mod the game ignores, it is a game that will not
     // start.
-    const compatible =
-      profile.loader === pack.loader || (pack.loader === 'fabric' && profile.loader === 'quilt')
-    if (!compatible) {
+    if (!packFits(listed, profile)) {
       throw new Error(
         `${pack.name} ${pack.loader} paketidir; bu profil ${profile.loader} kullanıyor. ` +
           'Paketi yeni bir profil olarak kurun.'

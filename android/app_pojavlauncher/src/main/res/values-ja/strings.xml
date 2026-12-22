@@ -297,6 +297,8 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">PisanPvP Optimizet をインストール</string>
     <string name="pisan_pack_note_pvp">Modメニューはパックに含まれています。ゲーム内でポーズ画面を開き、「PisanKus menu」をタップしてください。テクスチャパックはプロファイルにコピーされますが無効のままです。使うものを「設定 → リソースパック」で選んでください。</string>
+    <string name="pisan_pack_note_pvp_forge">このバージョンのパックは Forge のモッドで構成され、設定は右 Shift で開く OneConfig メニューにあります。スマートフォンでは操作レイアウトに右 Shift のボタンを追加してください。OneConfig はゲームの初回起動時に自動でダウンロードされます。</string>
+    <string name="pisan_pack_note_pvp_mods">このバージョンの設定は、ポーズ画面の「モッド → AxolotlClient」にあります。リソースパックはプロファイルにコピーされますが無効のままです。「設定 → リソースパック」で選んでください。</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack をインストール</string>
     <string name="pisan_pack_summary">%1$d 個入りの PisanKus パック — %2$s プロファイルとしてインストールされます。</string>
     <string name="pisan_pack_note_forge">このパックは Forge で動き、Forge は専用のインストーラーを実行して導入します。まず下の Forge の手順を終えてください。戻ってきたらパックをインストールできます。\n\nMod はこのプロファイル専用のフォルダーに入るので、ほかのプロファイルには影響しません。選んだバージョン向けに公開されていないものは飛ばされます。</string>

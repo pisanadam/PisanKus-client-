@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { CuratedPack } from '../../shared/curatedPack'
+import { packFits, packFor, packLoaders, type CuratedPack } from '../../shared/curatedPack'
 import { api } from '../lib/api'
-import { errorMessage } from '../lib/format'
+import { errorMessage, loaderLabel } from '../lib/format'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { useApp } from '../state/AppContext'
@@ -40,11 +40,12 @@ export function PackDialog({
    * profile does not give a game that ignores it — it gives one that will not
    * start. Quilt is the exception it is everywhere else: it runs Fabric mods.
    */
-  const eligible = profiles.filter(
-    (profile) =>
-      profile.loader === pack.loader || (pack.loader === 'fabric' && profile.loader === 'quilt')
-  )
+  const eligible = profiles.filter((profile) => packFits(pack, profile))
   const chosen = eligible.find((profile) => profile.id === target)
+
+  // What is listed and explained below is the pack as it is on the version in
+  // question: an old one can have another loader, and other mods with it.
+  const shown = packFor(pack, chosen?.gameVersion ?? gameVersion)
 
   useEffect(() => {
     api.content
@@ -126,10 +127,10 @@ export function PackDialog({
     >
       <p className="muted">{t(pack.summary)}</p>
 
-      {pack.note && (
+      {shown.note && (
         <div className="notice notice--warning" style={{ marginTop: 12 }}>
           <Icon name="compass" size={15} />
-          <div>{t(pack.note)}</div>
+          <div>{t(shown.note)}</div>
         </div>
       )}
 
@@ -157,7 +158,7 @@ export function PackDialog({
             {chosen
               ? t('Modlar bu profile eklenir; dünyalarınız, ayarlarınız ve kurulu diğer modlar durur.')
               : t('Yalnızca {loader} profilleri listelenir; paket bu yükleyici için hazırlandı.', {
-                  loader: pack.loader
+                  loader: packLoaders(pack).map(loaderLabel).join(' / ')
                 })}
           </span>
         </div>
@@ -235,7 +236,7 @@ export function PackDialog({
         {t('İçindekiler')}
       </div>
       <ul className="pack-list">
-        {pack.mods.map((mod) => (
+        {shown.mods.map((mod) => (
           <li key={mod.slug} className="pack-list__item">
             <span className="pack-list__name">{mod.name}</span>
             <span className="pack-list__role">{t(mod.role)}</span>

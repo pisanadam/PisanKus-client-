@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { dropEmptyOptions } from '../src/main/minecraft/launchArgs.ts'
 import { mavenPath } from '../src/main/minecraft/libraries.ts'
-import { PACKS } from '../src/shared/curatedPack.ts'
+import { PACKS, packFits, packFor } from '../src/shared/curatedPack.ts'
 
 /**
  * Forge and NeoForge from 1.17 on do not ship a ready client. Their installer
@@ -205,7 +205,14 @@ test('the PvP pack carries the client features without the clash', () => {
 test('every sentence a pack shows has a translation', () => {
   const english = readFileSync('src/shared/i18n/en.ts', 'utf8')
   for (const pack of PACKS) {
-    const shown = [pack.summary, pack.note, ...[...pack.mods, ...(pack.bundled ?? [])].map((mod) => mod.role)]
+    const editions = [pack, ...(pack.editions ?? [])]
+    const shown = [
+      pack.summary,
+      ...pack.recommended.map((entry) => entry.why),
+      ...editions.map((edition) => edition.note),
+      ...editions.flatMap((edition) => edition.mods.map((mod) => mod.role)),
+      ...(pack.bundled ?? []).map((mod) => mod.role)
+    ]
     for (const sentence of shown) {
       if (sentence) assert.ok(english.includes(`'${sentence}':`), `çevirisi yok: ${sentence}`)
     }
@@ -223,4 +230,52 @@ test('a pack can declare the oldest version it is offered for', () => {
   const curated = readFileSync('src/main/content/curated.ts', 'utf8')
   assert.match(curated, /const floor = pack\.since/)
   assert.match(curated, /compareVersions\(version, floor\) >= 0/)
+  // Below the floor only the versions named one by one, never a range.
+  assert.match(curated, /\(pack\.also \?\? \[\]\)\.includes\(version\)/)
+})
+
+/**
+ * Fabric starts at 1.14, so 1.8.9 and 1.12.2 get a Forge list under the same
+ * name. A Fabric jar in there would be a game that does not start.
+ */
+test('the PvP pack turns into a Forge pack on the versions without Fabric', () => {
+  const pvp = PACKS.find((pack) => pack.id === 'pisanpvp-optimized')!
+
+  for (const version of ['1.8.9', '1.12.2']) {
+    assert.ok(pvp.also?.includes(version))
+    const old = packFor(pvp, version)
+    assert.equal(old.loader, 'forge')
+    assert.deepEqual(old.modrinthLoaders, ['forge'])
+    // The bundled menu is a Fabric mod; these versions have OneConfig instead.
+    assert.equal(old.bundled, undefined)
+    assert.ok(old.mods.some((mod) => mod.essential))
+    const slugs = old.mods.map((mod) => mod.slug)
+    assert.equal(new Set(slugs).size, slugs.length)
+    for (const slug of ['sodium', 'fabric-api', 'axolotlclient']) assert.ok(!slugs.includes(slug))
+    for (const slug of ['patcher', 'polyblur', 'evergreenhud']) assert.ok(slugs.includes(slug))
+  }
+
+  // These bring a Mixin the 1.8.9 mods crash on.
+  const oldest = packFor(pvp, '1.8.9').mods.map((mod) => mod.slug)
+  for (const slug of ['mixinbooter', 'ksyxis', 'zume', 'modern-sound']) assert.ok(!oldest.includes(slug))
+
+  for (const version of ['1.16.5', '1.20.1', '1.21.1', '26.3', '27.1']) {
+    assert.equal(packFor(pvp, version), pvp)
+  }
+
+  assert.ok(packFits(pvp, { gameVersion: '1.8.9', loader: 'forge' }))
+  assert.ok(!packFits(pvp, { gameVersion: '1.8.9', loader: 'fabric' }))
+  assert.ok(packFits(pvp, { gameVersion: '1.21.11', loader: 'quilt' }))
+  assert.ok(!packFits(pvp, { gameVersion: '1.21.11', loader: 'forge' }))
+})
+
+/** Modrinth lists these builds as fitting; starting the game with them says otherwise. */
+test('a build that breaks one version is left out of it', () => {
+  const pvp = PACKS.find((pack) => pack.id === 'pisanpvp-optimized')!
+  const broken = (slug: string): string[] => pvp.mods.find((mod) => mod.slug === slug)?.brokenOn ?? []
+  assert.deepEqual(broken('natural-motion-blur'), ['1.20.1'])
+  assert.deepEqual(broken('pvptweak'), ['1.21.10'])
+
+  const curated = readFileSync('src/main/content/curated.ts', 'utf8')
+  assert.match(curated, /mod\.brokenOn\?\.includes\(gameVersion\)/)
 })

@@ -1,5 +1,5 @@
 import { loaderApplies, type ContentKind } from '../../shared/types'
-import { packById, type CuratedPack, type PackMod } from '../../shared/curatedPack'
+import { packById, packFor, type CuratedPack, type PackMod } from '../../shared/curatedPack'
 import { store } from '../store'
 import { installContent, type ProgressReporter } from './install'
 import { installBundled } from './bundled'
@@ -73,6 +73,10 @@ async function resolvePack(
   // Sequential on purpose: Modrinth rate-limits, and a pack install that trips
   // the limit halfway through is worse than one that takes a few seconds longer.
   for (const mod of pack.mods) {
+    if (mod.brokenOn?.includes(gameVersion)) {
+      missing.push({ name: mod.name, reason: 'Bu sürümde oyunu bozuyor' })
+      continue
+    }
     const project = bySlug.get(mod.slug)
     if (!project) {
       missing.push({ name: mod.name, reason: 'Modrinth’te bulunamadı' })
@@ -107,22 +111,26 @@ async function resolvePack(
 /** Which Minecraft versions a pack can be installed on, newest first. */
 export async function packVersions(packId: string): Promise<string[]> {
   const pack = requirePack(packId)
-  const essentials = pack.mods.filter((mod) => mod.essential)
-  const projects = await modrinth.getProjects(essentials.map((mod) => mod.slug))
+  const lists = [pack.mods, ...(pack.editions ?? []).map((edition) => edition.mods)]
+  const slugs = new Set(lists.flat().filter((mod) => mod.essential).map((mod) => mod.slug))
+  const projects = await modrinth.getProjects([...slugs])
+  const supported = new Map(projects.map((project) => [project.slug, new Set(project.gameVersions)]))
 
-  // Only the versions every essential mod supports — the rest of the pack is
-  // allowed to be missing, these are not.
-  let shared: string[] | null = null
-  for (const project of projects) {
-    const supported = project.gameVersions.filter((version) => /^\d+\.\d+(\.\d+)?$/.test(version))
-    shared = shared === null ? supported : shared.filter((version) => supported.includes(version))
+  // Only the versions every essential mod of that version's list supports — the
+  // rest of the pack is allowed to be missing, these are not.
+  const complete = (version: string): boolean => {
+    const essentials = packFor(pack, version).mods.filter((mod) => mod.essential)
+    return essentials.length > 0 && essentials.every((mod) => supported.get(mod.slug)?.has(version))
   }
 
   // A pack that names its oldest version is not offered below it, however far
-  // back its essential mods still publish.
+  // back its essential mods still publish, except where it says so by name.
   const floor = pack.since
-  return (shared ?? [])
-    .filter((version) => !floor || compareVersions(version, floor) >= 0)
+  const offered = (version: string): boolean =>
+    !floor || compareVersions(version, floor) >= 0 || (pack.also ?? []).includes(version)
+
+  return [...new Set(projects.flatMap((project) => project.gameVersions))]
+    .filter((version) => /^\d+\.\d+(\.\d+)?$/.test(version) && offered(version) && complete(version))
     .sort(compareVersions)
     .reverse()
 }
@@ -153,12 +161,13 @@ export async function installPackInto(
 }
 
 async function installPack(
-  pack: CuratedPack,
+  chosen: CuratedPack,
   profileId: string,
   onProgress: ProgressReporter
 ): Promise<PackReport> {
   const profile = store.profile(profileId)
   if (!profile) throw new Error('Profil bulunamadı.')
+  const pack = packFor(chosen, profile.gameVersion)
 
   const taskId = `pack-${profileId}`
   onProgress({ id: taskId, label: `${pack.name} hazırlanıyor`, progress: -1, state: 'running' })

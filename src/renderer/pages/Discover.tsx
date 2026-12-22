@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon'
 import { InstallDialog, checkCompatibility } from '../components/InstallDialog'
 import { Modal } from '../components/Modal'
 import { PackDialog } from '../components/PackDialog'
-import { PACKS, type CuratedPack } from '../../shared/curatedPack'
+import { PACKS, packLoaders, packVersionsShown, type CuratedPack } from '../../shared/curatedPack'
 import { api } from '../lib/api'
 import { errorMessage, formatBytes, formatCount, formatRelative, loaderLabel } from '../lib/format'
 import { useApp } from '../state/AppContext'
@@ -391,8 +391,8 @@ export function Discover({
               </div>
               <p className="featured__desc">{pack.summary}</p>
               <div className="featured__meta">
-                {loaderLabel(pack.loader)} · {pack.mods.length} mod ·{' '}
-                {pack.recommended.map((entry) => entry.version).join(' · ')}
+                {packLoaders(pack).map(loaderLabel).join(' / ')} · {pack.mods.length} mod ·{' '}
+                {packVersionsShown(pack).join(' · ')}
               </div>
             </div>
             <span className="btn btn--primary btn--sm featured__action">

@@ -50,7 +50,7 @@ public class PisanKusPackDownloadTask implements Runnable {
     public PisanKusPackDownloadTask(ModloaderDownloadListener listener, PisanKusPacks.Pack pack,
                                     String gameVersion, AssetManager assets) {
         this.mListener = listener;
-        this.mPack = pack;
+        this.mPack = pack.forVersion(gameVersion);
         this.mGameVersion = gameVersion;
         this.mAssets = assets;
     }

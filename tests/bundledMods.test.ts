@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { findBundled, placeBundled, renewBundled } from '../src/main/content/bundledFiles.ts'
-import { PACKS } from '../src/shared/curatedPack.ts'
+import { PACKS, packFor } from '../src/shared/curatedPack.ts'
 
 const ID = 'pisankus-glass'
 
@@ -77,6 +77,7 @@ test('the launcher carries the mods its packs name, one version of each', () => 
   for (const pack of PACKS) {
     for (const mod of pack.bundled ?? []) {
       for (const { version: game } of pack.recommended) {
+        if (!packFor(pack, game).bundled?.includes(mod)) continue
         assert.ok(jars.includes(`${mod.id}-${version}+mc${game}.jar`), `${mod.id} ${game} için derlenmemiş`)
       }
       const games = jars.filter((jar) => jar.startsWith(`${mod.id}-`)).map((jar) => jar.split('+mc')[1])
@@ -92,10 +93,28 @@ test('the PvP pack on Android installs what the desktop one does', () => {
     path.join(import.meta.dirname, '../android/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/PisanKusPacks.java'),
     'utf8'
   )
+  const pvp = PACKS.find((pack) => pack.id === 'pisanpvp-optimized')!
+  const slugsIn = (body: string): string[] =>
+    [...body.matchAll(/(?:mod|essential|new Mod)\("([^"]+)"/g)].map((match) => match[1])
+
   const body = java.slice(java.indexOf('Pack PISAN_PVP'), java.indexOf('Pack[] ALL'))
-  const phone = [...body.matchAll(/(?:mod|essential)\("([^"]+)"/g)].map((match) => match[1])
-  const desktop = PACKS.find((pack) => pack.id === 'pisanpvp-optimized')!.mods.map((mod) => mod.slug)
+  const phone = slugsIn(body)
   // Podium takes away Sodium's refusal to start on a phone.
-  assert.deepEqual(phone.filter((slug) => slug !== 'podium'), desktop)
+  assert.deepEqual(phone.filter((slug) => slug !== 'podium'), pvp.mods.map((mod) => mod.slug))
   assert.ok(phone.includes('podium'))
+
+  for (const mod of pvp.mods.filter((entry) => entry.brokenOn)) {
+    assert.ok(body.includes(`new Mod("${mod.slug}", "${mod.name}", false, "${mod.brokenOn!.join('", "')}")`), mod.slug)
+  }
+  assert.ok(body.includes(`new String[]{"${pvp.also!.join('", "')}"}`), 'eski sürümler farklı')
+
+  for (const { versions, mods } of pvp.editions!) {
+    const name = `FORGE_${versions[0].replaceAll('.', '_')}`
+    const start = java.indexOf(`Mod[] ${name}`)
+    assert.ok(start > 0, name)
+    const list = java.slice(start, java.indexOf('};', start))
+    assert.deepEqual(slugsIn(list), mods.map((mod) => mod.slug))
+    for (const mod of mods) assert.equal(list.includes(`essential("${mod.slug}"`), Boolean(mod.essential), mod.slug)
+    assert.ok(body.includes(`new Edition("${versions[0]}", "forge", ${name})`))
+  }
 })

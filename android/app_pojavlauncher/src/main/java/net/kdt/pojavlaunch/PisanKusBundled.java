@@ -72,6 +72,15 @@ public class PisanKusBundled {
         }
     }
 
+    /** Whether the launcher carries a build for that version. */
+    public static boolean has(AssetManager assets, String id, String gameVersion) {
+        try {
+            return find(assets, id, gameVersion) != null;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     private static String find(AssetManager assets, String id, String gameVersion) throws IOException {
         String[] names = assets.list(ASSETS);
         if (names == null) return null;

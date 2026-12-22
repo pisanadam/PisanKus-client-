@@ -1,5 +1,8 @@
 package net.kdt.pojavlaunch;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * The launcher's own packs, as lists rather than as files.
  *
@@ -17,11 +20,31 @@ public class PisanKusPacks {
         public final String name;
         /** A pack without this mod is not worth installing. */
         public final boolean essential;
+        /** Versions whose published build breaks the game, found by starting it. */
+        private final List<String> brokenOn;
 
-        Mod(String slug, String name, boolean essential) {
+        Mod(String slug, String name, boolean essential, String... brokenOn) {
             this.slug = slug;
             this.name = name;
             this.essential = essential;
+            this.brokenOn = Arrays.asList(brokenOn);
+        }
+
+        public boolean breaks(String gameVersion) {
+            return brokenOn.contains(gameVersion);
+        }
+    }
+
+    /** What a pack is made of on a version too old for its usual loader. */
+    static class Edition {
+        final String gameVersion;
+        final String loader;
+        final Mod[] mods;
+
+        Edition(String gameVersion, String loader, Mod[] mods) {
+            this.gameVersion = gameVersion;
+            this.loader = loader;
+            this.mods = mods;
         }
     }
 
@@ -34,23 +57,39 @@ public class PisanKusPacks {
         public final String defaultVersion;
         /** The oldest version the pack is offered for, or null for any. */
         public final String since;
+        /** Older versions it is offered for all the same, newest first. */
+        public final String[] also;
         /** Mods that ship with the launcher, by the start of their file name. */
         public final String[] bundled;
         public final Mod[] mods;
+        private final Edition[] editions;
 
         Pack(String id, String name, String loader, String defaultVersion, Mod[] mods) {
-            this(id, name, loader, defaultVersion, null, new String[0], mods);
+            this(id, name, loader, defaultVersion, null, new String[0], new String[0], mods);
         }
 
-        Pack(String id, String name, String loader, String defaultVersion, String since,
-             String[] bundled, Mod[] mods) {
+        Pack(String id, String name, String loader, String defaultVersion, String since, String[] also,
+             String[] bundled, Mod[] mods, Edition... editions) {
             this.id = id;
             this.name = name;
             this.loader = loader;
             this.defaultVersion = defaultVersion;
             this.since = since;
+            this.also = also;
             this.bundled = bundled;
             this.mods = mods;
+            this.editions = editions;
+        }
+
+        /** This pack as it is on one Minecraft version: an old one has its own loader and mods. */
+        public Pack forVersion(String gameVersion) {
+            for (Edition edition : editions) {
+                if (edition.gameVersion.equals(gameVersion)) {
+                    return new Pack(id, name, edition.loader, defaultVersion, since, also, new String[0],
+                            edition.mods);
+                }
+            }
+            return this;
         }
 
         /** Where this pack's profile keeps its files, relative to the game home. */
@@ -241,6 +280,69 @@ public class PisanKusPacks {
     });
 
     /**
+     * What Lunar and Badlion were on the old versions, out of Forge mods: Fabric
+     * starts at 1.14. Their settings share one screen, OneConfig, which knows
+     * launchers of this family and draws with the libraries they bring.
+     */
+    private static final Mod[] FORGE_1_8_9 = {
+            essential("patcher", "PolyPatcher"),
+            essential("entityculling", "Entity Culling"),
+            mod("serverlistbufferfixer", "Server List Buffer Fixer"),
+            mod("idletweaks", "IdleTweaks"),
+            mod("crashpatch", "CrashPatch"),
+
+            mod("evergreenhud", "EvergreenHUD"),
+            mod("vanillahud", "VanillaHUD"),
+            mod("polyblur", "PolyBlur"),
+            mod("overflowparticles", "OverflowParticles"),
+            mod("crosshair", "PolyCrosshair"),
+            mod("damagetint", "DamageTint"),
+            mod("hitbox", "PolyHitbox"),
+            mod("animations", "OverflowAnimations"),
+            mod("polysprint", "PolySprint"),
+            mod("epiczoomer", "EpicZoomer"),
+            mod("polytime", "PolyTime"),
+            mod("polyweather", "PolyWeather"),
+            mod("polynametag", "PolyNametag"),
+            mod("glintcolorizer", "GlintColorizer"),
+            mod("colorsaturation", "ColorSaturation"),
+            mod("chatting", "Chatting"),
+            mod("3dskinlayers", "3D Skin Layers"),
+
+            mod("pvp-crosshair", "PvP Crosshair"),
+            mod("short-pvp-swords", "PvP Swords"),
+            mod("better-low-fire", "Better Low Fire")
+    };
+
+    private static final Mod[] FORGE_1_12_2 = {
+            essential("mixinbooter", "MixinBooter"),
+            essential("patcher", "PolyPatcher"),
+            mod("entityculling", "Entity Culling"),
+            mod("vanillafix", "VanillaFix"),
+            mod("foamfix", "FoamFix"),
+            mod("gnetum", "Gnetum"),
+            mod("ai-improvements", "AI Improvements"),
+            mod("ksyxis", "Ksyxis"),
+            mod("asynclogger", "AsyncLogger"),
+            mod("idletweaks", "IdleTweaks"),
+
+            mod("evergreenhud", "EvergreenHUD"),
+            mod("polyblur", "PolyBlur"),
+            mod("polysprint", "PolySprint"),
+            mod("zume", "Zume"),
+            mod("polytime", "PolyTime"),
+            mod("polyweather", "PolyWeather"),
+            mod("glintcolorizer", "GlintColorizer"),
+            mod("appleskin", "AppleSkin"),
+            mod("controlling", "Controlling"),
+            mod("3dskinlayers", "3D Skin Layers"),
+
+            mod("pvp-crosshair", "PvP Crosshair"),
+            mod("short-pvp-swords", "PvP Swords"),
+            mod("better-low-fire", "Better Low Fire")
+    };
+
+    /**
      * The PvP pack: what the Lunar and Feather clients offer, and the texture
      * packs that go with it.
      *
@@ -250,6 +352,7 @@ public class PisanKusPacks {
      */
     public static final Pack PISAN_PVP = new Pack(
             "pisanpvp-optimized", "PisanPvP Optimizet", "fabric", "26.2", "1.21.11",
+            new String[]{"1.21.10", "1.21.8", "1.21.4", "1.21.1", "1.20.1", "1.16.5", "1.12.2", "1.8.9"},
             new String[]{PisanKusBundled.GLASS}, new Mod[]{
             essential("fabric-api", "Fabric API"),
             mod("cloth-config", "Cloth Config"),
@@ -274,13 +377,13 @@ public class PisanKusPacks {
             mod("modmenu", "Mod Menu"),
             mod("reeses-sodium-options", "Reese’s Sodium Options"),
             mod("axolotlclient", "AxolotlClient"),
-            mod("natural-motion-blur", "Natural Motion Blur"),
+            new Mod("natural-motion-blur", "Natural Motion Blur", false, "1.20.1"),
             mod("raised", "Raised"),
             mod("appleskin", "AppleSkin"),
             mod("durability-tooltip", "Durability Tooltip"),
             mod("totemcounter", "TotemCounter"),
             mod("pvphitsound", "PvP Hit Sound"),
-            mod("pvptweak", "PvP Tweaks"),
+            new Mod("pvptweak", "PvP Tweaks", false, "1.21.10"),
             mod("mace-hitboxes", "Mace Hitboxes"),
             mod("mouse-tweaks", "Mouse Tweaks"),
             mod("3dskinlayers", "3D Skin Layers"),
@@ -294,7 +397,7 @@ public class PisanKusPacks {
             mod("crystal-pvp-perfect-pack", "Crystal PvP Perfect Pack"),
             mod("mace-fusion", "Mace Fusion"),
             mod("low-mace", "Low Mace")
-    });
+    }, new Edition("1.12.2", "forge", FORGE_1_12_2), new Edition("1.8.9", "forge", FORGE_1_8_9));
 
     public static final Pack[] ALL = {PISAN_OPTIMIZED, PISAN_PVP, SWEETIE};
 

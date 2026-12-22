@@ -4,6 +4,7 @@ import type { LoaderId } from '../../../shared/types'
 import { downloadFile, fetchJson } from '../downloader'
 import { compareVersions, type VersionJson } from '../versions'
 import { extractZip } from '../../archive'
+import { forgeInstallerUrl, readOldInstaller } from './forgeOld'
 import { installOptiFine, listOptiFineBuilds, optiFineVersionId } from './optifine'
 
 /** Meta endpoints for the loaders sharing Fabric's API shape. */
@@ -196,7 +197,7 @@ export async function installLoader(
   } else {
     json = await installFromInstaller(
       dataDir,
-      `https://maven.minecraftforge.net/net/minecraftforge/forge/${resolved}/forge-${resolved}-installer.jar`,
+      forgeInstallerUrl(gameVersion, resolved),
       versionId
     )
   }
@@ -223,6 +224,8 @@ async function installFromInstaller(dataDir: string, url: string, versionId: str
 
   const versionJsonPath = path.join(unpacked, 'version.json')
   try {
+    const old = await readOldInstaller(dataDir, unpacked)
+    if (old) return old
     const json = JSON.parse(await fsp.readFile(versionJsonPath, 'utf8')) as VersionJson
 
     // The installer also carries the loader's own maven artifacts; copy them into

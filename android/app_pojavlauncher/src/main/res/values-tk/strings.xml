@@ -14,6 +14,8 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">PisanPvP Optimizet gurna</string>
     <string name="pisan_pack_note_pvp">Mod menýusy paket bilen bile gelýär: oýunda arakesme ekranyny açyp, PisanKus menu düwmesine basyň. Tekstura paketleri profile göçürilýär, ýöne öçük galýar; isleýänleriňizi Sazlamalar → Resurs paketleri bölüminden saýlaň.</string>
+    <string name="pisan_pack_note_pvp_forge">Bu wersiýada paket Forge modlaryndan ybarat we sazlamalary Sag Shift bilen açylýan OneConfig menýusynda. Telefonda dolandyryş düzümiňize Sag Shift düwmesini goşuň. OneConfig oýun ilkinji açylanda özüni ýükleýär.</string>
+    <string name="pisan_pack_note_pvp_mods">Bu wersiýada sazlamalar arakesme ekranyndaky Modlar → AxolotlClient bölüminde. Tekstura paketleri profile göçürilýär, ýöne öçük durýar; Sazlamalar → Resurs paketleri bölüminden saýlaň.</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack gurna</string>
     <string name="pisan_pack_summary">%1$d bölekli PisanKus toplumy — %2$s profili hökmünde gurnalýar.</string>
     <string name="pisan_pack_note_forge">Bu toplum Forge bilen işleýär, Forge bolsa öz gurnaýjysyny işledip gurulýar. Ilki aşakdaky Forge ädimini tamamlaň; yzyňyza dolananyňyzda toplumy gurnap bilersiňiz.\n\nModlar şu profiliň öz bukjasyna düşýär, beýleki profilleriňize degilmeýär. Saýlan wersiýaňyz üçin çykarylmadyklary geçilýär.</string>

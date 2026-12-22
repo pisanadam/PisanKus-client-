@@ -429,6 +429,8 @@ se vuoi scaricare dalla sorgente ufficiale premi \"Passa al sito ufficiale"\ e r
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">Installa PisanPvP Optimizet</string>
     <string name="pisan_pack_note_pvp">Il menu delle mod è incluso nel pacchetto: nel gioco, apri la schermata di pausa e tocca PisanKus menu. I pacchetti di texture vengono copiati nel profilo ma restano disattivati; scegli quelli che vuoi in Opzioni → Pacchetti di risorse.</string>
+    <string name="pisan_pack_note_pvp_forge">Su questa versione il pacchetto è fatto di mod Forge e le loro impostazioni sono nel menu di OneConfig, che si apre con Maiusc destro. Sul telefono aggiungi un tasto Maiusc destro ai tuoi controlli. OneConfig si scarica da solo al primo avvio del gioco.</string>
+    <string name="pisan_pack_note_pvp_mods">Su questa versione le impostazioni sono nella schermata di pausa, in Mod → AxolotlClient. I pacchetti di texture vengono copiati nel profilo ma restano spenti; sceglili in Opzioni → Pacchetti di risorse.</string>
     <string name="pisan_pack_sweetie_button">Installa Sweetie Pack</string>
     <string name="pisan_pack_summary">Pacchetto PisanKus da %1$d elementi — installato come profilo %2$s.</string>
     <string name="pisan_pack_note_forge">Questo pacchetto gira su Forge, e Forge si installa eseguendo il suo installer. Completa prima il passo Forge qui sotto; al ritorno potrai installare il pacchetto.\n\nLe mod finiscono in una cartella propria di questo profilo, gli altri profili non vengono toccati. Ciò che non è pubblicato per la versione scelta viene saltato.</string>

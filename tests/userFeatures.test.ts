@@ -284,7 +284,7 @@ test('a pack can be added to a profile that already exists', () => {
   const dialog = readFileSync('src/renderer/components/PackDialog.tsx', 'utf8')
 
   // Only profiles the pack's mods can actually run under are offered.
-  assert.match(dialog, /profile\.loader === pack\.loader \|\| \(pack\.loader === 'fabric' && profile\.loader === 'quilt'\)/)
+  assert.match(dialog, /profiles\.filter\(\(profile\) => packFits\(pack, profile\)\)/)
   assert.match(dialog, /\.installPackInto\(pack\.id, into\.id\)/)
   assert.match(dialog, /onInstalled\(into\.id, false\)/)
 

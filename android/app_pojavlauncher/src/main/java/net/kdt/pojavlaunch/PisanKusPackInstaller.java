@@ -2,10 +2,15 @@ package net.kdt.pojavlaunch;
 
 import android.content.res.AssetManager;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Downloads a pack's mods, and its resource packs, into a profile's own folder.
@@ -56,9 +61,16 @@ public class PisanKusPackInstaller {
         }
 
         int skipped = 0;
+        Set<String> present = new HashSet<>();
+        Deque<String> wanted = new ArrayDeque<>();
         for (int i = 0; i < pack.mods.length; i++) {
             PisanKusPacks.Mod mod = pack.mods[i];
             listener.onModStarted(i + 1, pack.mods.length, mod);
+            if (mod.breaks(gameVersion)) {
+                listener.onModSkipped(mod, "breaks " + gameVersion);
+                skipped++;
+                continue;
+            }
             JSONObject version;
             try {
                 version = PisanKusModrinth.latestVersion(mod.slug, pack.loader, gameVersion);
@@ -94,6 +106,8 @@ public class PisanKusPackInstaller {
                 String fileName = PisanKusModrinth.downloadPrimaryFile(version, target);
                 // They used to land among the mods, where the game never looked.
                 if (resourcePack) new File(modsDir, fileName).delete();
+                present.add(version.optString("project_id"));
+                addRequired(version, wanted);
                 listener.onModInstalled(mod, fileName);
             } catch (Exception e) {
                 if (mod.essential) {
@@ -103,12 +117,42 @@ public class PisanKusPackInstaller {
                 skipped++;
             }
         }
+        installLibraries(wanted, present, pack.loader, gameVersion, modsDir);
         for (String id : pack.bundled) {
             // Without it the pack is still a pack, its features keep the menus
             // their own mods bring.
             if (PisanKusBundled.install(assets, modsDir, id, gameVersion) == null) skipped++;
         }
         return skipped;
+    }
+
+    /**
+     * The libraries the mods ask for and the pack does not name.
+     *
+     * Fabric does not start at all while one is missing, so failing to fetch one
+     * fails the install: a profile that cannot start is worse than no profile.
+     */
+    private static void installLibraries(Deque<String> wanted, Set<String> present, String loader,
+                                         String gameVersion, File modsDir) throws IOException {
+        while (!wanted.isEmpty()) {
+            String project = wanted.poll();
+            if (!present.add(project)) continue;
+            JSONObject version = PisanKusModrinth.latestVersion(project, loader, gameVersion);
+            // Named for another loader or version of the mod that asked for it.
+            if (version == null) continue;
+            PisanKusModrinth.downloadPrimaryFile(version, modsDir);
+            addRequired(version, wanted);
+        }
+    }
+
+    private static void addRequired(JSONObject version, Deque<String> wanted) {
+        JSONArray dependencies = version.optJSONArray("dependencies");
+        if (dependencies == null) return;
+        for (int i = 0; i < dependencies.length(); i++) {
+            JSONObject dependency = dependencies.optJSONObject(i);
+            if (dependency == null || !"required".equals(dependency.optString("dependency_type"))) continue;
+            if (!dependency.isNull("project_id")) wanted.add(dependency.optString("project_id"));
+        }
     }
 
     private static String describe(Exception e) {

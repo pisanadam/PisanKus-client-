@@ -30,6 +30,11 @@ export interface PackMod {
    * aborts; missing an optional one is just reported.
    */
   essential?: boolean
+  /**
+   * Versions that have a build which breaks the game. Modrinth says the build
+   * fits, so only starting the game finds these.
+   */
+  brokenOn?: string[]
 }
 
 /** A mod that ships inside the launcher rather than on Modrinth, built from `glass-mod/`. */
@@ -64,6 +69,8 @@ export interface CuratedPack {
    * 1.20, so it says where it starts and the dialog lists nothing older.
    */
   since?: string
+  /** Older versions the pack is offered for as well, each one tried by starting the game. */
+  also?: string[]
   /** Versions worth defaulting to, newest first. Others stay selectable. */
   recommended: { version: string; why: string }[]
   mods: PackMod[]
@@ -71,6 +78,49 @@ export interface CuratedPack {
   bundled?: BundledMod[]
   /** Extra sentence shown in the dialog, when the pack needs explaining. */
   note?: string
+  /** What the pack is made of where the list above does not exist. */
+  editions?: PackEdition[]
+}
+
+/**
+ * The same pack on versions too old for its usual loader.
+ *
+ * Fabric and the mods written for it start at 1.14. Before that the good mods
+ * are Forge ones, by other people and under other names, so an old version is
+ * not this list with holes in it: it is another list with the same purpose.
+ */
+export interface PackEdition {
+  versions: string[]
+  loader: LoaderId
+  modrinthLoaders: string[]
+  mods: PackMod[]
+  note?: string
+}
+
+/** A pack as it is on one Minecraft version. */
+export function packFor(pack: CuratedPack, gameVersion: string): CuratedPack {
+  const edition = pack.editions?.find((entry) => entry.versions.includes(gameVersion))
+  if (!edition) return pack
+  const { loader, modrinthLoaders, mods, note } = edition
+  return { ...pack, loader, modrinthLoaders, mods, note, bundled: undefined, editions: undefined }
+}
+
+/** Whether a pack's mods run in a profile. Quilt runs Fabric mods, and nothing else mixes. */
+export function packFits(pack: CuratedPack, profile: { gameVersion: string; loader: LoaderId }): boolean {
+  const { loader } = packFor(pack, profile.gameVersion)
+  return profile.loader === loader || (loader === 'fabric' && profile.loader === 'quilt')
+}
+
+/** The versions named on the pack's card, newest first: the recommended ones and the older ones it covers. */
+export function packVersionsShown(pack: CuratedPack): string[] {
+  return [...new Set([...pack.recommended.map((entry) => entry.version), ...(pack.also ?? [])])].sort(
+    (left, right) => right.localeCompare(left, 'en', { numeric: true })
+  )
+}
+
+/** Every loader a pack is made for, the usual one first. */
+export function packLoaders(pack: CuratedPack): LoaderId[] {
+  return [...new Set([pack.loader, ...(pack.editions ?? []).map((edition) => edition.loader)])]
 }
 
 const MODERN: CuratedPack = {
@@ -197,23 +247,114 @@ const MODERN: CuratedPack = {
  *    blur therefore comes from Natural Motion Blur, which works on every version
  *    the pack is offered for, and the note says to leave the other one alone.
  */
+/** Texture packs that still publish in the folder layout 1.8.9 and 1.12.2 read. */
+const OLD_TEXTURES: PackMod[] = [
+  { slug: 'pvp-crosshair', name: 'PvP Crosshair', role: 'PvP için nişangâh' },
+  { slug: 'short-pvp-swords', name: 'PvP Swords', role: 'Kısa kılıç dokusu — ekranı kapatmaz' },
+  { slug: 'better-low-fire', name: 'Better Low Fire', role: 'Ateşi alçaltan doku — ekranı kapatmaz' }
+]
+
+const OLD_NOTE =
+  'Bu sürümde Fabric yok, paket Forge ile kurulur. Bütün ayarlar oyunda Sağ Shift ile açılan OneConfig ' +
+  'menüsündedir: motion blur, parçacıklar, nişangâh, keystrokes ve diğerleri. OneConfig ilk açılışta kendini ' +
+  'internetten indirir. Doku paketleri kendiliğinden açılmaz; Seçenekler → Kaynak Paketleri’nden seçin.'
+
+/**
+ * What Lunar and Badlion were on the old versions, out of Forge mods.
+ *
+ * The Polyfrost family shares one settings screen, OneConfig, which each of its
+ * mods fetches on first start. Every entry was in the game together when the
+ * list was made. Some well known ones are missing on purpose: MixinBooter,
+ * Ksyxis and Zume bring a newer Mixin that 1.8.9 dies on, and Modern Sound does
+ * not find its own library there.
+ */
+const FORGE_1_8_9: PackEdition = {
+  versions: ['1.8.9'],
+  loader: 'forge',
+  modrinthLoaders: ['forge'],
+  mods: [
+    { slug: 'patcher', name: 'PolyPatcher', role: 'Hata düzeltmeleri, performans ve ses ayarları', essential: true },
+    { slug: 'entityculling', name: 'Entity Culling', role: 'Görünmeyen varlıkları hiç çizmez', essential: true },
+    { slug: 'serverlistbufferfixer', name: 'Server List Buffer Fixer', role: 'Sunucu listesini hızlı açar' },
+    { slug: 'idletweaks', name: 'IdleTweaks', role: 'Pencere arkadayken güç harcamaz' },
+    { slug: 'crashpatch', name: 'CrashPatch', role: 'Çökmede oyunu kapatmak yerine menüye döner' },
+
+    { slug: 'evergreenhud', name: 'EvergreenHUD', role: 'Keystrokes, CPS, FPS, ping ve zırh göstergeleri' },
+    { slug: 'vanillahud', name: 'VanillaHUD', role: 'Oyunun kendi göstergelerini taşır ve boyutlandırır' },
+    { slug: 'polyblur', name: 'PolyBlur', role: 'Motion blur' },
+    { slug: 'overflowparticles', name: 'OverflowParticles', role: 'Parçacık türü, boyutu ve rengi' },
+    { slug: 'crosshair', name: 'PolyCrosshair', role: 'Nişangâhı kendiniz çizersiniz' },
+    { slug: 'damagetint', name: 'DamageTint', role: 'Vuruş rengini değiştirir' },
+    { slug: 'hitbox', name: 'PolyHitbox', role: 'Çarpışma kutularının görünümü' },
+    { slug: 'animations', name: 'OverflowAnimations', role: '1.7 vuruş ve blok animasyonları' },
+    { slug: 'polysprint', name: 'PolySprint', role: 'Koşmayı ve eğilmeyi basılı tutmadan sürdürür' },
+    { slug: 'epiczoomer', name: 'EpicZoomer', role: 'Zoom' },
+    { slug: 'polytime', name: 'PolyTime', role: 'Günün saatini yalnızca sizde değiştirir' },
+    { slug: 'polyweather', name: 'PolyWeather', role: 'Havayı yalnızca sizde değiştirir' },
+    { slug: 'polynametag', name: 'PolyNametag', role: 'İsim etiketlerinin görünümü' },
+    { slug: 'glintcolorizer', name: 'GlintColorizer', role: 'Büyü parıltısının rengi' },
+    { slug: 'colorsaturation', name: 'ColorSaturation', role: 'Renk doygunluğu' },
+    { slug: 'chatting', name: 'Chatting', role: 'Sohbet penceresini düzenler' },
+    { slug: '3dskinlayers', name: '3D Skin Layers', role: 'Skin’in üst katmanını üç boyutlu gösterir' },
+
+    ...OLD_TEXTURES
+  ],
+  note: OLD_NOTE
+}
+
+const FORGE_1_12_2: PackEdition = {
+  versions: ['1.12.2'],
+  loader: 'forge',
+  modrinthLoaders: ['forge'],
+  mods: [
+    { slug: 'mixinbooter', name: 'MixinBooter', role: 'Diğer modların dayandığı temel', essential: true },
+    { slug: 'patcher', name: 'PolyPatcher', role: 'Hata düzeltmeleri, performans ve ses ayarları', essential: true },
+    { slug: 'entityculling', name: 'Entity Culling', role: 'Görünmeyen varlıkları hiç çizmez' },
+    { slug: 'vanillafix', name: 'VanillaFix', role: 'Çökmede oyunu kapatmak yerine menüye döner' },
+    { slug: 'foamfix', name: 'FoamFix', role: 'Bellek kullanımını ciddi ölçüde düşürür' },
+    { slug: 'gnetum', name: 'Gnetum', role: 'Arayüz ve HUD çizimini toplu hale getirir' },
+    { slug: 'ai-improvements', name: 'AI Improvements', role: 'Oyun mantığını hızlandırır, davranışı değiştirmeden' },
+    { slug: 'ksyxis', name: 'Ksyxis', role: 'Dünyaları daha hızlı açar' },
+    { slug: 'asynclogger', name: 'AsyncLogger', role: 'Günlük yazımını ayrı çekirdeğe taşır' },
+    { slug: 'idletweaks', name: 'IdleTweaks', role: 'Pencere arkadayken güç harcamaz' },
+
+    { slug: 'evergreenhud', name: 'EvergreenHUD', role: 'Keystrokes, CPS, FPS, ping ve zırh göstergeleri' },
+    { slug: 'polyblur', name: 'PolyBlur', role: 'Motion blur' },
+    { slug: 'polysprint', name: 'PolySprint', role: 'Koşmayı ve eğilmeyi basılı tutmadan sürdürür' },
+    { slug: 'zume', name: 'Zume', role: 'Zoom' },
+    { slug: 'polytime', name: 'PolyTime', role: 'Günün saatini yalnızca sizde değiştirir' },
+    { slug: 'polyweather', name: 'PolyWeather', role: 'Havayı yalnızca sizde değiştirir' },
+    { slug: 'glintcolorizer', name: 'GlintColorizer', role: 'Büyü parıltısının rengi' },
+    { slug: 'appleskin', name: 'AppleSkin', role: 'Açlık ve doygunluk bilgisini gösterir' },
+    { slug: 'controlling', name: 'Controlling', role: 'Tuş ayarlarında arama yapar' },
+    { slug: '3dskinlayers', name: '3D Skin Layers', role: 'Skin’in üst katmanını üç boyutlu gösterir' },
+
+    ...OLD_TEXTURES
+  ],
+  note: OLD_NOTE
+}
+
 const PVP: CuratedPack = {
   id: 'pisanpvp-optimized',
   name: 'PisanPvP Optimizet',
   summary:
-    'pisanpvp ve diğer PvP sunucuları için Fabric paketi: gecikmeyi ve kare düşmesini azaltan performans ' +
+    'pisanpvp ve diğer PvP sunucuları için paket: gecikmeyi ve kare düşmesini azaltan performans ' +
     'modları, bir de crystal ve mace dahil PvP kitlerine hazırlanmış doku paketleri. Doku paketleri kurulur ' +
     'ama açılmaz; hangisini kullanacağınızı oyun içinden siz seçersiniz.',
   icon: '⚔️',
   loader: 'fabric',
   modrinthLoaders: ['fabric'],
-  // A PvP pack for versions nobody plays PvP on is a pack for nobody.
+  // A PvP pack for versions nobody plays PvP on is a pack for nobody. From here on
+  // every version, and below it the ones server and mod statistics show players on.
   since: '1.21.11',
+  also: ['1.21.10', '1.21.8', '1.21.4', '1.21.1', '1.20.1', '1.16.5', '1.12.2', '1.8.9'],
   recommended: [
     { version: '26.3', why: 'Güncel sürüm' },
     { version: '26.2', why: 'Sunucuların ve modların çoğu burada' },
-    { version: '1.21.11', why: '1.21 serisinin sonu' }
+    { version: '1.21.11', why: '1.21 serisinin sonu' },
+    { version: '1.8.9', why: 'Klasik PvP sürümü, Forge ile' }
   ],
+  editions: [FORGE_1_12_2, FORGE_1_8_9],
   /**
    * Libraries, then performance, then what the player sees, then the texture
    * packs — which is also the install order, so a dependency is already present
@@ -241,13 +382,26 @@ const PVP: CuratedPack = {
     { slug: 'modmenu', name: 'Mod Menu', role: 'Kurulu modları ve ayarlarını oyun içinden yönetir' },
     { slug: 'reeses-sodium-options', name: 'Reese’s Sodium Options', role: 'Sodium ayar ekranını kullanışlı hale getirir' },
     { slug: 'axolotlclient', name: 'AxolotlClient', role: 'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom' },
-    { slug: 'natural-motion-blur', name: 'Natural Motion Blur', role: 'Motion blur — /mb komutuyla ayarlanır' },
+    {
+      slug: 'natural-motion-blur',
+      name: 'Natural Motion Blur',
+      role: 'Motion blur — /mb komutuyla ayarlanır',
+      // Its 1.20.1 file is the 1.19.4 build, whose library stops the game from
+      // starting. AxolotlClient's own motion blur works there.
+      brokenOn: ['1.20.1']
+    },
     { slug: 'raised', name: 'Raised', role: 'Arayüzü yukarı alır — can ve sayılar net görünür' },
     { slug: 'appleskin', name: 'AppleSkin', role: 'Açlık ve doygunluk bilgisini gösterir' },
     { slug: 'durability-tooltip', name: 'Durability Tooltip', role: 'Eşyanın kalan dayanıklılığını gösterir' },
     { slug: 'totemcounter', name: 'TotemCounter', role: 'Patlayan totemleri sayar' },
     { slug: 'pvphitsound', name: 'PvP Hit Sound', role: 'Tam vuruşta sesli geri bildirim' },
-    { slug: 'pvptweak', name: 'PvP Tweaks', role: 'PvP seslerini ve görsellerini ayarlamanızı sağlar' },
+    {
+      slug: 'pvptweak',
+      name: 'PvP Tweaks',
+      role: 'PvP seslerini ve görsellerini ayarlamanızı sağlar',
+      // One of its mixins looks for something 1.21.10 no longer has.
+      brokenOn: ['1.21.10']
+    },
     { slug: 'mace-hitboxes', name: 'Mace Hitboxes', role: 'Mace elinizdeyken çarpışma kutularını açar' },
     { slug: 'mouse-tweaks', name: 'Mouse Tweaks', role: 'Envanterde fare ile hızlı taşıma' },
     { slug: '3dskinlayers', name: '3D Skin Layers', role: 'Skin’in üst katmanını üç boyutlu gösterir' },

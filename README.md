@@ -22,6 +22,8 @@ profillerine kurar, skin editörü ve pelerin yönetimi sunar; Microsoft ya da �
   ile açılan cam görünümlü mod menüsü ve ekran düzenleyici bize ait ([glass-mod](glass-mod/README.md)). Menüden
   parçacıklar ve sesler başkalarıyla değiştirilebiliyor, crosshair çizilebiliyor. Android'de de kuruluyor; orada
   menü duraklatma ekranından açılıyor.
+  En çok oynanan sürümlerde kurulur: 26.x, 1.21.11, 1.21.10, 1.21.8, 1.21.4, 1.21.1, 1.20.1 ve 1.16.5 (Fabric);
+  1.12.2 ve 1.8.9 (Fabric bu sürümlerde olmadığı için Forge, kendi mod listeleriyle).
 - **Yerel içe aktarma** — Elindeki `.jar` / `.zip` dosyalarını ve dünya arşivlerini profile aktar.
 - **Simge düzenleyici** — Profil simgesini bir arka plan ve bir simge seçerek oluşturun. Şekiller görsel
   dosyası değil, birim karedeki geometri; aynı tablo Android'de de duruyor, yani telefonda yapılan simge
