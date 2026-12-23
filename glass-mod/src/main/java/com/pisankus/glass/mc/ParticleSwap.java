@@ -87,8 +87,16 @@ public final class ParticleSwap {
 
     /** Sends a particle as far as the original would have gone, however much the new one is slowed down on its way. */
     private static void push(Particle particle, double x, double y, double z) {
+        //? >=1.17
         double loss = Math.max(0.05, Math.min(0.5, 1 - ((ParticleAccess) particle).pisankusGlass$friction()));
         particle.setParticleSpeed(x * loss, y * loss, z * loss);
+        //? else
+        //~ // Every particle slows itself down here, by an amount written into it. Most of them lose about this much.
+        //~ double loss = 0.08;
+        //~ ((ParticleAccess) particle).pisankusGlass$x(x * loss);
+        //~ ((ParticleAccess) particle).pisankusGlass$y(y * loss);
+        //~ ((ParticleAccess) particle).pisankusGlass$z(z * loss);
+        //? end
     }
 
     private ParticleSwap() {

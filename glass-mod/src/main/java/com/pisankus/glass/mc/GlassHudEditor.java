@@ -1,11 +1,9 @@
 package com.pisankus.glass.mc;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.pisankus.glass.axolotl.Snapping;
 import com.pisankus.glass.ui.HudBar;
 import io.github.axolotlclient.modules.hud.HudEditScreen;
-//? axolotl>=3.2
-import io.github.axolotlclient.modules.hud.HudManagerCommon;
-//? end
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -19,7 +17,11 @@ import java.util.List;
 /** AxolotlClient's HUD editor over the untouched game, with its grey buttons traded for a strip of glass. */
 final class GlassHudEditor extends HudEditScreen {
     private final Screen menu;
-    private final HudBar bar = new HudBar(GlassMod.look);
+    //? axolotl>=3.1
+    private final HudBar bar = new HudBar(GlassMod.look, true);
+    //? else
+    //~ private final HudBar bar = new HudBar(GlassMod.look, false);
+    //? end
     private final GameCanvas canvas = new GameCanvas();
     private long last;
     private boolean onBar;
@@ -33,7 +35,13 @@ final class GlassHudEditor extends HudEditScreen {
     public void init() {
         super.init();
         for (GuiEventListener child : List.copyOf(children())) {
-            if (child instanceof Button) removeWidget(child);
+            if (!(child instanceof Button)) continue;
+            //? >=1.17
+            removeWidget(child);
+            //? else
+            //~ children.remove(child);
+            //~ buttons.remove(child);
+            //? end
         }
         Phone.tell(Phone.MENU_OPEN);
     }
@@ -63,32 +71,16 @@ final class GlassHudEditor extends HudEditScreen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         canvas.above();
         canvas.begin();
-        HudBar.Action action = bar.frame(canvas, passed, canvas.pointerX(), canvas.pointerY(), snapping(), GlassMod.TOUCH);
+        HudBar.Action action = bar.frame(canvas, passed, canvas.pointerX(), canvas.pointerY(), Snapping.on(), GlassMod.TOUCH);
         GlassRenderer.queue(bar.shapes());
         canvas.end();
         switch (action) {
-            case SNAP -> switchSnapping();
+            case SNAP -> Snapping.flip();
             case MENU -> minecraft.execute(() -> ScreenSwap.show(menu));
             case DONE -> minecraft.execute(() -> ScreenSwap.show(null));
             default -> {
             }
         }
-    }
-
-    private static boolean snapping() {
-        //? axolotl>=3.2
-        return HudManagerCommon.getInstance().isSnappingEnabled();
-        //? else
-        //~ return isSnappingEnabled();
-        //? end
-    }
-
-    private static void switchSnapping() {
-        //? axolotl>=3.2
-        HudManagerCommon.getInstance().toggleSnapping();
-        //? else
-        //~ toggleSnapping();
-        //? end
     }
 
     //? >=1.21.9

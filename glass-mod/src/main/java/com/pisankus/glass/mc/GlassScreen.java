@@ -7,8 +7,6 @@ import com.pisankus.glass.model.MotionBlur;
 import com.pisankus.glass.ui.Host;
 import com.pisankus.glass.ui.Menu;
 import io.github.axolotlclient.AxolotlClientConfig.api.options.OptionCategory;
-import io.github.axolotlclient.AxolotlClientConfig.api.ui.ConfigUI;
-import io.github.axolotlclient.modules.hud.HudEditScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -163,7 +161,12 @@ final class GlassScreen extends Screen implements Host {
     }
 
     private KeyMapping opener() {
-        for (KeyMapping key : minecraft.options.keyMappings) {
+        //? axolotl>=3.1
+        KeyMapping[] keys = minecraft.options.keyMappings;
+        //? else
+        //~ var keys = io.github.axolotlclient.AxolotlClientConfig.options.KeyBindOption.getBindings();
+        //? end
+        for (KeyMapping key : keys) {
             if (key.getName().equals("key.openHud")) return key;
         }
         return null;
@@ -233,9 +236,9 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public void openOriginal(Object category) {
-        OptionCategory shown = category instanceof OptionCategory known ? known : AxolotlSource.manager().getRoot();
+        OptionCategory shown = category instanceof OptionCategory known ? known : AxolotlSource.root();
         Screen back = leaving ? parent : this;
-        ScreenSwap.show(ConfigUI.getInstance().getScreen(HudEditScreen.class.getClassLoader(), shown, back));
+        ScreenSwap.show(ScreenSwap.original(shown, back));
         last = 0;
     }
 

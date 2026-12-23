@@ -728,5 +728,7 @@
   "pisankus.glass.crosshair.eraser": "Silgi",
   "pisankus.glass.crosshair.mirror": "Ayna",
   "pisankus.glass.pause": "PisanKus menüsü",
+  "pisankus.glass.hud_hint.move": "Taşımak için sürükle, ayar için sağ tıkla",
+  "pisankus.glass.hud_hint.move.touch": "Taşımak için sürükle",
   "pisankus.glass.hud_hint.touch": "Taşımak için sürükle, boyut için köşesinden çek"
 }

@@ -19,6 +19,18 @@ public abstract sealed class Setting {
     public void reset() {
     }
 
+    /** Some settings only mean something while another one is on. */
+    public boolean visible() {
+        return true;
+    }
+
+    /** Stands above the settings that follow it. */
+    public static final class Title extends Setting {
+        public Title(String id, String name) {
+            super(id, name, "");
+        }
+    }
+
     public abstract static non-sealed class Toggle extends Setting {
         protected Toggle(String id, String name, String about) {
             super(id, name, about);
@@ -132,11 +144,15 @@ public abstract sealed class Setting {
 
     /** Something the menu has no control for: a button that runs the mod's own code. */
     public abstract static non-sealed class Action extends Setting {
-        public final String label;
+        private final String label;
 
         protected Action(String id, String name, String about, String label) {
             super(id, name, about);
             this.label = label;
+        }
+
+        public String label() {
+            return label;
         }
 
         public abstract void run();

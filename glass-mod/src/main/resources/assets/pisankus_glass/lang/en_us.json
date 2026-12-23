@@ -144,6 +144,8 @@
   "pisankus.glass.crosshair.presets": "Presets",
   "pisankus.glass.crosshair.eraser": "Eraser",
   "pisankus.glass.crosshair.mirror": "Mirror",
+  "pisankus.glass.hud_hint.move": "Drag to move, right-click for settings",
+  "pisankus.glass.hud_hint.move.touch": "Drag to move",
   "pisankus.glass.hud_hint.touch": "Drag to move, drag a corner to resize",
   "pisankus.glass.name.keystrokehud": "Keystrokes",
   "pisankus.glass.about.keystrokehud": "Shows the keys you press",

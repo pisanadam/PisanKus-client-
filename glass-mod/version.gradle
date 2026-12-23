@@ -1,69 +1,14 @@
-// One source tree for every Minecraft version, written against the newest one. For an older version three things
-// happen before compiling:
-//   - files in src/older take the place of those with the same name (another way of drawing, before 1.21.6);
-//   - blocks marked `//? >=1.21.9` … `//? else` … `//? end` are switched; the lines for older versions start with `//~`.
-//     `//? axolotl>=3.2` goes by the version of AxolotlClient instead, since old Minecraft versions stay behind on it;
-//   - names that have changed since are swapped for the old ones, see `names`.
+// A Minecraft version with Fabric, from 1.16.5 on.
+apply from: '../port.gradle'
+
 version = "${mod_version}+mc${minecraft}"
 base { archivesName = 'pisankus-glass' }
 
 def shared = rootProject.file('src/main')
-def older = rootProject.file('src/older')
-
-def number = { String version ->
-    def parts = version.tokenize('.').collect { it as int }
-    (parts[0] * 10000) + ((parts[1] ?: 0) * 100) + (parts[2] ?: 0)
-}
-def before = { String version -> number(minecraft) < number(version) }
-
-// [the first version with the new name, the new name, the old name], applied in this order.
-def names = [
-    ['26.3', 'com.mojang.renderpearl.api.buffers.', 'com.mojang.blaze3d.buffers.'],
-    ['26.3', 'method = "getOrResolve"', 'method = "resolve"'],
-    ['26.2', 'minecraft.gameRenderer.mainRenderTarget()', 'minecraft.getMainRenderTarget()'],
-    ['26.2', 'minecraft.gui.setScreen(', 'minecraft.setScreen('],
-    ['26.2', 'minecraft.gui.screen()', 'minecraft.screen'],
-    ['26.2', '@Mixin(Gui.class)', '@Mixin(net.minecraft.client.Minecraft.class)'],
-    ['26.1', 'GuiGraphicsExtractor', 'GuiGraphics'],
-    ['26.1', 'extractRenderState(', 'render('],
-    ['26.1', 'extractBackground(', 'renderBackground('],
-    ['26.1', 'graphics.text(', 'graphics.drawString('],
-    ['1.21.11', 'getIdentifier()', 'getLocation()'],
-    ['1.21.11', 'Identifier', 'ResourceLocation'],
-    ['1.21.11', 'hasControlDownWithQuirk()', 'hasControlDown()'],
-    ['1.21.2', 'BuiltInRegistries.PARTICLE_TYPE.getValue(', 'BuiltInRegistries.PARTICLE_TYPE.get('],
-    ['1.21', 'ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation('],
-    ['1.21', 'ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(']
-]
-def renames = names.findAll { before(it[0]) }.collect { [it[1], it[2]] }
 
 def shaderInputs = before('26.3')
         ? 'in vec2 texCoord;\nout vec4 fragColor;'
         : '#extension GL_ARB_separate_shader_objects : require\nlayout(location = 0) in vec2 texCoord;\nlayout(location = 0) out vec4 fragColor;'
-
-// Keeps the number of lines, so that an error points at the right one.
-def port = { String text ->
-    String branch = null
-    boolean wanted = true
-    def lines = text.split('\n', -1).collect { String line ->
-        def mark = line.trim()
-        if (mark.startsWith('//? ')) {
-            def what = mark.substring(4)
-            if (what != 'else' && what != 'end') {
-                def (thing, since) = what.tokenize('>=')*.trim().with { it.size() == 2 ? it : ['', it[0]] }
-                branch = 'new'
-                wanted = number(thing == 'axolotl' ? axolotl.tokenize('+')[0] : minecraft) >= number(since)
-            } else {
-                branch = what == 'else' ? 'old' : null
-            }
-            return ''
-        }
-        if (branch != null && (branch == 'new') != wanted) return ''
-        if (branch == 'old') line = line.replaceFirst('//~ ?', '')
-        return renames.inject(line) { result, rename -> result.replace(rename[0], rename[1]) }
-    }
-    lines.join('\n')
-}
 
 repositories {
     exclusiveContent {
@@ -78,23 +23,23 @@ def deobfuscated = !minecraft.startsWith('1.')
 
 // AxolotlClient's shared half and its settings library are jars inside its jar, the latter one level deeper.
 def nested = layout.buildDirectory.dir('nested')
+def unpackNested = { File axolotlJar ->
+    delete nested
+    def unpack = { jar, pattern, target ->
+        copy {
+            from(zipTree(jar)) { include pattern }
+            into target
+            eachFile { path = name }
+            includeEmptyDirs = false
+        }
+    }
+    unpack(axolotlJar, 'META-INF/jars/AxolotlClient-*.jar', nested)
+    fileTree(nested) { include 'AxolotlClient-config-*.jar' }.files.each { unpack(it, 'META-INF/jars/Axolotl*.jar', nested) }
+}
 def nestedJars = tasks.register('nestedJars') {
     inputs.files(configurations.axolotlJar)
     outputs.dir(nested)
-    doLast {
-        delete nested
-        def unpack = { jar, pattern, target ->
-            copy {
-                from(zipTree(jar)) { include pattern }
-                into target
-                eachFile { path = name }
-                includeEmptyDirs = false
-            }
-        }
-        unpack(configurations.axolotlJar.singleFile, 'META-INF/jars/AxolotlClient-common-*.jar', nested)
-        unpack(configurations.axolotlJar.singleFile, 'META-INF/jars/AxolotlClient-config-*.jar', nested)
-        fileTree(nested) { include 'AxolotlClient-config-*.jar' }.files.each { unpack(it, 'META-INF/jars/*.jar', nested) }
-    }
+    doLast { unpackNested(configurations.axolotlJar.singleFile) }
 }
 
 dependencies {
@@ -105,35 +50,24 @@ dependencies {
     // AxolotlClient is only compiled against, never shipped. Its shared half is nested in its jar.
     axolotlJar "maven.modrinth:axolotlclient:${axolotl}"
     add(deobfuscated ? 'compileOnly' : 'modCompileOnly', "maven.modrinth:axolotlclient:${axolotl}") { transitive = false }
-    compileOnly fileTree(nested) { builtBy nestedJars }
-}
-
-def portSources = tasks.register('portSources') {
-    def target = layout.buildDirectory.dir('ported')
-    def replaced = before('1.21.6') ? new File(older, 'java') : null
-    inputs.dir(new File(shared, 'java'))
-    if (replaced) inputs.dir(replaced)
-    inputs.file(rootProject.file('version.gradle'))
-    outputs.dir(target)
-    doLast {
-        delete target
-        [new File(shared, 'java'), replaced].findAll().each { root ->
-            root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
-                def name = root.toPath().relativize(file.toPath()).toString()
-                def ported = port(file.getText('UTF-8'))
-                // A file whose first block leaves nothing does not exist in this version.
-                def out = target.get().file(name).asFile
-                if (!ported.contains('package ')) return
-                out.parentFile.mkdirs()
-                out.setText(ported, 'UTF-8')
-            }
+    if (java8) {
+        // The settings library speaks of the game's own classes here, so Loom has to translate it, and for that it has to
+        // be there before Loom looks. Asking through this project's repositories would lock them too early.
+        if (!nested.get().asFile.exists()) {
+            def jar = rootProject.dependencies.create("maven.modrinth:axolotlclient:${axolotl}@jar")
+            unpackNested(rootProject.configurations.detachedConfiguration(jar).singleFile)
         }
+        fileTree(nested).each { modCompileOnly files(it) }
+    } else {
+        compileOnly fileTree(nested) { builtBy nestedJars }
     }
 }
 
+def portSources = portTask([[from: 'main']] + (java8 ? [[from: 'java8'], [from: 'old_fabric']] : before('1.21.6') ? [[from: 'older']] : []))
 sourceSets.main {
     java.srcDirs = [portSources]
     resources.srcDirs = [new File(shared, 'resources')]
+    if (java8) resources.srcDir(shaderTask())
 }
 
 java {
@@ -146,7 +80,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 processResources {
-    def values = [version: project.version, minecraft: minecraftRange, java: javaRelease,
+    def values = [version: project.version, minecraft: minecraftRange, java: java8 ? 8 : javaRelease, axolotl: java8 ? '3.0.0' : '3.1.0',
                   drawing: before('1.21.6') ? '' : '"GameRendererMixin", "PostChainAccess", "PostPassAccess", "ShaderManagerMixin",']
     inputs.properties values
     inputs.property 'shaderInputs', shaderInputs
@@ -154,6 +88,11 @@ processResources {
     filteringCharset = 'UTF-8'
     filesMatching('fabric.mod.json') { expand values }
     filesMatching('**/*.mixins.json') { expand values }
+    if (java8) {
+        // Its letters come straight from the font files, and its shaders from port.gradle.
+        exclude '**/font/*.json'
+        exclude { it.file.path.startsWith(shared.path) && it.name.endsWith('.fsh') }
+    }
     filesMatching('**/*.fsh') {
         filter { String line -> line.replace('//@INPUTS', shaderInputs).replace('#version 330', before('1.21.9') ? '#version 150' : '#version 330') }
     }
@@ -170,3 +109,5 @@ processResources {
 }
 
 jar { from(rootProject.file('LICENSES')) { into 'META-INF/licenses' } }
+
+if (java8) downgrade('remapJar')

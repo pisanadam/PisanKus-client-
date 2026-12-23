@@ -25,12 +25,22 @@ abstract class PauseScreenMixin extends Screen {
         // Under the last button of the column, where a launcher's own buttons do not reach. Low windows have no room there.
         int below = 0;
         for (GuiEventListener child : children()) {
-            if (child instanceof AbstractWidget widget && widget.getX() < width / 2 && widget.getX() + widget.getWidth() > width / 2) {
-                below = Math.max(below, widget.getY() + widget.getHeight());
-            }
+            if (!(child instanceof AbstractWidget widget)) continue;
+            //? >=1.19.4
+            int left = widget.getX(), top = widget.getY(), tall = widget.getHeight();
+            //? else
+            //~ int left = widget.x, top = widget.y, tall = widget.getHeight();
+            //? end
+            if (left < width / 2 && left + widget.getWidth() > width / 2) below = Math.max(below, top + tall);
         }
         boolean fits = below + 4 + 20 <= height;
-        addRenderableWidget(Button.builder(Component.translatable("pisankus.glass.pause"), button -> ScreenSwap.open())
-                .bounds(fits ? width / 2 - 102 : 6, fits ? below + 4 : 6, fits ? 204 : 98, 20).build());
+        int x = fits ? width / 2 - 102 : 6;
+        int y = fits ? below + 4 : 6;
+        Component label = Component.translatable("pisankus.glass.pause");
+        //? >=1.19.4
+        addRenderableWidget(Button.builder(label, button -> ScreenSwap.open()).bounds(x, y, fits ? 204 : 98, 20).build());
+        //? else
+        //~ addButton(new Button(x, y, fits ? 204 : 98, 20, label, button -> ScreenSwap.open()));
+        //? end
     }
 }

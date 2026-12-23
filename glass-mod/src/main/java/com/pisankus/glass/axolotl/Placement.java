@@ -7,6 +7,10 @@ import io.github.axolotlclient.modules.hud.HudManagerCommon;
 //? else
 //~ import io.github.axolotlclient.modules.hud.HudManager;
 //? end
+//? axolotl>=3.1
+//? else
+//~ import io.github.axolotlclient.modules.hud.gui.AbstractHudEntry;
+//? end
 import io.github.axolotlclient.modules.hud.gui.component.HudEntry;
 import io.github.axolotlclient.modules.hud.util.Rectangle;
 import net.minecraft.client.Minecraft;
@@ -34,7 +38,12 @@ final class Placement {
         List<Rectangle> taken = new ArrayList<>();
         HudEntry entry = null;
         for (HudEntry other : hud.getMoveableEntries()) {
-            if (other.getCategory() == category) entry = other;
+            //? axolotl>=3.1
+            boolean wanted = other.getCategory() == category;
+            //? else
+            //~ boolean wanted = other instanceof AbstractHudEntry known && known.getNameKey().equals(category.getName());
+            //? end
+            if (wanted) entry = other;
             else taken.add(other.getTrueBounds());
         }
         Window window = Minecraft.getInstance().getWindow();

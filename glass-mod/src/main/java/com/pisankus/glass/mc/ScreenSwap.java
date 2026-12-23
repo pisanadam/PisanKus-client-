@@ -1,6 +1,10 @@
 package com.pisankus.glass.mc;
 
+import com.pisankus.glass.axolotl.AxolotlSource;
 import io.github.axolotlclient.AxolotlClientConfig.api.options.OptionCategory;
+//? axolotl>=3.1
+import io.github.axolotlclient.AxolotlClientConfig.api.ui.ConfigUI;
+//? end
 import io.github.axolotlclient.AxolotlClientConfig.api.ui.screen.ConfigScreen;
 import io.github.axolotlclient.modules.hud.HudEditScreen;
 import net.minecraft.client.Minecraft;
@@ -42,6 +46,16 @@ public final class ScreenSwap {
         enabled = false;
     }
 
+    /** AxolotlClient's own screen for some of its options. */
+    static Screen original(OptionCategory category, Screen back) {
+        //? axolotl>=3.1
+        return ConfigUI.getInstance().getScreen(HudEditScreen.class.getClassLoader(), category, back);
+        //? else
+        //~ return new ConfigScreen(back, (io.github.axolotlclient.AxolotlClientConfig.options.OptionCategory) category,
+        //~         io.github.axolotlclient.AxolotlClient.modid);
+        //? end
+    }
+
     /** Shows a screen as it is. */
     static void show(Screen screen) {
         original = true;
@@ -62,7 +76,12 @@ public final class ScreenSwap {
             if (current instanceof ConfigScreen) return next;
             if (next.getClass() == HudEditScreen.class) return GlassRenderer.ready() ? new GlassScreen(current) : next;
             if (next instanceof ConfigScreen && GlassRenderer.ready()) {
-                OptionCategory category = category(next);
+                //? axolotl>=3.1
+                //? else
+                //~ // Other mods show their options with the same screen.
+                //~ if (!io.github.axolotlclient.AxolotlClient.modid.equals(((ConfigScreen) next).modid)) return next;
+                //? end
+                OptionCategory category = AxolotlSource.known(category(next));
                 GlassScreen screen = new GlassScreen(current);
                 if (category == null) return next;
                 return screen.show(category) || category.getName().equals("root") || current != null && !(current instanceof HudEditScreen)

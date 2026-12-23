@@ -12,14 +12,17 @@ public final class HudBar {
     private static final int SOFT = 0xB8FFFFFF;
     private final Ui ui = new Ui();
     private final Look look;
+    private final boolean resizes;
     private float seconds;
     private float x;
     private float y;
     private float w;
     private float h;
 
-    public HudBar(Look look) {
+    /** {@code resizes}: whether the editor lets elements be made larger by their corners. */
+    public HudBar(Look look, boolean resizes) {
         this.look = look;
+        this.resizes = resizes;
         ui.jump("open", 0);
     }
 
@@ -59,7 +62,7 @@ public final class HudBar {
         String snap = Lang.get("pisankus.glass.snap");
         String menu = Lang.get("pisankus.glass.menu");
         String done = Lang.get("pisankus.glass.done");
-        String hint = Lang.get(touch ? "pisankus.glass.hud_hint.touch" : "pisankus.glass.hud_hint");
+        String hint = Lang.get("pisankus.glass.hud_hint" + (resizes ? "" : ".move") + (touch ? ".touch" : ""));
         float snapWidth = ui.width(snap, Face.MEDIUM, 12.5f) + 40 + 34;
         float menuWidth = ui.width(menu, Face.MEDIUM, 12.5f) + 32;
         float doneWidth = ui.width(done, Face.MEDIUM, 12.5f) + 36;

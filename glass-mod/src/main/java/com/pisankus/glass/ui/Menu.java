@@ -24,6 +24,7 @@ public final class Menu {
     private static final float GAP = 12;
     private static final float CARD = 104;
     private static final float ROW = 46;
+    private static final float TITLE = 34;
     private static final Locale TURKISH = Locale.forLanguageTag("tr");
 
     /** What is shown on the right: a sidebar section, or a mod's page opened from it. */
@@ -487,12 +488,13 @@ public final class Menu {
 
     private float settings(Module module, float x, float y, float w, int accent) {
         float top = y;
-        if (!module.settings.isEmpty()) {
+        List<Setting> settings = shown(module.settings);
+        if (!settings.isEmpty()) {
             float height = 0;
-            for (Setting setting : module.settings) height += rowHeight(setting, w);
+            for (Setting setting : settings) height += rowHeight(setting, w);
             ui.card(x, y, w, height, 18, 0x14FFFFFF, 0.36f, 0);
-            for (int i = 0; i < module.settings.size(); i++) {
-                Setting setting = module.settings.get(i);
+            for (int i = 0; i < settings.size(); i++) {
+                Setting setting = settings.get(i);
                 float row = rowHeight(setting, w);
                 if (i > 0) ui.line(x + 16, y, x + w - 16, 0x17FFFFFF);
                 if (ui.visible(y, row)) row(setting, x, y, w, accent);
@@ -510,11 +512,25 @@ public final class Menu {
             }
             y += 16;
         }
-        if (module.settings.isEmpty() && module.children.isEmpty()) {
+        if (settings.isEmpty() && module.children.isEmpty()) {
             ui.centred(Lang.get("pisankus.glass.no_settings"), Face.MEDIUM, 13, x + w / 2, top + 120, SOFT);
             y = top + 200;
         }
         return y - 16;
+    }
+
+    /** Without the settings that do not matter as things stand, and without the titles that leaves over nothing. */
+    private static List<Setting> shown(List<Setting> settings) {
+        List<Setting> shown = new ArrayList<>();
+        for (Setting setting : settings) {
+            if (!setting.visible()) continue;
+            if (setting instanceof Setting.Title && !shown.isEmpty() && shown.get(shown.size() - 1) instanceof Setting.Title) {
+                shown.remove(shown.size() - 1);
+            }
+            shown.add(setting);
+        }
+        if (!shown.isEmpty() && shown.get(shown.size() - 1) instanceof Setting.Title) shown.remove(shown.size() - 1);
+        return shown;
     }
 
     private void childRow(Module child, float x, float y, float w, int accent) {
@@ -532,6 +548,7 @@ public final class Menu {
     }
 
     private float rowHeight(Setting setting, float w) {
+        if (setting instanceof Setting.Title) return TITLE;
         float base = setting.about.isEmpty() ? ROW : ROW + 10;
         float more = 0;
         if (setting instanceof Setting.Paint) more = 176;
@@ -555,6 +572,10 @@ public final class Menu {
     }
 
     private void row(Setting setting, float x, float y, float w, int accent) {
+        if (setting instanceof Setting.Title) {
+            ui.text(ui.fit(setting.name, Face.SEMIBOLD, 11.5f, w - 32), Face.SEMIBOLD, 11.5f, x + 16, y + TITLE / 2 + 2, SOFT);
+            return;
+        }
         float base = setting.about.isEmpty() ? ROW : ROW + 10;
         boolean over = ui.over(x, y, w, base);
         float cy = y + base / 2;
@@ -594,7 +615,7 @@ public final class Menu {
         } else if (setting instanceof Setting.Pixels pixels) {
             drawing(pixels, x, y, w, base, accent);
         } else if (setting instanceof Setting.Action action) {
-            if (button(action, action.label, null, right - room, cy - 15, room, 30, 15, 0x22FFFFFF)) action.run();
+            if (button(action, action.label(), null, right - room, cy - 15, room, 30, 15, 0x22FFFFFF)) action.run();
         }
     }
 
@@ -606,7 +627,7 @@ public final class Menu {
         if (setting instanceof Setting.Words) return Math.min(260, w * 0.45f);
         if (setting instanceof Setting.Paint) return 118;
         if (setting instanceof Setting.Pixels) return 46;
-        return ui.width(((Setting.Action) setting).label, Face.MEDIUM, 12) + 28;
+        return ui.width(((Setting.Action) setting).label(), Face.MEDIUM, 12) + 28;
     }
 
     // --- Controls ---
