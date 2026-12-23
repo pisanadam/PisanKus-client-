@@ -440,7 +440,7 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">安裝 PisanPvP Optimizet</string>
     <string name="pisan_pack_note_pvp">模組選單已包含在整合包中：在遊戲裡開啟暫停畫面，點按「PisanKus menu」。材質包會複製到該設定檔中，但預設不啟用；請在「選項 → 資源包」中選擇需要的材質包。</string>
-    <string name="pisan_pack_note_pvp_forge">此版本的整合包由 Forge 模組組成，設定都在按右 Shift 開啟的 OneConfig 選單裡。在手機上，請在控制佈局中加入一個右 Shift 按鈕。OneConfig 會在遊戲首次啟動時自動下載。</string>
+    <string name="pisan_pack_note_pvp_forge">此版本的整合包由 Forge 模組組成。模組共用的函式庫 OneConfig 會在遊戲首次啟動時自動下載。</string>
     <string name="pisan_pack_note_pvp_mods">此版本的設定在暫停畫面的「模組 → AxolotlClient」中。材質包會複製到設定檔中，但預設關閉；請在「選項 → 資源包」中選擇。</string>
     <string name="pisan_pack_sweetie_button">安裝 Sweetie Pack</string>
     <string name="pisan_pack_summary">包含 %1$d 項的 PisanKus 整合包 — 以 %2$s 設定檔安裝。</string>

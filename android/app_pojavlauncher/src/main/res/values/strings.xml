@@ -21,7 +21,7 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">Install PisanPvP Optimizet</string>
     <string name="pisan_pack_note_pvp">The mod menu comes with the pack: in the game, open the pause screen and tap PisanKus menu. Texture packs are copied into the profile but stay off; choose the ones you want under Options → Resource Packs.</string>
-    <string name="pisan_pack_note_pvp_forge">On this version the pack is made of Forge mods and their settings share the OneConfig menu, opened with Right Shift. On a phone, add a Right Shift button to your control layout. OneConfig downloads itself the first time the game starts.</string>
+    <string name="pisan_pack_note_pvp_forge">On this version the pack is made of Forge mods. OneConfig, the library they share, downloads itself the first time the game starts.</string>
     <string name="pisan_pack_note_pvp_mods">On this version the settings are on the pause screen under Mods → AxolotlClient. Texture packs are copied into the profile but stay off; choose the ones you want under Options → Resource Packs.</string>
     <string name="pisan_pack_sweetie_button">Install Sweetie Pack</string>
     <string name="pisan_pack_summary">PisanKus pack of %1$d pieces — installed as a %2$s profile.</string>

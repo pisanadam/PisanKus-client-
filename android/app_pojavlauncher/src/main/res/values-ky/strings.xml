@@ -14,7 +14,7 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">PisanPvP Optimizet орнотуу</string>
     <string name="pisan_pack_note_pvp">Мод менюсу топтом менен кошо келет: оюнда тыныгуу экранын ачып, PisanKus menu баскычын басыңыз. Текстура топтомдору профилге көчүрүлөт, бирок өчүк бойдон калат; керектүүлөрүн Жөндөөлөр → Ресурс топтомдору бөлүмүнөн тандаңыз.</string>
-    <string name="pisan_pack_note_pvp_forge">Бул версияда топтом Forge моддорунан турат, жөндөөлөрү оң Shift менен ачылган OneConfig менюсунда. Телефондо башкаруу жайгашуусуна оң Shift баскычын кошуңуз. OneConfig оюн биринчи ачылганда өзүн жүктөйт.</string>
+    <string name="pisan_pack_note_pvp_forge">Бул версияда топтом Forge моддорунан турат. Моддордун жалпы китепканасы OneConfig оюн биринчи ачылганда өзүн жүктөйт.</string>
     <string name="pisan_pack_note_pvp_mods">Бул версияда жөндөөлөр тыныгуу экранындагы Моддор → AxolotlClient бөлүмүндө. Текстура топтомдору профилге көчүрүлөт, бирок өчүк турат; Жөндөөлөр → Ресурс топтомдору бөлүмүнөн тандаңыз.</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack орнотуу</string>
     <string name="pisan_pack_summary">%1$d бөлүктөн турган PisanKus топтому — %2$s профили катары орнотулат.</string>

@@ -424,7 +424,7 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">PisanPvP Optimizet 설치</string>
     <string name="pisan_pack_note_pvp">모드 메뉴는 팩에 포함되어 있습니다. 게임에서 일시 정지 화면을 열고 PisanKus menu를 누르세요. 텍스처 팩은 프로필에 복사되지만 꺼진 상태입니다. 설정 → 리소스 팩에서 원하는 것을 선택하세요.</string>
-    <string name="pisan_pack_note_pvp_forge">이 버전의 묶음은 Forge 모드로 이루어지며, 설정은 오른쪽 Shift로 여는 OneConfig 메뉴에 있습니다. 휴대폰에서는 조작 배치에 오른쪽 Shift 버튼을 추가하세요. OneConfig는 게임을 처음 켤 때 스스로 내려받습니다.</string>
+    <string name="pisan_pack_note_pvp_forge">이 버전의 묶음은 Forge 모드로 이루어집니다. 모드들이 함께 쓰는 라이브러리 OneConfig는 게임을 처음 켤 때 스스로 내려받습니다.</string>
     <string name="pisan_pack_note_pvp_mods">이 버전에서는 설정이 일시정지 화면의 모드 → AxolotlClient에 있습니다. 텍스처 팩은 프로필에 복사되지만 꺼진 상태입니다. 설정 → 리소스 팩에서 고르세요.</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack 설치</string>
     <string name="pisan_pack_summary">%1$d개 구성의 PisanKus 팩 — %2$s 프로필로 설치됩니다.</string>

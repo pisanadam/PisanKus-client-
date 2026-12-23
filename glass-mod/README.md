@@ -5,6 +5,10 @@ düzenleyici. Özelliklerin çoğu AxolotlClient’ta ve Natural Motion Blur’d
 değiştirir. AxolotlClient yoksa ya da bir güncellemesiyle uyuşmazsa hiçbir şeye dokunmaz, AxolotlClient’ın
 kendi ekranları açılır.
 
+1.12.2 ve 1.8.9’da AxolotlClient yerine Forge modları vardır; menü orada onların ortak kütüphanesi OneConfig’in
+ayarlarını gösterir. OneConfig bir ayarın ilk değerini saklamadığı için bu iki sürümde OneConfig ayarlarının
+sıfırlama düğmesi yoktur.
+
 Modun kendi eklediği özellikler:
 
 - **Parçacık değiştirme** — bir parçacığın yerine başkası çıkar (`mc/ParticleSwap`). AxolotlClient’ın rengi ve
@@ -12,7 +16,7 @@ Modun kendi eklediği özellikler:
 - **Ses değiştirme** — 34 ses grubu için başka bir ses, ses seviyesi ve ton (`model/SoundGroup`). Yalnızca
   oyunun kendi sesleri değişir; sunucunun kaynak paketinden gelenlere dokunulmaz.
 - **Crosshair çizimi** — 15×15 çizim ızgarası ve hazır ayarlar (`ui/PixelEditor`, `model/Crosshairs`). Çizimi
-  AxolotlClient gösterir.
+  AxolotlClient, 1.8.9’da PolyCrosshair gösterir. 1.12.2’de yoktur.
 
 İlk ikisi `config/pisankus-glass-effects.json` dosyasında saklanır.
 
@@ -29,10 +33,13 @@ başlatın.
 JDK 25 gerekir.
 
 ```bash
-./gradlew ship
+./gradlew ship            # Fabric sürümleri
+./gradlew -p forge ship   # 1.12.2 ve 1.8.9
 ```
 
-Bütün Minecraft sürümlerini derler ve jar’ları `../resources/mods` klasörüne koyar. Launcher paketi oradan
+Minecraft sürümlerini derler ve jar’ları `../resources/mods` klasörüne koyar. İki ayrı derleme olmasının sebebi,
+Forge’u ve Fabric’i bilen Gradle eklentilerinin aynı derlemede birlikte çalışmaması. Mod sürümü ikisinin de
+`gradle.properties` dosyasında yazar. Launcher paketi oradan
 alır; paket kurulurken profile kopyalar, launcher güncellendiyse oyunu başlatmadan önce eski kopyayı yeniler.
 Jar’lar depoda tutulur, yani kaynak değiştiğinde `ship` çalıştırıp onları da commit edin.
 
@@ -42,16 +49,19 @@ Jar’lar depoda tutulur, yani kaynak değiştiğinde `ship` çalıştırıp onl
 | --- | --- |
 | 26.3, 26.2, 26.1.2, 1.21.11, 1.21.10, 1.21.8 | Cam, oyunun kendi efekt sistemiyle çizilir |
 | 1.21.4, 1.21.1, 1.20.1 | Aynı gölgelendiriciler, kendi OpenGL çizicimizle (`src/older`) |
+| 1.16.5 | Java 8 ve OpenGL 2.1 (`src/java8`) |
+| 1.12.2, 1.8.9 | 1.16.5’teki çizici, Forge ve OneConfig (`src/forge`) |
 
-1.16.5 Java 8 ile çalıştığı için, 1.12.2 ve 1.8.9 ise Forge kullandığı için kapsam dışında; paket orada
-AxolotlClient’ın ve OneConfig’in kendi menülerini kullanır.
+Son üçü Java 17 diliyle yazılır, derlendikten sonra [JvmDowngrader](https://github.com/unimined/JvmDowngrader)
+ile Java 8’e çevrilir.
 
-Kaynak tektir (`src/main`) ve en yeni sürüme göre yazılıdır. Farklar derlemeden önce `version.gradle`’da çözülür:
+Kaynak tektir (`src/main`) ve en yeni sürüme göre yazılıdır. Farklar derlemeden önce `port.gradle`’da çözülür:
 
 - `names` tablosu: sürümler arasında adı değişen sınıf ve metotlar.
 - Kaynaktaki `//? >=1.21.9` … `//? else` … `//? end` blokları: gerçekten farklı olan satırlar. Eski sürümün
   satırları `//~` ile başlar. `//? axolotl>=3.2` Minecraft’a değil AxolotlClient’ın sürümüne bakar.
-- `src/older`: 1.21.6 öncesinde aynı adlı dosyanın yerine geçenler.
+- `src/older`, `src/old_fabric`, `src/java8`: eski sürümlerde aynı adlı dosyanın yerine geçenler.
+- `src/forge`: Forge sürümlerinde Minecraft’a ve modlara bağlı olan her şey. `ui/` ve `model/` ortaktır.
 
 Yeni bir sürüm eklemek için:
 
@@ -68,10 +78,11 @@ Yeni bir sürüm eklemek için:
 | `axolotl/` | AxolotlClient’ın ayar ağacını menüye çevirir |
 | `model/` | Ayarların menüdeki hâli, parçacık ve ses değişiklikleri, hazır crosshair’ler |
 | `mc/`, `mixin/` | Ekran değişimi, çizim, parçacık ve seslere müdahale |
-| `src/older` | 1.21.6 öncesi için çizici ve tuval |
+| `src/older`, `src/java8` | 1.21.6 ve 1.17 öncesi için çizici ve tuval |
+| `src/forge/…/polyfrost` | OneConfig’in ayar ağacını menüye çevirir |
 | `assets/…/shaders`, `post_effect` | Cam efekti: bulanıklık, kırılma, kenar ışığı |
-| `assets/…/lang` | Türkçe ve İngilizce. Diğer dillerde ayar adları AxolotlClient’ın kendi çevirisidir |
+| `assets/…/lang` | Türkçe ve İngilizce. Diğer dillerde ayar adları AxolotlClient’ın kendi çevirisidir. OneConfig modları yalnızca İngilizce olduğu için onların Türkçesi `lang/poly` içindedir |
 | `tools/fonts.py` | Yazı tipi ve simge dosyalarını üretir |
 
 Yazı tipi [Inter](https://rsms.me/inter/) (OFL), simgeler [Lucide](https://lucide.dev) (ISC); lisansları
-`LICENSES/` içinde.
+`LICENSES/` içinde. Son üç sürümün jar’ında JvmDowngrader’ın Java 8 eklentileri de vardır (LGPL 2.1).

@@ -246,8 +246,8 @@ test('the PvP pack turns into a Forge pack on the versions without Fabric', () =
     const old = packFor(pvp, version)
     assert.equal(old.loader, 'forge')
     assert.deepEqual(old.modrinthLoaders, ['forge'])
-    // The bundled menu is a Fabric mod; these versions have OneConfig instead.
-    assert.equal(old.bundled, undefined)
+    // The same menu as everywhere else, in a build for Forge.
+    assert.deepEqual(old.bundled, pvp.bundled)
     assert.ok(old.mods.some((mod) => mod.essential))
     const slugs = old.mods.map((mod) => mod.slug)
     assert.equal(new Set(slugs).size, slugs.length)

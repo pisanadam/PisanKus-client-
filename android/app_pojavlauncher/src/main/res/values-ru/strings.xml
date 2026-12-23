@@ -433,7 +433,7 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">Установить PisanPvP Optimizet</string>
     <string name="pisan_pack_note_pvp">Меню модов входит в пакет: в игре откройте экран паузы и нажмите PisanKus menu. Наборы текстур копируются в профиль, но остаются выключенными; выберите нужные в разделе «Настройки → Наборы ресурсов».</string>
-    <string name="pisan_pack_note_pvp_forge">На этой версии сборка состоит из модов Forge, а их настройки собраны в меню OneConfig, которое открывается правым Shift. На телефоне добавьте кнопку правого Shift в раскладку управления. OneConfig сам скачается при первом запуске игры.</string>
+    <string name="pisan_pack_note_pvp_forge">На этой версии сборка состоит из модов Forge. OneConfig, их общая библиотека, сам скачается при первом запуске игры.</string>
     <string name="pisan_pack_note_pvp_mods">На этой версии настройки находятся на экране паузы: Моды → AxolotlClient. Наборы текстур копируются в профиль, но выключены; выберите нужные в «Настройки → Наборы ресурсов».</string>
     <string name="pisan_pack_sweetie_button">Установить Sweetie Pack</string>
     <string name="pisan_pack_summary">Сборка PisanKus из %1$d элементов — устанавливается как профиль %2$s.</string>

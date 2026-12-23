@@ -85,8 +85,7 @@ public class PisanKusPacks {
         public Pack forVersion(String gameVersion) {
             for (Edition edition : editions) {
                 if (edition.gameVersion.equals(gameVersion)) {
-                    return new Pack(id, name, edition.loader, defaultVersion, since, also, new String[0],
-                            edition.mods);
+                    return new Pack(id, name, edition.loader, defaultVersion, since, also, bundled, edition.mods);
                 }
             }
             return this;

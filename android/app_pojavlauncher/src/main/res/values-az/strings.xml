@@ -14,7 +14,7 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_pvp_button">PisanPvP Optimizet quraşdır</string>
     <string name="pisan_pack_note_pvp">Mod menyusu paketlə birlikdə gəlir: oyunda fasilə ekranını açıb PisanKus menu düyməsinə toxunun. Tekstura paketləri profilə kopyalanır, amma sönülü qalır; istədiklərinizi Seçimlər → Resurs paketləri bölməsindən seçin.</string>
-    <string name="pisan_pack_note_pvp_forge">Bu versiyada paket Forge modlarından ibarətdir və ayarları Sağ Shift ilə açılan OneConfig menyusundadır. Telefonda idarəetmə düzümünüzə Sağ Shift düyməsi əlavə edin. OneConfig oyun ilk açılanda özünü endirir.</string>
+    <string name="pisan_pack_note_pvp_forge">Bu versiyada paket Forge modlarından ibarətdir. Modların ortaq kitabxanası OneConfig oyun ilk açılanda özünü endirir.</string>
     <string name="pisan_pack_note_pvp_mods">Bu versiyada ayarlar fasilə ekranındakı Modlar → AxolotlClient bölməsindədir. Tekstura paketləri profilə köçürülür, amma söndürülmüş gəlir; istədiklərinizi Seçimlər → Resurs paketləri bölməsindən seçin.</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack quraşdır</string>
     <string name="pisan_pack_summary">%1$d hissəlik PisanKus dəsti — %2$s profili kimi quraşdırılır.</string>

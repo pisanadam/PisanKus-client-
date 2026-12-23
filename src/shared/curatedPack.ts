@@ -102,7 +102,7 @@ export function packFor(pack: CuratedPack, gameVersion: string): CuratedPack {
   const edition = pack.editions?.find((entry) => entry.versions.includes(gameVersion))
   if (!edition) return pack
   const { loader, modrinthLoaders, mods, note } = edition
-  return { ...pack, loader, modrinthLoaders, mods, note, bundled: undefined, editions: undefined }
+  return { ...pack, loader, modrinthLoaders, mods, note, editions: undefined }
 }
 
 /** Whether a pack's mods run in a profile. Quilt runs Fabric mods, and nothing else mixes. */
@@ -253,15 +253,16 @@ const OLD_TEXTURES: PackMod[] = [
 ]
 
 const OLD_NOTE =
-  'Bu sürümde Fabric yok, paket Forge ile kurulur. Bütün ayarlar oyunda Sağ Shift ile açılan OneConfig ' +
-  'menüsündedir: motion blur, parçacıklar, nişangâh, keystrokes ve diğerleri. OneConfig ilk açılışta kendini ' +
-  'internetten indirir. Doku paketleri kendiliğinden açılmaz; Seçenekler → Kaynak Paketleri’nden seçin.'
+  'Bu sürümde Fabric yok, paket Forge ile kurulur. Bütün ayarlar oyunda Sağ Shift ile açılan mod ' +
+  'menüsündedir: motion blur, parçacıklar, nişangâh, keystrokes ve diğerleri. Modların ortak kütüphanesi ' +
+  'OneConfig ilk açılışta kendini internetten indirir. Doku paketleri kendiliğinden açılmaz; Seçenekler → Kaynak Paketleri’nden seçin.'
 
 /**
  * What Lunar and Badlion were on the old versions, out of Forge mods.
  *
- * The Polyfrost family shares one settings screen, OneConfig, which each of its
- * mods fetches on first start. Every entry was in the game together when the
+ * The Polyfrost family keeps its settings in one library, OneConfig, which each
+ * of its mods fetches on first start. The bundled menu shows them in place of
+ * OneConfig's own screen. Every entry was in the game together when the
  * list was made. Some well known ones are missing on purpose: MixinBooter,
  * Ksyxis and Zume bring a newer Mixin that 1.8.9 dies on, and Modern Sound does
  * not find its own library there.

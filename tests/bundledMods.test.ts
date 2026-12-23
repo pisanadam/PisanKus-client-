@@ -76,8 +76,8 @@ test('the launcher carries the mods its packs name, one version of each', () => 
   const version = /^mod_version\s*=\s*(\S+)/m.exec(readFileSync('glass-mod/gradle.properties', 'utf8'))?.[1]
   for (const pack of PACKS) {
     for (const mod of pack.bundled ?? []) {
-      for (const { version: game } of pack.recommended) {
-        if (!packFor(pack, game).bundled?.includes(mod)) continue
+      for (const game of [...pack.recommended.map((entry) => entry.version), ...(pack.also ?? [])]) {
+        assert.ok(packFor(pack, game).bundled?.includes(mod))
         assert.ok(jars.includes(`${mod.id}-${version}+mc${game}.jar`), `${mod.id} ${game} için derlenmemiş`)
       }
       const games = jars.filter((jar) => jar.startsWith(`${mod.id}-`)).map((jar) => jar.split('+mc')[1])
