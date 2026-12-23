@@ -60,7 +60,7 @@ Kaynak tektir (`src/main`) ve en yeni sürüme göre yazılıdır. Farklar derle
 - `names` tablosu: sürümler arasında adı değişen sınıf ve metotlar.
 - Kaynaktaki `//? >=1.21.9` … `//? else` … `//? end` blokları: gerçekten farklı olan satırlar. Eski sürümün
   satırları `//~` ile başlar. `//? axolotl>=3.2` Minecraft’a değil AxolotlClient’ın sürümüne bakar.
-- `src/older`, `src/old_fabric`, `src/java8`: eski sürümlerde aynı adlı dosyanın yerine geçenler.
+- `src/older`, `src/old_fabric`, `src/java8`: eski sürümlerde aynı adlı dosyanın yerine geçenler; bir de yalnızca onlara gerekenler (1.16.5’te `ConnectScreenMixin`: başlatıcıdan doğrudan sunucuya girerken bağlantı, yüklemenin bitmesini bekler).
 - `src/forge`: Forge sürümlerinde Minecraft’a ve modlara bağlı olan her şey. `ui/` ve `model/` ortaktır.
 
 Yeni bir sürüm eklemek için:
