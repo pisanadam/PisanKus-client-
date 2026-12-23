@@ -3,6 +3,7 @@ import { app } from 'electron'
 import { CONTENT_DIRS, type InstalledContent, type Profile } from '../../shared/types'
 import { PACKS, type BundledMod } from '../../shared/curatedPack'
 import { store } from '../store'
+import { plainName } from './contentFiles'
 import { findBundled, placeBundled, renewBundled } from './bundledFiles'
 
 function shippedDir(): string {
@@ -43,10 +44,7 @@ export async function refreshBundled(profile: Profile): Promise<void> {
 
   const content = (store.profile(profile.id) ?? profile).content.map((entry) => {
     const match = renewed.find((item) => entry.kind === 'mod' && entry.fileName.startsWith(`${item.id}-`))
-    if (!match) return entry
-    // An entry records its file with or without the suffix, depending on who switched it off.
-    const suffix = entry.fileName.endsWith('.disabled') ? '.disabled' : ''
-    return { ...entry, fileName: match.to.replace(/\.disabled$/, '') + suffix }
+    return match ? { ...entry, fileName: plainName(match.to) } : entry
   })
   store.updateProfile(profile.id, { content })
 }
