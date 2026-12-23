@@ -108,6 +108,11 @@ processResources {
     }
 }
 
-jar { from(rootProject.file('LICENSES')) { into 'META-INF/licenses' } }
+jar {
+    from(rootProject.file('LICENSES')) {
+        into 'META-INF/licenses'
+        exclude 'java8'
+    }
+}
 
 if (java8) downgrade('remapJar')

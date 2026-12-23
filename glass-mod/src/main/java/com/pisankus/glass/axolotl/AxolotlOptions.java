@@ -289,7 +289,7 @@ final class AxolotlOptions {
 
             @Override
             public void set(int[] pixels) {
-                boolean before = coloured(pixels());
+                boolean before = Crosshairs.coloured(pixels());
                 Graphics drawing = option.get();
                 //? axolotl>=3.2
                 for (int i = 0; i < pixels.length; i++) drawing.setPixelColor(i % size, i / size, pixels[i]);
@@ -300,7 +300,7 @@ final class AxolotlOptions {
                 if (enabled != null) enabled.set(true);
                 if (shape != null) use(shape, "CUSTOM");
                 // Inverting what lies behind works for white only; colours would come out as their opposite.
-                if (invert != null && before != coloured(pixels)) invert.set(before);
+                if (invert != null && before != Crosshairs.coloured(pixels)) invert.set(before);
             }
 
             @Override
@@ -316,15 +316,9 @@ final class AxolotlOptions {
             @Override
             public int shown(int pixel, int behind) {
                 int tint = colour == null ? -1 : colour.get().toInt();
-                int result = 0xFF;
-                for (int shift = 16; shift >= 0; shift -= 8) {
-                    int part = (pixel >> shift & 255) * (tint >> shift & 255) / 255;
-                    int back = behind >> shift & 255;
-                    // The same sum as the game's crosshair pipeline.
-                    if (invert != null && invert.get() && (tint & 0xFFFFFF) == 0xFFFFFF) part = (part * (255 - back) + back * (255 - part)) / 255;
-                    result = result << 8 | part;
-                }
-                return result;
+                int tinted = 0xFF;
+                for (int shift = 16; shift >= 0; shift -= 8) tinted = tinted << 8 | (pixel >> shift & 255) * (tint >> shift & 255) / 255;
+                return Crosshairs.shown(tinted, behind, invert != null && invert.get() && (tint & 0xFFFFFF) == 0xFFFFFF);
             }
 
             @Override
@@ -337,10 +331,6 @@ final class AxolotlOptions {
                 option.setDefault();
             }
         };
-    }
-
-    private static boolean coloured(int[] pixels) {
-        return Arrays.stream(pixels).anyMatch(pixel -> pixel != 0 && (pixel & 0xFFFFFF) != 0xFFFFFF);
     }
 
     private static <T> T find(OptionCategory category, String name, Class<T> type) {

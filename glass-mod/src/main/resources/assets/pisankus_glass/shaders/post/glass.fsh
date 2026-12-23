@@ -140,6 +140,8 @@ void main() {
                 float below = roundedBox(p - vec2(0.0, 9.0 * unit), halfSize, radius);
                 float near = roundedBox(p - vec2(0.0, 1.5 * unit), halfSize, radius);
                 float shade = 0.42 * exp(-max(below, 0.0) / (15.0 * unit)) + 0.18 * exp(-max(near, 0.0) / (2.5 * unit));
+                // Gone where drawing stops, or the shadow would end in a line.
+                shade *= 1.0 - smoothstep(margin * 0.3, margin, d);
                 color *= 1.0 - shade * extra.y * opacity * clamp(d + 0.5, 0.0, 1.0);
             }
             if (cover > 0.0) {

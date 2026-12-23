@@ -91,8 +91,8 @@ public final class EffectCards {
         List<String> ids = VOICES.stream().filter(id -> soundKnown.test(id)).toList();
         List<String> labels = ids.stream().map(id -> Lang.or("pisankus.glass.sound." + id, words(id))).toList();
         for (SoundGroup group : SoundGroup.ALL) {
-            String sample = group.sample();
-            if (!soundKnown.test(sample)) continue;
+            String sample = group.samples().stream().filter(soundKnown).findFirst().orElse(null);
+            if (sample == null) continue;
             Effects.Sound sound = Effects.sound(group.id());
             String id = "sound." + group.id();
             Module module = new Module(id, Lang.get("pisankus.glass.name." + id), Lang.get("pisankus.glass.about." + id), group.icon());

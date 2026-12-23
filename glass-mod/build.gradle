@@ -14,6 +14,11 @@ repositories {
 // `./gradlew ship`: builds every version and puts the jars where the launcher packages them from.
 tasks.register('ship', Sync) {
     dependsOn subprojects.collect { "${it.path}:build" }
-    from(subprojects.collect { "${it.projectDir}/build/libs" }) { include "pisankus-glass-${mod_version}+mc*.jar" }
+    from(subprojects.collect { "${it.projectDir}/build/libs" }) {
+        include "pisankus-glass-${mod_version}+mc*.jar"
+        exclude '*-downgraded*'
+    }
     into '../resources/mods'
+    // Those come out of the build in forge/.
+    preserve { include "pisankus-glass-${mod_version}+mc1.8.9.jar", "pisankus-glass-${mod_version}+mc1.12.2.jar" }
 }

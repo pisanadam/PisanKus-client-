@@ -73,29 +73,29 @@ record SoundGroup(String id, String icon, List<String> events) {
         return event.length() >= start.length() + end.length() && event.startsWith(start) && event.endsWith(end);
     }
 
-    /** The one the menu plays to let the player hear the group. */
-    String sample() {
+    /** What the menu plays to let the player hear the group: the first of these the game has. */
+    List<String> samples() {
         return switch (id) {
-            case "steps" -> "block.grass.step";
-            case "place" -> "block.stone.place";
-            case "break" -> "block.stone.break";
-            case "doors" -> "block.wooden_door.open";
-            case "weather" -> "weather.rain";
-            case "portal" -> "block.portal.travel";
-            case "cave" -> "ambient.cave";
-            case "bow" -> "entity.arrow.shoot";
-            case "armor" -> "item.armor.equip_diamond";
-            case "mace" -> "item.mace.smash_ground";
-            case "wind" -> "entity.wind_charge.wind_burst";
-            case "shield" -> "item.shield.block";
-            case "anchor" -> "block.respawn_anchor.charge";
-            case "rocket" -> "entity.firework_rocket.launch";
-            case "pearl" -> "entity.player.teleport";
-            case "potion" -> "entity.splash_potion.break";
-            case "spear" -> "item.spear.hit";
-            case "water" -> "entity.player.splash";
-            case "hurt" -> "entity.player.hurt";
-            default -> events.get(0);
+            case "steps" -> List.of("block.grass.step");
+            case "place" -> List.of("block.stone.place");
+            case "break" -> List.of("block.stone.break");
+            case "doors" -> List.of("block.wooden_door.open");
+            case "weather" -> List.of("weather.rain");
+            case "portal" -> List.of("block.portal.travel");
+            case "cave" -> List.of("ambient.cave");
+            case "bow" -> List.of("entity.arrow.shoot");
+            case "armor" -> List.of("item.armor.equip_diamond");
+            case "mace" -> List.of("item.mace.smash_ground");
+            case "wind" -> List.of("entity.wind_charge.wind_burst");
+            case "shield" -> List.of("item.shield.block");
+            case "anchor" -> List.of("block.respawn_anchor.charge");
+            case "rocket" -> List.of("entity.firework_rocket.launch");
+            case "pearl" -> List.of("entity.player.teleport", "entity.ender_pearl.throw");
+            case "potion" -> List.of("entity.splash_potion.break");
+            case "spear" -> List.of("item.spear.hit");
+            case "water" -> List.of("entity.player.splash");
+            case "hurt" -> List.of("entity.player.hurt");
+            default -> events.subList(0, 1);
         };
     }
 }

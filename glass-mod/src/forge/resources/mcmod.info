@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "pisankus_glass",
+    "name": "PisanKus Glass",
+    "description": "A mod menu made of glass for the mods of the PisanPvP pack.",
+    "version": "${version}",
+    "mcversion": "${minecraft}",
+    "authorList": ["PisanKus"]
+  }
+]

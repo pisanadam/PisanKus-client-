@@ -1,6 +1,7 @@
 package com.pisankus.glass.model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Crosshairs to start from, drawn on the same fifteen by fifteen squares the player draws on. */
@@ -56,6 +57,23 @@ public final class Crosshairs {
             presets.add(pixels);
         }
         return presets;
+    }
+
+    /** Whether a drawing has more to it than white. */
+    public static boolean coloured(int[] pixels) {
+        return Arrays.stream(pixels).anyMatch(pixel -> pixel != 0 && (pixel & 0xFFFFFF) != 0xFFFFFF);
+    }
+
+    /** How a square looks in front of {@code behind}, by the same sum as the game's own crosshair. */
+    public static int shown(int pixel, int behind, boolean inverted) {
+        int result = 0xFF;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int part = pixel >> shift & 255;
+            int back = behind >> shift & 255;
+            if (inverted) part = (part * (255 - back) + back * (255 - part)) / 255;
+            result = result << 8 | part;
+        }
+        return result;
     }
 
     private Crosshairs() {

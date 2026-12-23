@@ -175,6 +175,7 @@ ext.downgrade = { remap ->
     jvmdg.downgradeTo = JavaVersion.VERSION_1_8
     def function = jvmdg.class.classLoader.loadClass('kotlin.jvm.functions.Function1')
     jvmdg.shadePath = { 'com/pisankus/glass/java8/' }.asType(function)
+    jar { from(new File(home, 'LICENSES/java8')) { into 'META-INF/licenses' } }
     tasks.named(remap) {
         dependsOn tasks.named('shadeDowngradedApi')
         inputFile = tasks.named('shadeDowngradedApi').flatMap { it.archiveFile }
