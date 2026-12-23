@@ -28,6 +28,11 @@ final class GlassScreen extends GuiScreen implements Host {
 
     @Override
     public void initGui() {
+        //? >=1.12
+        //? else
+        //~ // "Press 'E' to open your inventory" stays until the player does, right on top of the search and the cross.
+        //~ mc.guiAchievement.clearAchievements();
+        //? end
         Keyboard.enableRepeatEvents(true);
         Phone.tell(Phone.MENU_OPEN);
     }
