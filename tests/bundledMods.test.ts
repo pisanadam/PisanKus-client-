@@ -84,7 +84,7 @@ test('the launcher carries the mods its packs name, one version of each', () => 
       assert.equal(new Set(games).size, games.length)
     }
   }
-  assert.match(readFileSync('electron-builder.yml', 'utf8'), /from: resources\/mods\n\s+to: mods/)
+  assert.match(readFileSync('electron-builder.yml', 'utf8'), /from: resources\/mods\r?\n\s+to: mods/)
 })
 
 /** The Android launcher keeps its own copy of the list, in Java. */
