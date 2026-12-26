@@ -429,7 +429,8 @@ se vuoi scaricare dalla sorgente ufficiale premi \"Passa al sito ufficiale"\ e r
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_note_pvp">Il menu delle mod è incluso nel pacchetto: nel gioco, apri la schermata di pausa e tocca PisanKus menu. I pacchetti di texture vengono copiati nel profilo ma restano disattivati; scegli quelli che vuoi in Opzioni → Pacchetti di risorse.</string>
     <string name="pisan_pack_note_pvp_forge">Su questa versione il pacchetto è fatto di mod Forge. OneConfig, la loro libreria comune, si scarica da sola al primo avvio del gioco.</string>
-    <string name="pisan_pack_note_pvp_mods">Su questa versione le impostazioni sono nella schermata di pausa, in Mod → AxolotlClient. I pacchetti di texture vengono copiati nel profilo ma restano spenti; sceglili in Opzioni → Pacchetti di risorse.</string>
+    <string name="pisan_sound_failed">Impossibile aprire il file audio.</string>
+    <string name="pisan_pack_note_pvp_mods">I pacchetti di texture vengono copiati nel profilo ma restano spenti; sceglili in Opzioni → Pacchetti di risorse.</string>
     <string name="pisan_pack_update_title">Il tuo pacchetto di mod ha un aggiornamento</string>
     <string name="pisan_pack_update_button">Clicca e aggiorna</string>
     <string name="pisan_pack_update_done">Pacchetto di mod aggiornato</string>

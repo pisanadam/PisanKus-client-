@@ -12,6 +12,8 @@ final class Phone {
     static final int MENU_OPEN = 1;
     static final int KEYBOARD_AWAY = 2;
     static final int KEYBOARD = 3;
+    /** Lets the player pick a recording, and puts it into the folder pisankus-sounds. */
+    static final int PICK_SOUND = 4;
     /** Kept in step with {@code NOTIF_TYPE_MOD_MENU} in the app's CallbackBridge. */
     private static final int MOD_MENU = 5075;
 

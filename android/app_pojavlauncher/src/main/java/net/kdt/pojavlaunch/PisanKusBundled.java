@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The mods this launcher ships itself, rather than fetching from Modrinth.
@@ -27,8 +28,12 @@ public class PisanKusBundled {
     private static final String ASSETS = "pisankus_mods";
     private static final String DISABLED = ".disabled";
 
-    /** The mod menu: PisanKus Glass. */
+    /** The mod menu: PisanClient. */
     public static final String GLASS = "pisankus-glass";
+
+    /** The mod it took the place of, and the version that did. With both, a zoom acts twice. */
+    private static final String REPLACED = "axolotlclient-";
+    private static final int[] REPLACED_SINCE = {1, 2};
 
     /**
      * Puts the shipped jar into a mods folder. Returns its file name, or null
@@ -65,11 +70,34 @@ public class PisanKusBundled {
                     && Arrays.equals(read(new FileInputStream(new File(modsDir, current))), read(assets.open(ASSETS + "/" + name)));
             if (same) return;
             place(assets, modsDir, GLASS, name, !current.endsWith(DISABLED));
+            if (!current.endsWith(DISABLED) && isBefore(current, REPLACED_SINCE)) retireReplaced(modsDir);
             Log.i(TAG, "Renewed " + current + " to " + name);
         } catch (IOException e) {
             // The old copy is still there and still works.
             Log.w(TAG, "Could not renew " + current, e);
         }
+    }
+
+    /**
+     * Only that once, and off rather than away: a player who switches it on
+     * again has decided that for themselves.
+     */
+    private static void retireReplaced(File modsDir) {
+        String[] names = modsDir.list();
+        if (names == null) return;
+        for (String name : names) {
+            if (!name.toLowerCase(Locale.ROOT).startsWith(REPLACED) || !name.endsWith(".jar")) continue;
+            if (!new File(modsDir, name).renameTo(new File(modsDir, name + DISABLED))) Log.w(TAG, "Could not switch off " + name);
+        }
+    }
+
+    private static boolean isBefore(String name, int[] since) {
+        String[] version = name.substring(GLASS.length() + 1).split("\\+")[0].split("\\.");
+        for (int i = 0; i < since.length; i++) {
+            int part = i < version.length && version[i].matches("\\d{1,6}") ? Integer.parseInt(version[i]) : 0;
+            if (part != since[i]) return part < since[i];
+        }
+        return false;
     }
 
     /** Whether a mods folder has a copy, switched off or not. */

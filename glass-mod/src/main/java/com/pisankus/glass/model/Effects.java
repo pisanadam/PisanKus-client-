@@ -15,8 +15,11 @@ public final class Effects {
     /** What the player made of one group of sounds. */
     static final class Sound {
         boolean on;
-        /** The sound played instead, or empty for the group's own. */
+        /** The sound played instead, or empty for the group's own. A file of the player's own starts with {@link OwnSounds#MARK}. */
         String event = "";
+        /** Of such a file: where it starts and how much of it is played, in seconds. 0 is all of it. */
+        double start;
+        double length;
         double volume = 100;
         double pitch = 1;
 
@@ -110,7 +113,24 @@ public final class Effects {
     /** The sound played instead of {@code event}, or null for itself. Both are ids without a namespace. */
     public static String replacement(String event) {
         Sound sound = active(event);
-        return sound == null || sound.event == null || sound.event.isEmpty() ? null : sound.event;
+        return sound == null || sound.event == null || sound.event.isEmpty() || own(sound) ? null : sound.event;
+    }
+
+    /** The part of a player's own file played instead of {@code event}, or null. */
+    public static OwnSounds.Cut own(String event) {
+        Sound sound = active(event);
+        return sound == null || !own(sound) ? null : OwnSounds.cut(sound.event.substring(OwnSounds.MARK.length()), sound.start, sound.length);
+    }
+
+    static boolean own(Sound sound) {
+        return sound.event != null && sound.event.startsWith(OwnSounds.MARK);
+    }
+
+    /** Opens the files that are in use, so that the first hit does not have to wait for one. */
+    public static void warm() {
+        for (Sound sound : values.sounds.values()) {
+            if (sound.on && own(sound)) OwnSounds.cut(sound.event.substring(OwnSounds.MARK.length()), sound.start, sound.length);
+        }
     }
 
     public static float volume(String event) {

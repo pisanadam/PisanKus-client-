@@ -1,31 +1,35 @@
-# PisanKus Glass
+# PisanClient
 
-Pisan Optimized paketinin oyun içi mod menüsü: Sağ Shift ile açılan, cam görünümlü menü ve ekran
-düzenleyici. Özelliklerin çoğu AxolotlClient’ta ve Natural Motion Blur’da; mod onların ayarlarını gösterir ve
-değiştirir. AxolotlClient yoksa ya da bir güncellemesiyle uyuşmazsa hiçbir şeye dokunmaz, AxolotlClient’ın
-kendi ekranları açılır.
+Pisan Optimized paketinin oyun içi modu: Lunar, Badlion ve Feather’daki türden özellikler, Sağ Shift ile açılan cam
+görünümlü menü ve ekran düzenleyici. Hepsi baştan yazıldı; başka bir istemcinin kodu yok ve başka bir mod gerekmez.
+Hile sayılacak hiçbir şey (hedef gösterme, otomatik vurma, duvar arkasını gösterme) eklenmez.
 
-1.12.2 ve 1.8.9’da AxolotlClient yerine Forge modları vardır; menü orada onların ortak kütüphanesi OneConfig’in
-ayarlarını gösterir. OneConfig bir ayarın ilk değerini saklamadığı için bu iki sürümde OneConfig ayarlarının
-sıfırlama düğmesi yoktur.
+- **Ekran** — tuşlar, CPS, FPS, ping, koordinat, pusula, zırh, iksir etkileri, menzil, kombo, kronometre… Oyunun kendi
+  parçaları da (can çubuğu, skor tablosu, boss çubuğu, sohbet) taşınabilir.
+- **PvP ve görüntü** — zoom, serbest bakış, vuruş rengi, çarpışma kutuları, crosshair çizimi, alçak ateş ve kalkan, tam
+  parlaklık, hava ve saat, işaretler, TNT sayacı…
+- **Favorilerim** — bir kartın yıldızı onu ayrı bir sekmeye de koyar.
+- **Parçacık değiştirme** — bir parçacığın yerine başkası çıkar (`mc/ParticleSwap`).
+- **Ses değiştirme** — 34 ses grubu için oyunun başka bir sesi ya da oyuncunun kendi MP3, MP4, M4A, AAC, WAV veya OGG
+  dosyası; ses seviyesi, ton, başlangıç ve süre (`model/SoundGroup`, `model/OwnSounds`, `model/sound/`). Dosyalar profilin
+  `pisankus-sounds` klasöründe durur. Sunucunun kaynak paketinden gelen seslere dokunulmaz.
 
-Modun kendi eklediği özellikler:
+Motion blur’u pakette Natural Motion Blur yapar, menü onun ayarlarını gösterir. O mod 1.20.1’de çalışmadığı için orada
+kendi motion blur’umuz vardır (`mc/Trail`).
 
-- **Parçacık değiştirme** — bir parçacığın yerine başkası çıkar (`mc/ParticleSwap`). AxolotlClient’ın rengi ve
-  gizlemesi eski parçacığa göre işlemeye devam eder.
-- **Ses değiştirme** — 34 ses grubu için başka bir ses, ses seviyesi ve ton (`model/SoundGroup`). Yalnızca
-  oyunun kendi sesleri değişir; sunucunun kaynak paketinden gelenlere dokunulmaz.
-- **Crosshair çizimi** — 15×15 çizim ızgarası ve hazır ayarlar (`ui/PixelEditor`, `model/Crosshairs`). Çizimi
-  AxolotlClient, 1.8.9’da PolyCrosshair gösterir. 1.12.2’de yoktur.
+Ayarlar `config/pisanclient.json`, parçacık ve sesler `config/pisankus-glass-effects.json` dosyasındadır. Modun kimliği ve
+jar’ların adı eskisi gibi `pisankus_glass` ve `pisankus-glass`: başlatıcı eski kopyaları bu addan tanır.
 
-İlk ikisi `config/pisankus-glass-effects.json` dosyasında saklanır.
+1.12.2 ve 1.8.9’da bu özellikleri Forge modları verir; menü orada onların ortak kütüphanesi OneConfig’in ayarlarını
+gösterir, parçacık ve ses değiştirme yine bizimdir. OneConfig bir ayarın ilk değerini saklamadığı için bu iki sürümde
+OneConfig ayarlarının sıfırlama düğmesi yoktur.
 
 ## Telefonda
 
 Android’deki launcher aynı jar’ları taşır. Oyunun bir telefonda çalıştığı `os.version`’dan anlaşılır; o zaman
 menü büyür, parmakla kaydırılır ve duraklatma ekranına menüyü açan bir düğme gelir, çünkü Sağ Shift yoktur.
 Menü açıkken uygulama dokunmatik tuşlarını gizler: `mc/Phone` uygulamaya haber verir, karşılığı
-`CallbackBridge.notifyLauncher`’dadır. Bilgisayarda denemek için oyunu `-Dos.version=Android-test` ile
+`CallbackBridge.notifyLauncher`’dadır. Ses dosyasını da uygulama seçtirir ve klasöre koyar (`PisanKusSounds`). Bilgisayarda denemek için oyunu `-Dos.version=Android-test` ile
 başlatın.
 
 ## Derleme
@@ -59,15 +63,14 @@ Kaynak tektir (`src/main`) ve en yeni sürüme göre yazılıdır. Farklar derle
 
 - `names` tablosu: sürümler arasında adı değişen sınıf ve metotlar.
 - Kaynaktaki `//? >=1.21.9` … `//? else` … `//? end` blokları: gerçekten farklı olan satırlar. Eski sürümün
-  satırları `//~` ile başlar. `//? axolotl>=3.2` Minecraft’a değil AxolotlClient’ın sürümüne bakar.
+  satırları `//~` ile başlar.
 - `src/older`, `src/old_fabric`, `src/java8`: eski sürümlerde aynı adlı dosyanın yerine geçenler; bir de yalnızca onlara gerekenler (1.16.5’te `ConnectScreenMixin`: başlatıcıdan doğrudan sunucuya girerken bağlantı, yüklemenin bitmesini bekler).
 - `src/forge`: Forge sürümlerinde Minecraft’a ve modlara bağlı olan her şey. `ui/` ve `model/` ortaktır.
 
 Yeni bir sürüm eklemek için:
 
-1. AxolotlClient’ın o sürüme çıkmış olması gerekir.
-2. En yakın `v…` klasörünü kopyalayın, `build.gradle` içindeki sürümleri değiştirin, `settings.gradle`’a ekleyin.
-3. Derleme hataları hangi adın ya da satırın değiştiğini söyler; kaynağı yeni sürüme göre düzeltip eskisini
+1. En yakın `v…` klasörünü kopyalayın, `build.gradle` içindeki sürümleri değiştirin, `settings.gradle`’a ekleyin.
+2. Derleme hataları hangi adın ya da satırın değiştiğini söyler; kaynağı yeni sürüme göre düzeltip eskisini
    yukarıdaki yollardan biriyle koruyun.
 
 ## Parçalar
@@ -75,14 +78,13 @@ Yeni bir sürüm eklemek için:
 | Klasör | Ne |
 | --- | --- |
 | `ui/` | Menünün kendisi: düzen, animasyon, giriş. Minecraft’a bağlı değil |
-| `axolotl/` | AxolotlClient’ın ayar ağacını menüye çevirir |
-| `model/` | Ayarların menüdeki hâli, parçacık ve ses değişiklikleri, hazır crosshair’ler |
-| `mc/`, `mixin/` | Ekran değişimi, çizim, parçacık ve seslere müdahale |
+| `model/` | Özellikler ve ayarları, ekran parçaları (`hud/`), sesler (`sound/`), hazır crosshair’ler. Minecraft’a bağlı değil |
+| `mc/`, `mixin/` | Özelliklerin oyuna bağlandığı yer: çizim, tuşlar, kamera, parçacık ve sesler |
 | `src/older`, `src/java8` | 1.21.6 ve 1.17 öncesi için çizici ve tuval |
 | `src/forge/…/polyfrost` | OneConfig’in ayar ağacını menüye çevirir |
 | `assets/…/shaders`, `post_effect` | Cam efekti: bulanıklık, kırılma, kenar ışığı |
-| `assets/…/lang` | Türkçe ve İngilizce. Diğer dillerde ayar adları AxolotlClient’ın kendi çevirisidir. OneConfig modları yalnızca İngilizce olduğu için onların Türkçesi `lang/poly` içindedir |
+| `assets/…/lang` | Türkçe ve İngilizce. Diğer dillerde İngilizcesi görünür. OneConfig modları yalnızca İngilizce olduğu için onların Türkçesi `lang/poly` içindedir |
 | `tools/fonts.py` | Yazı tipi ve simge dosyalarını üretir |
 
 Yazı tipi [Inter](https://rsms.me/inter/) (OFL), simgeler [Lucide](https://lucide.dev) (ISC); lisansları
-`LICENSES/` içinde. Son üç sürümün jar’ında JvmDowngrader’ın Java 8 eklentileri de vardır (LGPL 2.1).
+`LICENSES/` içinde. MP3’ü JLayer (LGPL 2.1), MP4 ve AAC’yi javasound-aac (Apache 2.0) çözer; ikisi de derlenirken jar’ın içinde `com/pisankus/glass/lib` altına taşınır (`port.gradle`), başka bir modun getirdiği kopyayla çakışmasınlar. Son üç sürümün jar’ında JvmDowngrader’ın Java 8 eklentileri de vardır (LGPL 2.1).

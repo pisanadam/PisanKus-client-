@@ -1,5 +1,6 @@
 package com.pisankus.glass.ui;
 
+import com.pisankus.glass.model.Favorites;
 import com.pisankus.glass.model.Lang;
 import com.pisankus.glass.model.Look;
 import com.pisankus.glass.model.Module;
@@ -25,6 +26,7 @@ public final class Menu {
     private static final float CARD = 104;
     private static final float ROW = 46;
     private static final float TITLE = 34;
+    private static final String FAVORITES = "favorites";
     private static final Locale TURKISH = Locale.forLanguageTag("tr");
 
     /** What is shown on the right: a sidebar section, or a mod's page opened from it. */
@@ -37,7 +39,9 @@ public final class Menu {
     private final Ui ui = new Ui();
     private final Host host;
     private final Look look;
-    private final List<Section> sections;
+    private final List<Section> sections = new ArrayList<>();
+    /** The cards with a star. Its list changes while the menu is open. */
+    private final Section favorites;
     private final Deque<Page> trail = new ArrayDeque<>();
     private final Map<Object, Float> scrolls = new HashMap<>();
     private final TextField field = new TextField();
@@ -62,9 +66,12 @@ public final class Menu {
     public Menu(Host host, Look look, List<Section> sections) {
         this.host = host;
         this.look = look;
-        this.sections = sections;
+        favorites = new Section(FAVORITES, Lang.get("pisankus.glass.section.favorites"), Icon.STAR, Favorites.of(sections));
+        this.sections.add(favorites);
+        this.sections.addAll(sections);
         editor = new PixelEditor(ui, host);
-        page = new Page(sections.get(0), null);
+        // Whoever has favourites wants them first.
+        page = new Page(this.sections.get(favorites.modules().isEmpty() ? 1 : 0), null);
         ui.jump("open", 0);
         ui.jump("page", 1);
     }
@@ -72,7 +79,7 @@ public final class Menu {
     /** Starts on the page of the module that belongs to {@code origin}, for example a HUD element. */
     public boolean show(Object origin) {
         for (Section section : sections) {
-            if (section.id().equals("featured")) continue;
+            if (repeats(section)) continue;
             Module found = find(section.modules(), origin);
             if (found != null) {
                 page = new Page(section, found);
@@ -81,6 +88,11 @@ public final class Menu {
             }
         }
         return false;
+    }
+
+    /** Whether a section only shows again what others have. */
+    private static boolean repeats(Section section) {
+        return section.id().equals(FAVORITES) || section.id().equals("featured");
     }
 
     private static Module find(List<Module> modules, Object origin) {
@@ -342,6 +354,8 @@ public final class Menu {
                 room -= 52;
                 toggle(module.toggle, room + 4, y + 28, accent);
             }
+            room -= 30;
+            star(module, room + 14, y + 39, 1, accent);
             if (module.changed()) {
                 boolean sure = seconds < resetUntil;
                 String label = Lang.get(sure ? "pisankus.glass.sure" : "pisankus.glass.reset");
@@ -414,7 +428,7 @@ public final class Menu {
         String wanted = simple(query);
         List<Module> found = new ArrayList<>();
         for (Section section : sections) {
-            if (!section.id().equals("featured")) match(section.modules(), wanted, found);
+            if (!repeats(section)) match(section.modules(), wanted, found);
         }
         return found;
     }
@@ -438,12 +452,14 @@ public final class Menu {
 
     private float grid(List<Module> modules, float x, float y, float w, int accent) {
         if (modules.isEmpty()) {
-            ui.icon(Icon.SEARCH, 30, x + w / 2, y + 120, FAINT);
-            ui.centred(Lang.get("pisankus.glass.nothing"), Face.MEDIUM, 13, x + w / 2, y + 156, SOFT);
+            boolean stars = page.section == favorites && query.isBlank();
+            ui.icon(stars ? Icon.STAR : Icon.SEARCH, 30, x + w / 2, y + 120, FAINT);
+            ui.centred(Lang.get(stars ? "pisankus.glass.favorites.none" : "pisankus.glass.nothing"), Face.MEDIUM, 13, x + w / 2, y + 156, SOFT);
             return y + 200;
         }
         int columns = Math.max(1, (int) ((w + GAP) / (184 + GAP)));
         float width = (w - GAP * (columns - 1)) / columns;
+        // A star that is taken away takes its card out of the list while it is drawn.
         for (int i = 0; i < modules.size(); i++) {
             float cx = x + i % columns * (width + GAP);
             float cy = y + i / columns * (CARD + GAP);
@@ -467,11 +483,12 @@ public final class Menu {
         if (module.toggle != null) switched = toggle(module.toggle, x + w - 13 - 40, y + 19, accent);
         else if (module.hasPage() || module.action != null) ui.icon(Icon.NEXT, 16, x + w - 24, y + 30, Ui.mix(FAINT, WHITE, glow));
 
-        ui.text(ui.fit(module.name, Face.SEMIBOLD, 13, w - 28), Face.SEMIBOLD, 13, x + 14, y + 65, WHITE);
+        boolean starred = star(module, x + w - 24, y + 65, glow, accent);
+        ui.text(ui.fit(module.name, Face.SEMIBOLD, 13, w - 48), Face.SEMIBOLD, 13, x + 14, y + 65, WHITE);
         ui.text(ui.fit(module.about, Face.MEDIUM, 11, w - 28), Face.MEDIUM, 11, x + 14, y + 83, SOFT);
 
         // The switch claims the press first, so a click on it never opens the page as well.
-        if (!switched && ui.clicked(module, x, y, w, CARD)) {
+        if (!switched && !starred && ui.clicked(module, x, y, w, CARD)) {
             if (module.action != null) {
                 host.click();
                 module.action.run();
@@ -482,6 +499,27 @@ public final class Menu {
                 flip(module.toggle);
             }
         }
+    }
+
+    /** Puts a card among the favourites, or takes it out. Shown while the pointer is on the card, always on a phone. */
+    private boolean star(Module module, float cx, float cy, float glow, int accent) {
+        String id = "star:" + module.id;
+        boolean on = favorites.modules().contains(module);
+        boolean over = ui.over(cx - 13, cy - 13, 26, 26);
+        float lit = ui.spring(id, on ? 1 : 0, 20, 0.7f);
+        float shown = Math.max(Ui.clamp(lit, 0, 1), host.touch() ? 0.6f : glow * 0.75f);
+        if (over) shown = 1;
+        if (shown > 0.02f) {
+            ui.icon(Icon.STAR, 14 + 1.5f * Math.max(0, lit - 1) * 4, cx, cy, Ui.alpha(Ui.mix(0xFFFFFF, 0xFFD257, Ui.clamp(lit, 0, 1)), shown * (on ? 1 : over ? 0.95f : 0.55f)));
+        }
+        boolean clicked = ui.clicked(id, cx - 13, cy - 13, 26, 26);
+        if (clicked) {
+            host.click();
+            Favorites.flip(module);
+            if (on) favorites.modules().remove(module);
+            else favorites.modules().add(module);
+        }
+        return clicked || ui.held(id);
     }
 
     // --- A mod's page ---

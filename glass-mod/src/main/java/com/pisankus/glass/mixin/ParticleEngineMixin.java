@@ -3,6 +3,7 @@ package com.pisankus.glass.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.pisankus.glass.mc.ParticleSwap;
+import com.pisankus.glass.model.Features;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
@@ -16,9 +17,10 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Applied before AxolotlClient's, which wraps the same call: its colours then still go by the original particle. */
-@Mixin(value = ParticleEngine.class, priority = 500)
+@Mixin(ParticleEngine.class)
 abstract class ParticleEngineMixin {
     //? >=1.21.9
     @Shadow
@@ -43,4 +45,10 @@ abstract class ParticleEngineMixin {
     //~     return other != null ? other : original.call(provider, options, level, x, y, z, dx, dy, dz);
     //~ }
     //? end
+
+    /** Fewer of them, whatever makes them. */
+    @Inject(method = "add", at = @At("HEAD"), cancellable = true)
+    private void pisankusGlass$fewer(Particle particle, CallbackInfo info) {
+        if (Features.PARTICLES.on() && Math.random() >= Features.PARTICLES.share.get()) info.cancel();
+    }
 }

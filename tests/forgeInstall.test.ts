@@ -182,19 +182,21 @@ test('the pack ships nothing that plays for the player', () => {
 })
 
 /**
- * The Lunar and Feather style features come from AxolotlClient, and two of them
- * need care. Its zoom multiplies with Zoomify's on the same key, and its motion
- * blur fails to compile on 26.3 and drops the player out of the server — so the
- * pack carries a separate motion blur and leaves Zoomify out.
+ * The Lunar and Feather style features come from PisanClient, the launcher's own
+ * mod. AxolotlClient did that before; it and Zoomify zoom on the same key, so
+ * neither may come back, and a pack update takes them out of older profiles.
  */
 test('the pack carries the client features without the clash', () => {
   const pvp = PACKS.find((pack) => pack.id === 'pisan-optimized')
   assert.ok(pvp)
   const slugs = pvp.mods.map((mod) => mod.slug)
 
-  assert.ok(slugs.includes('axolotlclient'))
   assert.ok(slugs.includes('natural-motion-blur'))
-  assert.ok(!slugs.includes('zoomify'), 'Zoomify and AxolotlClient both zoom on C')
+  assert.deepEqual(pvp.bundled?.map((mod) => mod.name), ['PisanClient'])
+  for (const slug of ['zoomify', 'axolotlclient']) {
+    assert.ok(!slugs.includes(slug), `${slug} zooms on C as well`)
+    assert.ok(pvp.withdrawn?.includes(slug))
+  }
   assert.equal(new Set(slugs).size, slugs.length)
 })
 
@@ -252,7 +254,7 @@ test('the pack turns into a Forge pack on the versions without Fabric', () => {
     assert.ok(old.mods.some((mod) => mod.essential))
     const slugs = old.mods.map((mod) => mod.slug)
     assert.equal(new Set(slugs).size, slugs.length)
-    for (const slug of ['sodium', 'fabric-api', 'axolotlclient']) assert.ok(!slugs.includes(slug))
+    for (const slug of ['sodium', 'fabric-api']) assert.ok(!slugs.includes(slug))
     for (const slug of ['patcher', 'polyblur', 'evergreenhud']) assert.ok(slugs.includes(slug))
   }
 
@@ -275,7 +277,7 @@ test('a build that breaks one version is left out of it', () => {
   const pvp = PACKS.find((pack) => pack.id === 'pisan-optimized')!
   const broken = (slug: string): string[] => pvp.mods.find((mod) => mod.slug === slug)?.brokenOn ?? []
   assert.deepEqual(broken('natural-motion-blur'), ['1.20.1'])
-  // Its zoom multiplies with AxolotlClient's, so it is in no version's list.
+  // Its zoom multiplies with PisanClient's, so it is in no version's list.
   assert.ok(![pvp, ...pvp.editions!].some((list) => list.mods.some((mod) => mod.slug === 'pvptweak')))
 
   const curated = readFileSync('src/main/content/curated.ts', 'utf8')

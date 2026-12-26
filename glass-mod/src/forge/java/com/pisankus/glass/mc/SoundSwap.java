@@ -1,6 +1,7 @@
 package com.pisankus.glass.mc;
 
 import com.pisankus.glass.model.Effects;
+import com.pisankus.glass.model.OwnSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.client.audio.ISound;
@@ -18,8 +19,12 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 //? end
 
+import java.util.HashMap;
+import java.util.Map;
+
 /** Louder, quieter, higher, lower, or another one altogether: what the player made of the game's sounds. */
 public final class SoundSwap {
+    private static final Map<String, ISound> LASTING = new HashMap<>();
     private static ISound last;
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -36,10 +41,22 @@ public final class SoundSwap {
         float pitch = Effects.pitch(name);
         String other = Effects.replacement(name);
         if (other != null && !known(other)) other = null;
-        if (volume == 1 && pitch == 1 && other == null) return;
+        OwnSounds.Cut own = Effects.own(name);
+        if (volume == 1 && pitch == 1 && other == null && own == null) return;
         ResourceLocation instead = other == null ? null : new ResourceLocation(OldNames.then(other));
-        ISound changed = sound instanceof ITickableSound ? new Lasting((ITickableSound) sound, volume, pitch, instead)
-                : new Changed(sound, volume, pitch, instead);
+        //? >=1.12
+        Sound recorded = own == null ? null : OwnSound.sound(own);
+        //? else
+        //~ Object recorded = null;
+        //~ if (own != null) instead = OwnSound.listed(own, sound.getSoundLocation());
+        //? end
+        ISound changed = sound instanceof ITickableSound ? new Lasting((ITickableSound) sound, volume, pitch, instead, recorded)
+                : new Changed(sound, volume, pitch, instead, recorded);
+        if (own != null && own.lasting()) {
+            // A long recording starts again instead of playing on top of itself.
+            ISound before = LASTING.put(own.name(), changed);
+            if (before != null) Minecraft.getMinecraft().getSoundHandler().stopSound(before);
+        }
         //? >=1.12
         event.setResultSound(changed);
         //? else
@@ -103,8 +120,21 @@ public final class SoundSwap {
         private final float volume;
         private final float pitch;
         private final ResourceLocation instead;
+        //? >=1.12
+        /** Of the player's own. */
+        private final Sound recorded;
+        //? else
+        //~ private final Object recorded;
+        //? end
 
-        Changed(ISound sound, float volume, float pitch, ResourceLocation instead) {
+        Changed(ISound sound, float volume, float pitch, ResourceLocation instead,
+                //? >=1.12
+                Sound recorded
+                //? else
+                //~ Object recorded
+                //? end
+        ) {
+            this.recorded = recorded;
             this.sound = sound;
             this.volume = volume;
             this.pitch = pitch;
@@ -124,6 +154,10 @@ public final class SoundSwap {
             // The sound itself reads its volume out of its own recording, so it has to have one either way.
             SoundEventAccessor own = sound.createAccessor(handler);
             recording = sound.getSound();
+            if (recorded != null) {
+                recording = recorded;
+                return own;
+            }
             SoundEventAccessor other = instead == null ? null : handler.getAccessor(instead);
             if (other == null) return own;
             recording = other.cloneEntry();
@@ -186,8 +220,14 @@ public final class SoundSwap {
     private static final class Lasting extends Changed implements ITickableSound {
         private final ITickableSound sound;
 
-        Lasting(ITickableSound sound, float volume, float pitch, ResourceLocation instead) {
-            super(sound, volume, pitch, instead);
+        Lasting(ITickableSound sound, float volume, float pitch, ResourceLocation instead,
+                //? >=1.12
+                Sound recorded
+                //? else
+                //~ Object recorded
+                //? end
+        ) {
+            super(sound, volume, pitch, instead, recorded);
             this.sound = sound;
         }
 

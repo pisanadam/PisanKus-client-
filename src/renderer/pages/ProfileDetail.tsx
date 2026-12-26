@@ -1240,7 +1240,7 @@ function ProfileSettingsTab({
           // in the game's own Controls screen.
           menuKey={
             compareVersions(profile.gameVersion, '1.13') >= 0 &&
-            profile.content.some((entry) => /^pisankus-glass-|^axolotlclient-/i.test(entry.fileName))
+            profile.content.some((entry) => /^pisankus-glass-/i.test(entry.fileName))
           }
           onSave={async (text) => {
             const { deferred } = await api.profiles.writeOptions(profileId, text)

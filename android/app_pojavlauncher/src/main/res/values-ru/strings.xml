@@ -433,7 +433,8 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_note_pvp">Меню модов входит в пакет: в игре откройте экран паузы и нажмите PisanKus menu. Наборы текстур копируются в профиль, но остаются выключенными; выберите нужные в разделе «Настройки → Наборы ресурсов».</string>
     <string name="pisan_pack_note_pvp_forge">На этой версии сборка состоит из модов Forge. OneConfig, их общая библиотека, сам скачается при первом запуске игры.</string>
-    <string name="pisan_pack_note_pvp_mods">На этой версии настройки находятся на экране паузы: Моды → AxolotlClient. Наборы текстур копируются в профиль, но выключены; выберите нужные в «Настройки → Наборы ресурсов».</string>
+    <string name="pisan_sound_failed">Не удалось открыть звуковой файл.</string>
+    <string name="pisan_pack_note_pvp_mods">Наборы текстур копируются в профиль, но выключены; выберите нужные в «Настройки → Наборы ресурсов».</string>
     <string name="pisan_pack_update_title">Для вашей сборки модов есть обновление</string>
     <string name="pisan_pack_update_button">Нажмите и обновите</string>
     <string name="pisan_pack_update_done">Сборка модов обновлена</string>

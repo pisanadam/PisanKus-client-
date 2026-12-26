@@ -715,7 +715,6 @@ const table: Dictionary = {
   'Eşyanın kalan dayanıklılığını gösterir': 'Buyumning qolgan mustahkamligini ko\'rsatadi',
   'Patlayan totemleri sayar': 'Ishlatilgan totemlarni sanaydi',
   'Tam vuruşta sesli geri bildirim': 'Zarba to\'liq tekkanda ovoz bilan bildiradi',
-  'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'Lunar va Feather imkoniyatlari bitta modda: zarrachalar, keystrokes, CPS, zarba rangi, zoom',
   'Motion blur — /mb komutuyla ayarlanır': 'Harakat xiraligi — /mb buyrug\'i bilan sozlanadi',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': 'Shisha ko\'rinishidagi mod menyusi — O\'ng Shift bilan ochiladi',
   'Mace elinizdeyken çarpışma kutularını açar': 'Gurz qo\'lingizda bo\'lsa hitbokslarni yoqadi',

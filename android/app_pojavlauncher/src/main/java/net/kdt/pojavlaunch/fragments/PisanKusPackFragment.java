@@ -124,8 +124,7 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
         String note = getString(needsForge() ? R.string.pisan_pack_note_forge : R.string.pisan_optimized_note);
         if (pack.bundled.length > 0) {
             if (needsForge()) note = getString(R.string.pisan_pack_note_pvp_forge) + "\n\n" + note;
-            // Where the settings are: in the bundled menu where it has a build, in the
-            // mods' own screens everywhere else.
+            // Which button opens the menu, on the versions there is a build of it for.
             boolean menu = mSelectedGameVersion == null || PisanKusBundled.has(
                     requireContext().getAssets(), pack.bundled[0], mSelectedGameVersion);
             note = getString(menu ? R.string.pisan_pack_note_pvp : R.string.pisan_pack_note_pvp_mods) + "\n\n" + note;

@@ -360,7 +360,8 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_note_pvp">قائمة المودات مضمّنة في الحزمة: داخل اللعبة افتح شاشة الإيقاف المؤقت واضغط PisanKus menu. تُنسخ حزم الخامات إلى الملف الشخصي لكنها تبقى معطّلة؛ اختر ما تريده من الخيارات ← حزم الموارد.</string>
     <string name="pisan_pack_note_pvp_forge">في هذا الإصدار تتكوّن الحزمة من مودات Forge. تنزّل OneConfig، وهي المكتبة المشتركة بينها، نفسها عند أول تشغيل للعبة.</string>
-    <string name="pisan_pack_note_pvp_mods">في هذا الإصدار تجد الإعدادات في شاشة الإيقاف المؤقت ضمن المودات ← AxolotlClient. تُنسخ حزم المظاهر إلى الملف الشخصي لكنها تبقى متوقفة؛ اخترها من الخيارات ← حزم الموارد.</string>
+    <string name="pisan_sound_failed">تعذّر فتح ملف الصوت.</string>
+    <string name="pisan_pack_note_pvp_mods">تُنسخ حزم المظاهر إلى الملف الشخصي لكنها تبقى متوقفة؛ اخترها من الخيارات ← حزم الموارد.</string>
     <string name="pisan_pack_update_title">وصل تحديث لحزمة المودات</string>
     <string name="pisan_pack_update_button">انقر وحدّث</string>
     <string name="pisan_pack_update_done">تم تحديث حزمة المودات</string>

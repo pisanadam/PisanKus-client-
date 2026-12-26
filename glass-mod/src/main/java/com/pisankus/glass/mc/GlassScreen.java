@@ -1,13 +1,11 @@
 package com.pisankus.glass.mc;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.pisankus.glass.axolotl.AxolotlSource;
-import com.pisankus.glass.model.Effects;
-import com.pisankus.glass.model.MotionBlur;
+import com.pisankus.glass.model.Cards;
+import com.pisankus.glass.model.Crosshair;
 import com.pisankus.glass.ui.Host;
 import com.pisankus.glass.ui.Menu;
-import io.github.axolotlclient.AxolotlClientConfig.api.options.OptionCategory;
-import net.minecraft.client.KeyMapping;
+import com.pisankus.glass.ui.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 //? >=1.21.9
@@ -35,7 +33,8 @@ final class GlassScreen extends Screen implements Host {
     GlassScreen(Screen parent) {
         super(Component.translatable("pisankus.glass.title"));
         this.parent = parent;
-        menu = new Menu(this, GlassMod.look, AxolotlSource.sections(this, GlassMod.look));
+        menu = new Menu(this, GlassMod.look, Cards.sections(GlassMod.look));
+        Crosshair.guiScale = guiScale();
     }
 
     @Override
@@ -44,8 +43,10 @@ final class GlassScreen extends Screen implements Host {
         Phone.tell(Phone.MENU_OPEN);
     }
 
-    boolean show(OptionCategory category) {
-        return menu.show(category);
+    /** Opens on the page of a feature. */
+    GlassScreen show(Object feature) {
+        menu.show(feature);
+        return this;
     }
 
     //? >=1.20.2
@@ -70,18 +71,19 @@ final class GlassScreen extends Screen implements Host {
             canvas.glassHere();
             menu.pointer(canvas.pointerX(), canvas.pointerY());
             open = menu.frame(canvas, passed);
-            GlassRenderer.queue(menu.shapes());
+            if (!Ui.plain) GlassRenderer.queue(menu.shapes());
         } catch (Throwable failure) {
-            leaving = true;
-            ScreenSwap.disable(failure);
-            minecraft.execute(() -> openOriginal(null));
+            // The next frame does without the glass; without that either, there is no menu to be had.
+            leaving = Ui.plain;
+            Screens.plain(failure);
+            if (leaving) minecraft.execute(() -> minecraft.gui.setScreen(parent));
             return;
         } finally {
             canvas.end();
         }
         if (!open) {
             leaving = true;
-            minecraft.execute(() -> ScreenSwap.show(parent));
+            minecraft.execute(() -> minecraft.gui.setScreen(parent));
         }
     }
 
@@ -104,8 +106,7 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        KeyMapping opener = opener();
-        return pressed(translate(event), opener != null && opener.matches(event));
+        return pressed(translate(event), Keys.MENU.mapping.matches(event));
     }
 
     private static Menu.Key translate(KeyEvent event) {
@@ -132,9 +133,8 @@ final class GlassScreen extends Screen implements Host {
     //~
     //~ @Override
     //~ public boolean keyPressed(int key, int scan, int modifiers) {
-    //~     KeyMapping opener = opener();
     //~     Menu.Key meant = isSelectAll(key) ? Menu.Key.ALL : isPaste(key) ? Menu.Key.PASTE : translate(key, hasControlDown());
-    //~     return pressed(meant, opener != null && opener.matches(key, scan));
+    //~     return pressed(meant, Keys.MENU.mapping.matches(key, scan));
     //~ }
     //? end
 
@@ -158,18 +158,6 @@ final class GlassScreen extends Screen implements Host {
     //? end
         menu.scroll((float) amount);
         return true;
-    }
-
-    private KeyMapping opener() {
-        //? axolotl>=3.1
-        KeyMapping[] keys = minecraft.options.keyMappings;
-        //? else
-        //~ var keys = io.github.axolotlclient.AxolotlClientConfig.options.KeyBindOption.getBindings();
-        //? end
-        for (KeyMapping key : keys) {
-            if (key.getName().equals("key.openHud")) return key;
-        }
-        return null;
     }
 
     private boolean pressed(Menu.Key key, boolean opener) {
@@ -199,14 +187,7 @@ final class GlassScreen extends Screen implements Host {
     @Override
     public void removed() {
         // Saved whichever way the screen goes away, being kicked from the server included.
-        try {
-            AxolotlSource.save();
-            MotionBlur.save();
-            GlassMod.look.save();
-            Effects.save();
-        } catch (RuntimeException failure) {
-            GlassMod.LOG.error("Could not save the settings", failure);
-        }
+        GlassMod.save();
         Phone.tell(Phone.MENU_CLOSED);
         super.removed();
     }
@@ -230,15 +211,7 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public void editHud() {
-        ScreenSwap.show(new GlassHudEditor(this));
-        last = 0;
-    }
-
-    @Override
-    public void openOriginal(Object category) {
-        OptionCategory shown = category instanceof OptionCategory known ? known : AxolotlSource.root();
-        Screen back = leaving ? parent : this;
-        ScreenSwap.show(ScreenSwap.original(shown, back));
+        minecraft.gui.setScreen(new GlassHudEditor(this));
         last = 0;
     }
 

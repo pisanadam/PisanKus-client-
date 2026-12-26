@@ -78,7 +78,7 @@ public final class GlassRenderer {
             chain.process(target, pool);
             return true;
         } catch (Throwable failure) {
-            ScreenSwap.disable(failure);
+            Screens.plain(failure);
             return false;
         }
     }

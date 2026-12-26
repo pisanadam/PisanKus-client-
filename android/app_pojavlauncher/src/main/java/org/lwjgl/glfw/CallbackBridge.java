@@ -221,7 +221,7 @@ public class CallbackBridge {
 
     // Notification types
     public static final int NOTIF_TYPE_SDL = 0;
-    /** PisanKus Glass, our mod menu. The number is the one its Phone.java sends. */
+    /** PisanClient, our mod menu. The number is the one its Phone.java sends. */
     public static final int NOTIF_TYPE_MOD_MENU = 5075;
 
     // Notification actions

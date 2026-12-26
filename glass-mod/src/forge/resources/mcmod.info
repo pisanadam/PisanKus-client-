@@ -1,7 +1,7 @@
 [
   {
     "modid": "pisankus_glass",
-    "name": "PisanKus Glass",
+    "name": "PisanClient",
     "description": "A mod menu made of glass for the mods of the Pisan Optimized pack.",
     "version": "${version}",
     "mcversion": "${minecraft}",

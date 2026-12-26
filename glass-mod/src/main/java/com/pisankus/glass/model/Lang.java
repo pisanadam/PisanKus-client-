@@ -16,7 +16,7 @@ public final class Lang {
         return known.test(key) ? translate.apply(key) : fallback;
     }
 
-    /** Tooltips written for AxolotlClient's own screens carry line breaks. */
+    /** Tooltips written for other screens carry line breaks. */
     public static String plain(String text) {
         return text.replaceAll("\\s*(<br>|\\n)\\s*", " ").strip();
     }

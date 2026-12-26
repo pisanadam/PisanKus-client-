@@ -6,8 +6,9 @@ public interface Host {
 
     void editHud();
 
-    /** AxolotlClient's own screen for a category, or for everything when the category is null. */
-    void openOriginal(Object category);
+    /** Where the settings belong to another mod: that mod's own screen, for one of its categories or for everything. */
+    default void openOriginal(Object category) {
+    }
 
     void click();
 

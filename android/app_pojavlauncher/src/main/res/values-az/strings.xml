@@ -14,7 +14,8 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_note_pvp">Mod menyusu paketlə birlikdə gəlir: oyunda fasilə ekranını açıb PisanKus menu düyməsinə toxunun. Tekstura paketləri profilə kopyalanır, amma sönülü qalır; istədiklərinizi Seçimlər → Resurs paketləri bölməsindən seçin.</string>
     <string name="pisan_pack_note_pvp_forge">Bu versiyada paket Forge modlarından ibarətdir. Modların ortaq kitabxanası OneConfig oyun ilk açılanda özünü endirir.</string>
-    <string name="pisan_pack_note_pvp_mods">Bu versiyada ayarlar fasilə ekranındakı Modlar → AxolotlClient bölməsindədir. Tekstura paketləri profilə köçürülür, amma söndürülmüş gəlir; istədiklərinizi Seçimlər → Resurs paketləri bölməsindən seçin.</string>
+    <string name="pisan_sound_failed">Səs faylı açıla bilmədi.</string>
+    <string name="pisan_pack_note_pvp_mods">Tekstura paketləri profilə köçürülür, amma söndürülmüş gəlir; istədiklərinizi Seçimlər → Resurs paketləri bölməsindən seçin.</string>
     <string name="pisan_pack_update_title">Mod paketinizə yeniləmə gəldi</string>
     <string name="pisan_pack_update_button">Kliklə və yenilə</string>
     <string name="pisan_pack_update_done">Mod paketi yeniləndi</string>
