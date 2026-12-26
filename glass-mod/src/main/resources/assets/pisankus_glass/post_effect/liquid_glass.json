@@ -1,0 +1,136 @@
+{
+  "targets": {
+    "pisankus_glass:soft": {
+      "width": 640,
+      "height": 360
+    },
+    "pisankus_glass:swap": {
+      "width": 640,
+      "height": 360
+    },
+    "pisankus_glass:glass": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "pisankus_glass:post/shrink",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        }
+      ],
+      "output": "pisankus_glass:soft",
+      "uniforms": {
+        "GlassFrame": [
+          {
+            "name": "Placeholder",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "pisankus_glass:post/blur_h",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "pisankus_glass:soft",
+          "bilinear": true
+        }
+      ],
+      "output": "pisankus_glass:swap",
+      "uniforms": {
+        "GlassFrame": [
+          {
+            "name": "Placeholder",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "pisankus_glass:post/blur_v",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "pisankus_glass:swap",
+          "bilinear": true
+        }
+      ],
+      "output": "pisankus_glass:soft",
+      "uniforms": {
+        "GlassFrame": [
+          {
+            "name": "Placeholder",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "pisankus_glass:post/glass",
+      "inputs": [
+        {
+          "sampler_name": "Main",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Soft",
+          "target": "pisankus_glass:soft",
+          "bilinear": true
+        }
+      ],
+      "output": "pisankus_glass:glass",
+      "uniforms": {
+        "GlassFrame": [
+          {
+            "name": "Placeholder",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "pisankus_glass:post/copy",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "pisankus_glass:glass",
+          "bilinear": true
+        }
+      ],
+      "output": "minecraft:main"
+    }
+  ]
+}

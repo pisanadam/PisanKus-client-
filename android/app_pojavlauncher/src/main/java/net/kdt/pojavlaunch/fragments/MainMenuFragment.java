@@ -1,5 +1,11 @@
 package net.kdt.pojavlaunch.fragments;
 
+import android.content.SharedPreferences;
+import net.kdt.pojavlaunch.PisanKusPackUpdates;
+import net.kdt.pojavlaunch.PisanKusPacks;
+import net.kdt.pojavlaunch.PisanKusProfileTarget;
+import net.kdt.pojavlaunch.modloaders.ModloaderDownloadListener;
+import net.kdt.pojavlaunch.modloaders.PisanKusPackDownloadTask;
 import static net.kdt.pojavlaunch.Tools.dialogOnUiThread;
 import static net.kdt.pojavlaunch.Tools.hasMods;
 import static net.kdt.pojavlaunch.Tools.hasNoOnlineProfileDialog;
@@ -42,6 +48,11 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+    private Button mPackUpdateButton;
+    /** Kept in a field: the preferences hold their listeners weakly. */
+    private final SharedPreferences.OnSharedPreferenceChangeListener mProfileListener = (preferences, key) -> {
+        if (LauncherPreferences.PREF_KEY_CURRENT_PROFILE.equals(key)) checkPack();
+    };
 
     public MainMenuFragment(){
         super(R.layout.fragment_launcher);
@@ -59,6 +70,8 @@ public class MainMenuFragment extends Fragment {
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
+        mPackUpdateButton = view.findViewById(R.id.pack_update_button);
+        mPackUpdateButton.setOnClickListener(v -> updatePack());
 
         mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
         // PisanKus has no community server of its own, and the invite this was
@@ -179,6 +192,66 @@ public class MainMenuFragment extends Fragment {
     public void onResume() {
         super.onResume();
         mVersionSpinner.reloadProfiles();
+        LauncherPreferences.DEFAULT_PREF.registerOnSharedPreferenceChangeListener(mProfileListener);
+        checkPack();
+    }
+
+    @Override
+    public void onPause() {
+        LauncherPreferences.DEFAULT_PREF.unregisterOnSharedPreferenceChangeListener(mProfileListener);
+        super.onPause();
+    }
+
+    /** Shows the update button when the selected profile's pack has moved on. */
+    private void checkPack() {
+        mPackUpdateButton.setVisibility(View.GONE);
+        PisanKusPackUpdates.check(PisanKusProfileTarget.current(), requireContext().getApplicationContext().getAssets(),
+                (profileKey, changes) -> {
+                    if (!isAdded() || getView() == null || changes == 0) return;
+                    // Another profile may have been chosen while Modrinth was answering.
+                    if (!profileKey.equals(LauncherPreferences.DEFAULT_PREF.getString(
+                            LauncherPreferences.PREF_KEY_CURRENT_PROFILE, ""))) return;
+                    mPackUpdateButton.setText(getString(R.string.pisan_pack_update_title)
+                            + "\n" + getString(R.string.pisan_pack_update_button));
+                    mPackUpdateButton.setVisibility(View.VISIBLE);
+                });
+    }
+
+    private void updatePack() {
+        if (ProgressKeeper.hasOngoingTasks()) {
+            Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            return;
+        }
+        PisanKusProfileTarget profile = PisanKusProfileTarget.current();
+        PisanKusPacks.Pack pack = PisanKusPackUpdates.packOf(profile);
+        if (pack == null) return;
+        mPackUpdateButton.setVisibility(View.GONE);
+        new Thread(new PisanKusPackDownloadTask(new ModloaderDownloadListener() {
+            @Override
+            public void onDownloadFinished(File downloadedFile) {
+                finish(() -> Toast.makeText(requireContext(), R.string.pisan_pack_update_done, Toast.LENGTH_LONG).show());
+            }
+
+            @Override
+            public void onDataNotAvailable() {
+                finish(() -> Tools.dialog(requireContext(), getString(R.string.global_error),
+                        getString(R.string.pisan_optimized_no_loader, profile.gameVersion)));
+            }
+
+            @Override
+            public void onDownloadError(Exception e) {
+                finish(() -> Tools.showError(requireContext(), e));
+            }
+
+            private void finish(Runnable message) {
+                Tools.runOnUiThread(() -> {
+                    if (!isAdded() || getView() == null) return;
+                    mVersionSpinner.reloadProfiles();
+                    checkPack();
+                    message.run();
+                });
+            }
+        }, pack, profile.gameVersion, requireContext().getApplicationContext().getAssets()).updating(profile)).start();
     }
 
     private void runInstallerWithConfirmation(boolean isCustomArgs) {

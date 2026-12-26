@@ -1,0 +1,5 @@
+plugins { id 'gg.essential.loom' }
+// Forge packs its patches in a way that Java has forgotten since. Only seen from here, not from forge.gradle.
+loom { forge { pack200Provider.set(new dev.architectury.pack200.java.Pack200Adapter()) } }
+ext { minecraft = '1.12.2'; mcp = '39-1.12'; forgeVersion = '1.12.2-14.23.0.2486'; oneconfig = '0.2.2-alpha230' }
+apply from: '../forge.gradle'

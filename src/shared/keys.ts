@@ -182,8 +182,18 @@ export interface KeyBindSpec {
   default: string
 }
 
+/**
+ * The key that opens the glass mod menu. It belongs to a mod, so only profiles
+ * that can have the menu list it.
+ */
+export const MENU_KEY = 'key_key.openHud'
+
 /** The bindings the game's Controls screen lists, in its own order. */
 export const KEY_BINDS: { title: string; binds: KeyBindSpec[] }[] = [
+  {
+    title: 'PisanKus',
+    binds: [{ key: MENU_KEY, label: 'Mod menüsünü aç', default: 'key.keyboard.right.shift' }]
+  },
   {
     title: 'Hareket',
     binds: [

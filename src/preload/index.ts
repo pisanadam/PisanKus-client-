@@ -7,6 +7,7 @@ import type {
   InstalledContent,
   LoaderId,
   PlaySession,
+  PackUpdate,
   Profile,
   ProfileHistoryEntry,
   ProfileHealthFix,
@@ -317,6 +318,8 @@ const api = {
     /** Adds a pack's mods to a profile that already exists, keeping everything in it. */
     installPackInto: (packId: string, profileId: string): Promise<Profile> =>
       ipcRenderer.invoke('content:installPackInto', packId, profileId),
+    /** Brings a profile up to the launcher's pack it was made with. */
+    updatePack: (profileId: string): Promise<PackUpdate> => ipcRenderer.invoke('content:updatePack', profileId),
     /** Opens a .mrpack from disk and reads what is in it, without installing. */
     pickMrPack: (): Promise<MrPackFile | null> => ipcRenderer.invoke('content:pickMrPack'),
     /** Builds a profile from a .mrpack file, using what the pack itself declares. */

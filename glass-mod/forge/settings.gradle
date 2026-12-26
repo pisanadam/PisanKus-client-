@@ -1,0 +1,16 @@
+// Minecraft 1.8.9 and 1.12.2 with Forge. A build of its own, because the plugin that knows Forge and the one that knows
+// Fabric are two editions of the same plugin and do not fit into one. Run it with `./gradlew -p forge ship`.
+pluginManagement {
+    repositories {
+        maven { url = 'https://repo.essential.gg/repository/maven-public/' }
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.architectury.dev/' }
+        maven { url = 'https://maven.minecraftforge.net/' }
+        maven { url = 'https://maven.wagyourtail.xyz/releases' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'pisankus-glass-forge'
+include 'v1_8_9', 'v1_12_2'

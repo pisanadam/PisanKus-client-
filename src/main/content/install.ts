@@ -9,17 +9,13 @@ import { store } from '../store'
 import { requireLeafName, resolveInside } from '../pathSafety'
 import { extractZip } from '../archive'
 import * as modrinth from './modrinth'
+import { contentFiles, disabledName, diskName, matchFiles, plainName, type FoundFile } from './contentFiles'
 import { isClientFile, readPackIndex, type MrPackIndex } from './mrpack.ts'
 
 export type ProgressReporter = (task: TaskProgress) => void
 
 function contentDir(profile: Profile, kind: ContentKind): string {
   return path.join(profile.directory, CONTENT_DIRS[kind])
-}
-
-/** Disabled files keep a `.disabled` suffix, matching the convention every loader understands. */
-function disabledName(fileName: string): string {
-  return `${fileName}.disabled`
 }
 
 async function resolveVersion(
@@ -419,11 +415,12 @@ export async function setContentEnabled(
   if (entry.enabled === enabled) return entry
 
   const dir = contentDir(profile, entry.kind)
-  const fileName = requireLeafName(entry.fileName, 'İçerik dosya adı')
-  const from = resolveInside(dir, entry.enabled ? fileName : disabledName(fileName))
-  const to = resolveInside(dir, enabled ? fileName : disabledName(fileName))
+  const fileName = plainName(requireLeafName(entry.fileName, 'İçerik dosya adı'))
+  const from = resolveInside(dir, diskName(entry))
+  const to = resolveInside(dir, diskName({ fileName, enabled }))
   await fsp.rename(from, to)
 
+  entry.fileName = fileName
   entry.enabled = enabled
   store.updateProfile(profileId, { content: profile.content })
   return entry
@@ -452,8 +449,9 @@ async function removeContentFiles(
       await fsp.rm(resolveInside(dir, fileName), { recursive: true, force: true })
     }
   } else if (entry.kind !== 'modpack') {
+    const plain = plainName(fileName)
     const disabled = disabledName(fileName)
-    if (!preserve.has(fileName)) await fsp.rm(resolveInside(dir, fileName), { force: true })
+    if (!preserve.has(plain)) await fsp.rm(resolveInside(dir, plain), { force: true })
     if (!preserve.has(disabled)) await fsp.rm(resolveInside(dir, disabled), { force: true })
   }
 }
@@ -504,23 +502,30 @@ export async function updateContent(
     throw new Error('Bu içerik güncellenemiyor.')
   }
 
+  await replaceContent(profileId, entry, entry.updateAvailable, onProgress)
+  return store.profile(profileId)?.content ?? []
+}
+
+/** Puts another build of an installed entry in its place; one that was switched off stays off. */
+export async function replaceContent(
+  profileId: string,
+  entry: InstalledContent,
+  versionId: string,
+  onProgress: ProgressReporter
+): Promise<InstalledContent | undefined> {
+  const profile = store.profile(profileId)
+  if (!profile || !entry.projectId) throw new Error('Bu içerik güncellenemiyor.')
+
   // Keep the working version until the replacement has downloaded, passed its
   // checksum and been recorded. A failed update must leave the old mod usable.
   const installed = await installContent(
-    {
-      profileId,
-      projectId: entry.projectId,
-      versionId: entry.updateAvailable,
-      kind: entry.kind,
-      name: entry.name,
-      iconUrl: entry.iconUrl
-    },
+    { profileId, projectId: entry.projectId, versionId, kind: entry.kind, name: entry.name, iconUrl: entry.iconUrl },
     onProgress
   )
-  const replacement = installed.find((item) => item.id === contentId)
-  const preserve = new Set(replacement ? [replacement.fileName] : [])
-  await removeContentFiles(profile, entry, preserve)
-  return installed
+  const replacement = installed.find((item) => item.id === entry.id)
+  await removeContentFiles(profile, entry, new Set(replacement ? [replacement.fileName] : []))
+  if (replacement && !entry.enabled) return setContentEnabled(profileId, replacement.id, false)
+  return replacement
 }
 
 export interface DependencyReport {
@@ -681,30 +686,16 @@ export async function syncProfileContent(profileId: string): Promise<InstalledCo
   const profile = store.profile(profileId)
   if (!profile) throw new Error('Profil bulunamadı.')
 
-  const known = new Map(profile.content.map((entry) => [entry.fileName, entry]))
-  const seen = new Set<string>()
-  const unknown: { file: string; fileName: string; kind: ContentKind; enabled: boolean }[] = []
-
+  const files: FoundFile[] = []
   for (const kind of SCANNED) {
-    const directory = contentDir(profile, kind)
-    const names = await fsp.readdir(directory).catch(() => [] as string[])
-
-    for (const fileName of names) {
-      if (!/\.(jar|zip)(\.disabled)?$/i.test(fileName)) continue
-      seen.add(fileName)
-      if (known.has(fileName)) continue
-      unknown.push({
-        file: path.join(directory, fileName),
-        fileName,
-        kind,
-        enabled: !fileName.endsWith('.disabled')
-      })
-    }
+    const names = await fsp.readdir(contentDir(profile, kind)).catch(() => [] as string[])
+    files.push(...contentFiles(kind, names))
   }
+  const { content: surviving, unknown, changed } = matchFiles(profile.content, files)
 
   const added: InstalledContent[] = []
   if (unknown.length > 0) {
-    const hashes = await Promise.all(unknown.map((entry) => fileSha1(entry.file).catch(() => '')))
+    const hashes = await Promise.all(unknown.map((entry) => fileSha1(path.join(contentDir(profile, entry.kind), entry.diskName)).catch(() => '')))
     const matches = await modrinth.versionsByHash(hashes.filter(Boolean))
     const projects = await modrinth
       .getProjects([...new Set([...matches.values()].map((match) => match.projectId))])
@@ -722,7 +713,7 @@ export async function syncProfileContent(profileId: string): Promise<InstalledCo
         projectId: match?.projectId,
         versionId: match?.versionId,
         kind: entry.kind,
-        name: (match && titles.get(match.projectId)) ?? entry.fileName.replace(/\.(jar|zip)(\.disabled)?$/i, ''),
+        name: (match && titles.get(match.projectId)) ?? entry.fileName.replace(/\.(jar|zip)$/i, ''),
         fileName: entry.fileName,
         iconUrl: match ? icons.get(match.projectId) : undefined,
         enabled: entry.enabled,
@@ -730,12 +721,6 @@ export async function syncProfileContent(profileId: string): Promise<InstalledCo
       })
     }
   }
-
-  // A modpack entry stands for the pack as a whole and has no file of its own,
-  // so it is never dropped for being missing from disk.
-  const surviving = profile.content.filter(
-    (entry) => entry.kind === 'modpack' || entry.kind === 'world' || seen.has(entry.fileName)
-  )
 
   const merged = [...surviving.filter((entry) => !added.some((item) => item.id === entry.id)), ...added]
 
@@ -745,7 +730,7 @@ export async function syncProfileContent(profileId: string): Promise<InstalledCo
   // opened, instead of needing everything reinstalled.
   const filledIcons = await fillMissingIcons(merged)
 
-  if (merged.length !== profile.content.length || added.length > 0 || filledIcons) {
+  if (changed || merged.length !== profile.content.length || added.length > 0 || filledIcons) {
     store.updateProfile(profileId, { content: merged })
   }
   return merged

@@ -10,7 +10,7 @@ import {
   writeOption,
   type OptionSpec
 } from '../../shared/options'
-import { KEY_BIND_DEFAULTS, UNBOUND, keyFromCode, keyFromMouseButton, keyLabel } from '../../shared/keys'
+import { KEY_BIND_DEFAULTS, MENU_KEY, UNBOUND, keyFromCode, keyFromMouseButton, keyLabel } from '../../shared/keys'
 import { api } from '../lib/api'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
@@ -27,9 +27,12 @@ export function OptionsEditor({
   value,
   onSave,
   onClose,
-  notify
+  notify,
+  menuKey = true
 }: {
   value: string
+  /** Whether to list the key of the glass mod menu; pointless in a profile without it. */
+  menuKey?: boolean
   onSave: (text: string) => Promise<void>
   onClose: () => void
   notify: (message: unknown, kind?: 'info' | 'error') => void
@@ -122,7 +125,7 @@ export function OptionsEditor({
           </>
         ) : (
           <div className="options__groups">
-            {OPTION_GROUPS.map((group) => (
+            {OPTION_GROUPS.filter((group) => menuKey || group.options[0].key !== MENU_KEY).map((group) => (
               <section key={group.title} className="settings-group">
                 <div className="section-title">{t(group.title)}</div>
                 {group.options.map((option) => (

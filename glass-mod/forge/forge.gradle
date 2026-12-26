@@ -1,0 +1,78 @@
+// A Minecraft version with Forge, from before Fabric existed. The settings shown are those of OneConfig's mods.
+ext.forge = true
+apply from: '../../port.gradle'
+
+version = "${mod_version}+mc${minecraft}"
+base { archivesName = 'pisankus-glass' }
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = 'https://maven.minecraftforge.net/'
+                metadataSources { mavenPom(); artifact() }
+            }
+        }
+        // Loom makes the module it calls forge_sources itself.
+        filter {
+            includeGroup 'cpw.mods'
+            includeGroup 'de.oceanlabs.mcp'
+            includeModuleByRegex 'net\\.minecraftforge', '(?!forge_sources).*'
+        }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://repo.polyfrost.org/releases' } }
+        filter { includeGroup 'cc.polyfrost' }
+    }
+    // Nor does it have to be looked for anywhere else.
+    withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.url.host in ['repo.maven.apache.org', 'libraries.minecraft.net']) {
+            repository.content { excludeModule 'net.minecraftforge', 'forge_sources' }
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft}"
+    mappings "de.oceanlabs.mcp:mcp_stable:${mcp}@zip"
+    forge "net.minecraftforge:forge:${forgeVersion}"
+    // Only compiled against. The mods of the pack bring it along.
+    modCompileOnly("cc.polyfrost:oneconfig-${minecraft}-forge:${oneconfig}:full") { transitive = false }
+}
+
+def shared = new File(home, 'src/main/resources')
+def portSources = portTask([
+        [from: 'main', only: ['com/pisankus/glass/ui/', 'com/pisankus/glass/model/', 'com/pisankus/glass/mc/Phone.java']],
+        [from: 'java8'], [from: 'forge']])
+sourceSets.main {
+    java.srcDirs = [portSources]
+    resources.srcDirs = [shared, new File(home, 'src/forge/resources')]
+    resources.srcDir(shaderTask())
+}
+
+java { sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+processResources {
+    def values = [version: project.version, minecraft: minecraft]
+    inputs.properties values
+    filteringCharset = 'UTF-8'
+    filesMatching('mcmod.info') { expand values }
+    // Before 1.11 the game asked for a language by its name in mixed case.
+    if (minecraft == '1.8.9') filesMatching('**/lang/*.lang') { name = name.replaceAll(/_(\w+)\.lang/) { all, region -> "_${region.toUpperCase()}.lang" } }
+    exclude '**/font/*.json', '**/post_effect/**', 'fabric.mod.json', '*.mixins.json', 'assets/axolotlclient/**'
+    exclude { it.file.path.startsWith(shared.path) && it.name.endsWith('.fsh') }
+}
+
+jar {
+    from(new File(home, 'LICENSES')) {
+        into 'META-INF/licenses'
+        exclude 'java8'
+    }
+}
+
+downgrade('remapJar')

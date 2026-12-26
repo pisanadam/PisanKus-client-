@@ -16,6 +16,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import net.kdt.pojavlaunch.JavaGUILauncherActivity;
+import net.kdt.pojavlaunch.PisanKusBundled;
 import net.kdt.pojavlaunch.PisanKusPackInstaller;
 import net.kdt.pojavlaunch.PisanKusPacks;
 import net.kdt.pojavlaunch.PojavApplication;
@@ -64,8 +65,10 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
     private Button mStartButton;
     private Button mLoaderButton;
     private TextView mNote;
+    private TextView mSummary;
     private View mRetryView;
 
+    /** The pack as listed; {@link #pack()} is what it is on the version chosen. */
     private PisanKusPacks.Pack mPack;
 
     public PisanKusPackFragment() {
@@ -90,13 +93,8 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
         view.findViewById(R.id.pisan_optimized_retry_button).setOnClickListener(this::onClickRetry);
 
         ((TextView) view.findViewById(R.id.title_textview)).setText(mPack.name);
-        ((TextView) view.findViewById(R.id.pisan_optimized_summary))
-                .setText(getString(R.string.pisan_pack_summary, mPack.mods.length,
-                        mPack.loader.substring(0, 1).toUpperCase() + mPack.loader.substring(1)));
-        mNote.setText(needsForge()
-                ? getString(R.string.pisan_pack_note_forge)
-                : getString(R.string.pisan_optimized_note));
-        mLoaderButton.setVisibility(needsForge() ? View.VISIBLE : View.GONE);
+        mSummary = view.findViewById(R.id.pisan_optimized_summary);
+        describePack();
 
         ModloaderListenerProxy proxy = getListenerProxy();
         if (proxy != null) {
@@ -108,8 +106,31 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
         updateGameVersions();
     }
 
+    private PisanKusPacks.Pack pack() {
+        return mSelectedGameVersion == null ? mPack : mPack.forVersion(mSelectedGameVersion);
+    }
+
     private boolean needsForge() {
-        return "forge".equals(mPack.loader);
+        return "forge".equals(pack().loader);
+    }
+
+    /** Says what the pack is on the chosen version, which can change its loader. */
+    private void describePack() {
+        PisanKusPacks.Pack pack = pack();
+        mSummary.setText(getString(R.string.pisan_pack_summary, pack.mods.length + pack.bundled.length,
+                pack.loader.substring(0, 1).toUpperCase() + pack.loader.substring(1)));
+        mLoaderButton.setVisibility(needsForge() ? View.VISIBLE : View.GONE);
+
+        String note = getString(needsForge() ? R.string.pisan_pack_note_forge : R.string.pisan_optimized_note);
+        if (pack.bundled.length > 0) {
+            if (needsForge()) note = getString(R.string.pisan_pack_note_pvp_forge) + "\n\n" + note;
+            // Where the settings are: in the bundled menu where it has a build, in the
+            // mods' own screens everywhere else.
+            boolean menu = mSelectedGameVersion == null || PisanKusBundled.has(
+                    requireContext().getAssets(), pack.bundled[0], mSelectedGameVersion);
+            note = getString(menu ? R.string.pisan_pack_note_pvp : R.string.pisan_pack_note_pvp_mods) + "\n\n" + note;
+        }
+        mNote.setText(note);
     }
 
     @Override
@@ -223,7 +244,8 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
         }
         ModloaderListenerProxy proxy = new ModloaderListenerProxy();
         PisanKusPackDownloadTask task =
-                new PisanKusPackDownloadTask(proxy, mPack, mSelectedGameVersion);
+                new PisanKusPackDownloadTask(proxy, mPack, mSelectedGameVersion,
+                        requireContext().getApplicationContext().getAssets());
         proxy.attachListener(this);
         setListenerProxy(proxy);
         mStartButton.setEnabled(false);
@@ -312,6 +334,15 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
             if (!version.stable) continue;
             if (mPack.defaultVersion.equals(version.version)) defaultIndex = releases.size();
             releases.add(version);
+            // Newest first, so everything after this one is older.
+            if (version.version.equals(mPack.since)) break;
+        }
+        // By name, because the list comes from Fabric and ends before the oldest.
+        for (String older : mPack.also) {
+            FabricVersion version = new FabricVersion();
+            version.version = older;
+            version.stable = true;
+            releases.add(version);
         }
         releases.trimToSize();
         mGameVersionSpinner.setAdapter(new ArrayAdapter<>(requireContext(),
@@ -332,6 +363,7 @@ public class PisanKusPackFragment extends Fragment implements ModloaderDownloadL
         @Override
         public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
             mSelectedGameVersion = ((FabricVersion) adapterView.getAdapter().getItem(i)).version;
+            describePack();
             if (needsForge()) refreshLoaderState();
             else mStartButton.setEnabled(true);
         }

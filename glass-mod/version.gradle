@@ -1,0 +1,118 @@
+// A Minecraft version with Fabric, from 1.16.5 on.
+apply from: '../port.gradle'
+
+version = "${mod_version}+mc${minecraft}"
+base { archivesName = 'pisankus-glass' }
+
+def shared = rootProject.file('src/main')
+
+def shaderInputs = before('26.3')
+        ? 'in vec2 texCoord;\nout vec4 fragColor;'
+        : '#extension GL_ARB_separate_shader_objects : require\nlayout(location = 0) in vec2 texCoord;\nlayout(location = 0) out vec4 fragColor;'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+configurations { axolotlJar { transitive = false } }
+
+def deobfuscated = !minecraft.startsWith('1.')
+
+// AxolotlClient's shared half and its settings library are jars inside its jar, the latter one level deeper.
+def nested = layout.buildDirectory.dir('nested')
+def unpackNested = { File axolotlJar ->
+    delete nested
+    def unpack = { jar, pattern, target ->
+        copy {
+            from(zipTree(jar)) { include pattern }
+            into target
+            eachFile { path = name }
+            includeEmptyDirs = false
+        }
+    }
+    unpack(axolotlJar, 'META-INF/jars/AxolotlClient-*.jar', nested)
+    fileTree(nested) { include 'AxolotlClient-config-*.jar' }.files.each { unpack(it, 'META-INF/jars/Axolotl*.jar', nested) }
+}
+def nestedJars = tasks.register('nestedJars') {
+    inputs.files(configurations.axolotlJar)
+    outputs.dir(nested)
+    doLast { unpackNested(configurations.axolotlJar.singleFile) }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft}"
+    if (!deobfuscated) mappings loom.officialMojangMappings()
+    add(deobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc:fabric-loader:${loader_version}")
+
+    // AxolotlClient is only compiled against, never shipped. Its shared half is nested in its jar.
+    axolotlJar "maven.modrinth:axolotlclient:${axolotl}"
+    add(deobfuscated ? 'compileOnly' : 'modCompileOnly', "maven.modrinth:axolotlclient:${axolotl}") { transitive = false }
+    if (java8) {
+        // The settings library speaks of the game's own classes here, so Loom has to translate it, and for that it has to
+        // be there before Loom looks. Asking through this project's repositories would lock them too early.
+        if (!nested.get().asFile.exists()) {
+            def jar = rootProject.dependencies.create("maven.modrinth:axolotlclient:${axolotl}@jar")
+            unpackNested(rootProject.configurations.detachedConfiguration(jar).singleFile)
+        }
+        fileTree(nested).each { modCompileOnly files(it) }
+    } else {
+        compileOnly fileTree(nested) { builtBy nestedJars }
+    }
+}
+
+def portSources = portTask([[from: 'main']] + (java8 ? [[from: 'java8'], [from: 'old_fabric']] : before('1.21.6') ? [[from: 'older']] : []))
+sourceSets.main {
+    java.srcDirs = [portSources]
+    resources.srcDirs = [new File(shared, 'resources')]
+    if (java8) resources.srcDir(shaderTask())
+}
+
+java {
+    sourceCompatibility = targetCompatibility = JavaVersion.toVersion(javaRelease)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaRelease
+}
+
+processResources {
+    def values = [version: project.version, minecraft: minecraftRange, java: java8 ? 8 : javaRelease, axolotl: java8 ? '3.0.0' : '3.1.0',
+                  drawing: java8 ? '"ConnectScreenMixin", "KeyMappingAccess", "OptionsMixin",' : before('1.21.6') ? '' : '"GameRendererMixin", "PostChainAccess", "PostPassAccess", "ShaderManagerMixin",']
+    inputs.properties values
+    inputs.property 'shaderInputs', shaderInputs
+    inputs.file(rootProject.file('version.gradle'))
+    filteringCharset = 'UTF-8'
+    filesMatching('fabric.mod.json') { expand values }
+    filesMatching('**/*.mixins.json') { expand values }
+    if (java8) {
+        // Its letters come straight from the font files, and its shaders from port.gradle.
+        exclude '**/font/*.json'
+        exclude { it.file.path.startsWith(shared.path) && it.name.endsWith('.fsh') }
+    }
+    filesMatching('**/*.fsh') {
+        filter { String line -> line.replace('//@INPUTS', shaderInputs).replace('#version 330', before('1.21.9') ? '#version 150' : '#version 330') }
+    }
+    if (before('1.21.9')) {
+        filesMatching('**/post_effect/*.json') { filter { String line -> line.replace('minecraft:core/screenquad', 'minecraft:core/blit_screen') } }
+    }
+    if (before('1.21.6')) exclude '**/post_effect/**'
+    if (before('1.20.5')) {
+        // Up to there the size of a font was the height of a line, from the top of Inter to its bottom, and not the em.
+        filesMatching('**/font/inter_*.json') {
+            filter { String line -> line.replaceAll(/"size": (\d+)/) { all, size -> "\"size\": ${((size as int) * 2478 / 2048).toBigDecimal().setScale(4, java.math.RoundingMode.HALF_UP)}" } }
+        }
+    }
+}
+
+jar {
+    from(rootProject.file('LICENSES')) {
+        into 'META-INF/licenses'
+        exclude 'java8'
+    }
+}
+
+if (java8) downgrade('remapJar')

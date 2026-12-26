@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { dropEmptyOptions } from '../src/main/minecraft/launchArgs.ts'
 import { mavenPath } from '../src/main/minecraft/libraries.ts'
+import { PACKS, packFits, packFor, packOffers } from '../src/shared/curatedPack.ts'
 
 /**
  * Forge and NeoForge from 1.17 on do not ship a ready client. Their installer
@@ -148,7 +149,7 @@ test('a pack entry is installed as whatever Modrinth says it is', () => {
 test('only the packs that can be kept working are offered', () => {
   const pack = readFileSync('src/shared/curatedPack.ts', 'utf8')
 
-  assert.match(pack, /export const PACKS: CuratedPack\[] = \[MODERN, PVP]/)
+  assert.match(pack, /export const PACKS: CuratedPack\[] = \[PISAN]/)
   assert.doesNotMatch(pack, /const SWEETIE/)
   assert.doesNotMatch(pack, /slug: 'the-twilight-forest-dungeons-villages'/)
   assert.doesNotMatch(pack, /slug: 'embeddiumplus'/)
@@ -162,7 +163,7 @@ test('only the packs that can be kept working are offered', () => {
  * with "anti-ban delays". They are banned on the servers the pack is named
  * after, so installing one would hand the player a ban rather than an edge.
  */
-test('the PvP pack ships nothing that plays for the player', () => {
+test('the pack ships nothing that plays for the player', () => {
   const pack = readFileSync('src/shared/curatedPack.ts', 'utf8')
 
   for (const slug of [
@@ -176,7 +177,45 @@ test('the PvP pack ships nothing that plays for the player', () => {
     'sillys-auto-totem',
     'autototem-plus'
   ]) {
-    assert.doesNotMatch(pack, new RegExp(`slug: '${slug}'`), `${slug} must stay out of the PvP pack`)
+    assert.doesNotMatch(pack, new RegExp(`slug: '${slug}'`), `${slug} must stay out of the pack`)
+  }
+})
+
+/**
+ * The Lunar and Feather style features come from AxolotlClient, and two of them
+ * need care. Its zoom multiplies with Zoomify's on the same key, and its motion
+ * blur fails to compile on 26.3 and drops the player out of the server — so the
+ * pack carries a separate motion blur and leaves Zoomify out.
+ */
+test('the pack carries the client features without the clash', () => {
+  const pvp = PACKS.find((pack) => pack.id === 'pisan-optimized')
+  assert.ok(pvp)
+  const slugs = pvp.mods.map((mod) => mod.slug)
+
+  assert.ok(slugs.includes('axolotlclient'))
+  assert.ok(slugs.includes('natural-motion-blur'))
+  assert.ok(!slugs.includes('zoomify'), 'Zoomify and AxolotlClient both zoom on C')
+  assert.equal(new Set(slugs).size, slugs.length)
+})
+
+/**
+ * The Turkish sentence is the translation key, so a note reworded here and not in
+ * the tables quietly shows Turkish to everyone else.
+ */
+test('every sentence a pack shows has a translation', () => {
+  const english = readFileSync('src/shared/i18n/en.ts', 'utf8')
+  for (const pack of PACKS) {
+    const editions = [pack, ...(pack.editions ?? [])]
+    const shown = [
+      pack.summary,
+      ...pack.recommended.map((entry) => entry.why),
+      ...editions.map((edition) => edition.note),
+      ...editions.flatMap((edition) => edition.mods.map((mod) => mod.role)),
+      ...(pack.bundled ?? []).map((mod) => mod.role)
+    ]
+    for (const sentence of shown) {
+      if (sentence) assert.ok(english.includes(`'${sentence}':`), `çevirisi yok: ${sentence}`)
+    }
   }
 })
 
@@ -189,6 +228,56 @@ test('a pack can declare the oldest version it is offered for', () => {
   assert.match(pack, /since: '1\.21\.11'/)
 
   const curated = readFileSync('src/main/content/curated.ts', 'utf8')
-  assert.match(curated, /const floor = pack\.since/)
-  assert.match(curated, /compareVersions\(version, floor\) >= 0/)
+  assert.match(curated, /packOffers\(pack, version\)/)
+  // Below the floor only the versions named one by one, never a range.
+  const [pisan] = PACKS
+  for (const version of ['1.21.11', '26.3', '27.1', '1.21.1', '1.8.9']) assert.ok(packOffers(pisan, version), version)
+  for (const version of ['1.21.9', '1.20.4', '1.19.4', '1.7.10']) assert.ok(!packOffers(pisan, version), version)
+})
+
+/**
+ * Fabric starts at 1.14, so 1.8.9 and 1.12.2 get a Forge list under the same
+ * name. A Fabric jar in there would be a game that does not start.
+ */
+test('the pack turns into a Forge pack on the versions without Fabric', () => {
+  const pvp = PACKS.find((pack) => pack.id === 'pisan-optimized')!
+
+  for (const version of ['1.8.9', '1.12.2']) {
+    assert.ok(pvp.also?.includes(version))
+    const old = packFor(pvp, version)
+    assert.equal(old.loader, 'forge')
+    assert.deepEqual(old.modrinthLoaders, ['forge'])
+    // The same menu as everywhere else, in a build for Forge.
+    assert.deepEqual(old.bundled, pvp.bundled)
+    assert.ok(old.mods.some((mod) => mod.essential))
+    const slugs = old.mods.map((mod) => mod.slug)
+    assert.equal(new Set(slugs).size, slugs.length)
+    for (const slug of ['sodium', 'fabric-api', 'axolotlclient']) assert.ok(!slugs.includes(slug))
+    for (const slug of ['patcher', 'polyblur', 'evergreenhud']) assert.ok(slugs.includes(slug))
+  }
+
+  // These bring a Mixin the 1.8.9 mods crash on.
+  const oldest = packFor(pvp, '1.8.9').mods.map((mod) => mod.slug)
+  for (const slug of ['mixinbooter', 'ksyxis', 'zume', 'modern-sound']) assert.ok(!oldest.includes(slug))
+
+  for (const version of ['1.16.5', '1.20.1', '1.21.1', '26.3', '27.1']) {
+    assert.equal(packFor(pvp, version), pvp)
+  }
+
+  assert.ok(packFits(pvp, { gameVersion: '1.8.9', loader: 'forge' }))
+  assert.ok(!packFits(pvp, { gameVersion: '1.8.9', loader: 'fabric' }))
+  assert.ok(packFits(pvp, { gameVersion: '1.21.11', loader: 'quilt' }))
+  assert.ok(!packFits(pvp, { gameVersion: '1.21.11', loader: 'forge' }))
+})
+
+/** Modrinth lists these builds as fitting; starting the game with them says otherwise. */
+test('a build that breaks one version is left out of it', () => {
+  const pvp = PACKS.find((pack) => pack.id === 'pisan-optimized')!
+  const broken = (slug: string): string[] => pvp.mods.find((mod) => mod.slug === slug)?.brokenOn ?? []
+  assert.deepEqual(broken('natural-motion-blur'), ['1.20.1'])
+  // Its zoom multiplies with AxolotlClient's, so it is in no version's list.
+  assert.ok(![pvp, ...pvp.editions!].some((list) => list.mods.some((mod) => mod.slug === 'pvptweak')))
+
+  const curated = readFileSync('src/main/content/curated.ts', 'utf8')
+  assert.match(curated, /mod\.brokenOn\?\.includes\(gameVersion\)/)
 })

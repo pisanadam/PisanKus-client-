@@ -162,6 +162,32 @@ public class PisanKusModrinth {
         return fileName;
     }
 
+    /** Which versions the files with these SHA-1 hashes are, by hash; files Modrinth does not have are left out. */
+    public static JSONObject versionsByHash(java.util.List<String> hashes) throws IOException {
+        try {
+            byte[] body = new JSONObject().put("hashes", new JSONArray(hashes)).put("algorithm", "sha1")
+                    .toString().getBytes(StandardCharsets.UTF_8);
+            HttpURLConnection connection = open(API + "/version_files");
+            try {
+                connection.setRequestMethod("POST");
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json");
+                try (java.io.OutputStream out = connection.getOutputStream()) {
+                    out.write(body);
+                }
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                try (InputStream in = connection.getInputStream()) {
+                    copy(in, buffer);
+                }
+                return new JSONObject(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
+            } finally {
+                connection.disconnect();
+            }
+        } catch (JSONException e) {
+            throw unreadable(e);
+        }
+    }
+
     public static byte[] downloadBytes(String url) throws IOException {
         HttpURLConnection connection = open(url);
         try (InputStream in = connection.getInputStream()) {

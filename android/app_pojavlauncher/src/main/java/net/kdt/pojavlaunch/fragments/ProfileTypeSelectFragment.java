@@ -53,7 +53,7 @@ public class ProfileTypeSelectFragment extends Fragment {
                 tryInstall(QuiltInstallFragment.class, QuiltInstallFragment.TAG));
     }
 
-    /** Both of the launcher's own packs share one screen; the id says which. */
+    /** All of the launcher's own packs share one screen; the id says which. */
     private void installPack(String packId) {
         if (!hasOnlineProfile()) {
             hasNoOnlineProfileDialog(requireActivity());

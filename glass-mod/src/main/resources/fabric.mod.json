@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "pisankus_glass",
+  "version": "${version}",
+  "name": "PisanKus Glass",
+  "description": "PisanKus Client's mod menu, made of liquid glass. Opens with Right Shift.",
+  "authors": ["PisanKus"],
+  "license": "GPL-3.0",
+  "icon": "assets/pisankus_glass/textures/gui/logo.png",
+  "environment": "client",
+  "entrypoints": { "client": ["com.pisankus.glass.mc.GlassMod"] },
+  "mixins": ["pisankus_glass.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "${minecraft}", "java": ">=${java}" },
+  "recommends": { "axolotlclient": ">=${axolotl}" }
+}

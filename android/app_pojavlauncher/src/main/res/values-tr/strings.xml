@@ -436,6 +436,12 @@
     <string name="pisankus_update_installing">Kurulum ekranı açılıyor…</string>
     <string name="pisankus_update_failed">Başarısız: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_note_pvp">Mod menüsü paketle birlikte gelir: oyunda duraklatma ekranını açıp PisanKus menüsü düğmesine dokunun. Doku paketleri profile kopyalanır ama kapalı gelir; istediklerinizi Seçenekler → Kaynak Paketleri bölümünden seçin.</string>
+    <string name="pisan_pack_note_pvp_forge">Bu sürümde paket Forge modlarından oluşur. Modların ortak kütüphanesi OneConfig, oyun ilk açıldığında kendini indirir.</string>
+    <string name="pisan_pack_note_pvp_mods">Bu sürümde ayarlar duraklatma ekranındaki Modlar → AxolotlClient bölümündedir. Doku paketleri profile kopyalanır ama kapalı gelir; istediklerinizi Seçenekler → Kaynak Paketleri bölümünden seçin.</string>
+    <string name="pisan_pack_update_title">Mod paketinize güncelleme geldi</string>
+    <string name="pisan_pack_update_button">Tıkla ve güncelle</string>
+    <string name="pisan_pack_update_done">Mod paketi güncellendi</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack kur</string>
     <string name="pisan_pack_summary">%1$d parçalık PisanKus paketi — %2$s profili olarak kurulur.</string>
     <string name="pisan_pack_note_forge">Bu paket Forge ile çalışır ve Forge kendi kurucusunu çalıştırarak kurulur. Önce aşağıdaki Forge adımını tamamlayın, geri döndüğünüzde paketi kurabilirsiniz.\n\nModlar bu profile ait ayrı bir klasöre iner; diğer profilleriniz etkilenmez. Seçtiğiniz sürüme yayınlanmamış olanlar atlanır.</string>

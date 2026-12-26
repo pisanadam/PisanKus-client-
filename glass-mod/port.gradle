@@ -1,0 +1,183 @@
+// What turns the one source tree into the sources of one Minecraft version. Three things happen before compiling:
+//   - files in later folders of `portTask` take the place of those with the same name in earlier ones;
+//   - blocks marked `//? >=1.21.9` … `//? else` … `//? end` are switched; the lines for older versions start with `//~`.
+//     `//? axolotl>=3.2` goes by the version of AxolotlClient instead, since old Minecraft versions stay behind on it;
+//   - names that have changed since are swapped for the old ones, see `names`.
+//
+// Up to 1.16.5 the game runs on Java 8. The sources stay as they are, and the finished classes are taken down to it by
+// JvmDowngrader. The shaders are taken down as well, to what OpenGL 2.1 understands, see `oldShader`.
+
+def number = { String version ->
+    def parts = version.tokenize('.').collect { it as int }
+    (parts[0] * 10000) + ((parts[1] ?: 0) * 100) + (parts[2] ?: 0)
+}
+ext.before = { String version -> number(minecraft) < number(version) }
+ext.java8 = before('1.17')
+// The Forge versions are a build of their own, in forge/, and share this file and the sources.
+ext.home = rootProject.file('port.gradle').exists() ? rootProject.projectDir : rootProject.projectDir.parentFile
+
+// [the first version with the new name, the new name, the old name], applied in this order.
+def names = [
+    ['26.3', 'com.mojang.renderpearl.api.buffers.', 'com.mojang.blaze3d.buffers.'],
+    ['26.3', 'method = "getOrResolve"', 'method = "resolve"'],
+    ['26.2', 'minecraft.gameRenderer.mainRenderTarget()', 'minecraft.getMainRenderTarget()'],
+    ['26.2', 'minecraft.gui.setScreen(', 'minecraft.setScreen('],
+    ['26.2', 'minecraft.gui.screen()', 'minecraft.screen'],
+    ['26.2', '@Mixin(Gui.class)', '@Mixin(net.minecraft.client.Minecraft.class)'],
+    ['26.1', 'GuiGraphicsExtractor', 'GuiGraphics'],
+    ['26.1', 'extractRenderState(', 'render('],
+    ['26.1', 'extractBackground(', 'renderBackground('],
+    ['26.1', 'graphics.text(', 'graphics.drawString('],
+    ['1.21.11', 'getIdentifier()', 'getLocation()'],
+    ['1.21.11', 'Identifier', 'ResourceLocation'],
+    ['1.21.11', 'hasControlDownWithQuirk()', 'hasControlDown()'],
+    ['1.21.2', 'BuiltInRegistries.PARTICLE_TYPE.getValue(', 'BuiltInRegistries.PARTICLE_TYPE.get('],
+    ['1.21', 'ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation('],
+    ['1.21', 'ResourceLocation.withDefaultNamespace(', 'new ResourceLocation('],
+    ['1.20', 'net.minecraft.client.gui.GuiGraphics', 'com.mojang.blaze3d.vertex.PoseStack'],
+    ['1.20', 'GuiGraphics', 'PoseStack'],
+    ['1.19.3', 'net.minecraft.core.registries.BuiltInRegistries', 'net.minecraft.core.Registry'],
+    ['1.19.3', 'BuiltInRegistries.', 'Registry.'],
+    ['1.19.3', 'SoundEvent.createVariableRangeEvent(', 'new SoundEvent('],
+    ['1.19.3', 'UI_BUTTON_CLICK.value()', 'UI_BUTTON_CLICK'],
+    ['1.19', 'Component.translatable(', 'new net.minecraft.network.chat.TranslatableComponent('],
+    ['1.19', 'net.minecraft.util.RandomSource', 'java.util.Random'],
+    ['1.19', 'RandomSource', 'Random'],
+    ['1.18', 'org.slf4j.LoggerFactory', 'org.apache.logging.log4j.LogManager'],
+    ['1.18', 'LoggerFactory.', 'LogManager.'],
+    ['1.18', 'org.slf4j.', 'org.apache.logging.log4j.'],
+    ['1.17', '"tickInGameSound"', '"tickNonPaused"'],
+    ['1.17', 'InputConstants.KEY_RETURN', 'org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER'],
+    ['1.17', 'InputConstants.KEY_NUMPADENTER', 'org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER'],
+    ['1.17', 'InputConstants.KEY_', 'org.lwjgl.glfw.GLFW.GLFW_KEY_'],
+    ['1.17', 'InputConstants.MOUSE_', 'org.lwjgl.glfw.GLFW.GLFW_MOUSE_']
+]
+// The same for AxolotlClient.
+def axolotlNames = [
+    ['3.1', 'AxolotlClientConfig.api.options.', 'AxolotlClientConfig.common.options.'],
+    ['3.1', 'AxolotlClientConfig.api.ui.screen.ConfigScreen', 'AxolotlClientConfig.screen.OptionsScreenBuilder'],
+    ['3.1', 'ConfigScreen', 'OptionsScreenBuilder'],
+    ['3.1', 'ConfigManager manager()', 'Object manager()']
+]
+def renames = []
+if (!ext.has('forge')) {
+    names.each { if (before(it[0])) renames << [it[1], it[2]] }
+    axolotlNames.each { if (number(axolotl.tokenize('+')[0]) < number(it[0])) renames << [it[1], it[2]] }
+}
+
+// Keeps the number of lines, so that an error points at the right one.
+def port = { String text ->
+    String branch = null
+    boolean wanted = true
+    def lines = text.split('\n', -1).collect { String line ->
+        def mark = line.trim()
+        if (mark.startsWith('//? ')) {
+            def what = mark.substring(4)
+            if (what != 'else' && what != 'end') {
+                def (thing, since) = what.tokenize('>=')*.trim().with { it.size() == 2 ? it : ['', it[0]] }
+                branch = 'new'
+                wanted = number(thing == 'axolotl' ? axolotl.tokenize('+')[0] : minecraft) >= number(since)
+            } else {
+                branch = what == 'else' ? 'old' : null
+            }
+            return ''
+        }
+        if (branch != null && (branch == 'new') != wanted) return ''
+        if (branch == 'old') line = line.replaceFirst('//~ ?', '')
+        return renames.inject(line) { result, rename -> result.replace(rename[0], rename[1]) }
+    }
+    lines.join('\n')
+}
+
+// The same shaders in the dialect of OpenGL 2.1, which is all the game has up to 1.16.5 on a Mac or on a phone. It has no
+// blocks to hold all shapes, so these are drawn one by one: `compose` only ever scales the colour it is given and adds to
+// it, so what it makes of black and of white tells how to blend a shape with what is there already.
+def oldShader = { String name, String text ->
+    def swap = { String from, String to ->
+        if (!text.contains(from)) throw new GradleException("${name}.fsh has changed: '${from}' is gone, see oldShader in port.gradle")
+        text = text.replace(from, to)
+    }
+    swap('#version 330\n//@INPUTS', '#version 120\nvarying vec2 texCoord;')
+    text = text.replaceAll(/(?s)layout\(std140\) uniform \w+ \{\n(.*?)\};/) { all, body -> body.replaceAll(/(?m)^ {4}vec/, 'uniform vec') }
+            .replace('Shapes[512]', 'Shapes[4]')
+    swap('texture(', 'texture2D(')
+    swap('fragColor', 'gl_FragColor')
+    if (name.startsWith('blur')) {
+        // Phones want to know beforehand how often a loop runs at most.
+        swap('i <= reach; i += 1.0) {', 'i <= 64.0; i += 1.0) {\n        if (i > reach) break;')
+    }
+    if (name == 'glass') {
+        swap('void main() {', 'vec3 compose(vec3 color) {')
+        swap('    vec3 color = texture2D(MainSampler, texCoord).rgb * (1.0 - Look.z);\n', '')
+        swap('    int count = min(int(Screen.w + 0.5), 128);\n    for (int i = 0; i < count; i++) {', '    for (int i = 0; i < 1; i++) {')
+        def end = text.indexOf('    // A touch of noise')
+        def noise = (text.substring(end) =~ /float noise = .*;/)[0]
+        text = text.substring(0, end) + """    return color;
+}
+
+void main() {
+    vec3 added = compose(vec3(0.0));
+    float kept = compose(vec3(1.0)).g - added.g;
+    ${noise}
+    gl_FragColor = vec4(added + noise / 255.0 * (1.0 - clamp(kept, 0.0, 1.0)), kept);
+}
+"""
+    }
+    text
+}
+
+// `parts` are the folders the sources come from: later ones replace files of earlier ones.
+ext.portTask = { List<Map> parts ->
+    tasks.register('portSources') {
+        def target = layout.buildDirectory.dir('ported')
+        def roots = parts.collect { [dir: new File(home, "src/${it.from}/java"), only: it.only ?: ['']] }
+        roots.each { inputs.dir(it.dir) }
+        inputs.file(new File(home, 'port.gradle'))
+        outputs.dir(target)
+        doLast {
+            delete target
+            roots.each { root ->
+                root.dir.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+                    def name = root.dir.toPath().relativize(file.toPath()).toString().replace(File.separator, '/')
+                    if (!root.only.any { name.startsWith(it) }) return
+                    def ported = port(file.getText('UTF-8'))
+                    // A file whose first block leaves nothing does not exist in this version.
+                    def out = target.get().file(name).asFile
+                    if (!ported.contains('package ')) return
+                    out.parentFile.mkdirs()
+                    out.setText(ported, 'UTF-8')
+                }
+            }
+        }
+    }
+}
+
+ext.shaderTask = {
+    tasks.register('oldShaders') {
+        def from = new File(home, 'src/main/resources/assets/pisankus_glass/shaders/post')
+        def target = layout.buildDirectory.dir('shaders')
+        inputs.dir(from)
+        inputs.file(new File(home, 'port.gradle'))
+        outputs.dir(target)
+        doLast {
+            ['shrink', 'blur_h', 'blur_v', 'glass'].each { name ->
+                def out = target.get().file("assets/pisankus_glass/shaders/post/${name}.fsh").asFile
+                out.parentFile.mkdirs()
+                out.setText(oldShader(name, new File(from, "${name}.fsh").getText('UTF-8').replace('\r', '')), 'UTF-8')
+            }
+        }
+    }
+}
+
+// Takes the finished classes down to Java 8. What the newer Java brought along comes with them, in a folder of our own.
+ext.downgrade = { remap ->
+    apply plugin: 'xyz.wagyourtail.jvmdowngrader'
+    jvmdg.downgradeTo = JavaVersion.VERSION_1_8
+    def function = jvmdg.class.classLoader.loadClass('kotlin.jvm.functions.Function1')
+    jvmdg.shadePath = { 'com/pisankus/glass/java8/' }.asType(function)
+    jar { from(new File(home, 'LICENSES/java8')) { into 'META-INF/licenses' } }
+    tasks.named(remap) {
+        dependsOn tasks.named('shadeDowngradedApi')
+        inputFile = tasks.named('shadeDowngradedApi').flatMap { it.archiveFile }
+    }
+}

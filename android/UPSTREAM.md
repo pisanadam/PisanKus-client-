@@ -88,14 +88,24 @@ büyütmemek için yerinde bırakıldı — hiçbir yerden çağrılmıyorlar.
 
 ### 7. Pisan Optimized
 
-`PisanOptimizedInstaller.java`, `modloaders/PisanOptimizedDownloadTask.java`,
-`fragments/PisanOptimizedInstallFragment.java`
+`PisanKusPacks.java`, `PisanKusPackInstaller.java`, `PisanKusPackRecord.java`,
+`PisanKusPackUpdates.java`, `modloaders/PisanKusPackDownloadTask.java`,
+`fragments/PisanKusPackFragment.java`, `fragments/MainMenuFragment.java`
 
 Masaüstü uygulamasının paketinin aynısı (`src/shared/curatedPack.ts`). Seçilen
 sürüm için Fabric kurulur, modlar Modrinth'ten o sürüme göre çözülerek profilin
 kendi klasörüne iner. Dosya adları sabitlenmediği için paket, yeni bir Minecraft
 sürümü çıktığında liste düzenlenmeden çalışmaya devam eder; o sürüme henüz
 yayınlanmamış modlar atlanır.
+
+Paketin koyduğu dosyalar profildeki `.pisankus-pack.json` dosyasına yazılır.
+Ana ekran, seçili profil bir paketse altı saatte bir (uygulama güncellenince
+hemen) Modrinth'e sorar ve değişiklik varsa "Mod paketinize güncelleme geldi"
+düğmesini gösterir. Güncelleme önce bütün dosyaları indirir, sonra yerlerine
+koyar. Kayıt sayesinde oyuncunun sildiği mod geri gelmez, kapattığı kapalı
+kalır, kendi eklediğine dokunulmaz. Kaydı olmayan eski profillerdeki dosyalar
+Modrinth'e özetleriyle sorularak tanınır; eski PvP paketinin profilleri de
+aynı düğmeyle bu pakete geçer.
 
 Sodium'un bu launcher'da çalışması için üç engel var, üçü de kurulum sırasında
 kaldırılıyor (`PisanKusSodium.java`):
@@ -258,3 +268,24 @@ seçili profilin `servers.dat` dosyasına yalnızca oyuncu "Ekle"ye basınca ve
 yalnızca listede olmayan adresler yazılıyor. Dosya düz NBT; olduğu gibi okunup
 geri yazılıyor, Minecraft'ın sunucu yanında sakladığı simge ve kaynak paketi
 tercihi kaybolmuyor. Yazılan dosya masaüstünün NBT okuyucusuyla da doğrulandı.
+
+### 15. Oyun içi menü
+
+`PisanKusPacks.java` (`PISAN_OPTIMIZED`), `PisanKusBundled.java`, `org/lwjgl/glfw/CallbackBridge.java`,
+`MainActivity.java`, `app_pojavlauncher/build.gradle`
+
+Pisan Optimized'ın menüsü (PisanKus Glass) Modrinth'ten değil uygulamanın
+içinden gelir. Jar'lar
+depodaki `resources/mods` klasöründen derleme sırasında pakete kopyalanıyor,
+ikinci bir kopya tutulmuyor. Uygulama güncellendiğinde profildeki eski kopya
+oyun başlarken yenileniyor; oyuncunun sildiği geri gelmiyor, kapattığı kapalı
+kalıyor.
+
+Telefonda Sağ Shift olmadığı için menü duraklatma ekranındaki düğmeyle açılıyor.
+Açıkken dokunmatik tuşlar gizleniyor, yoksa menünün üstünde duruyorlardı:
+mod, `nativeNotifyLauncher` ile (tür 5075) menünün açılıp kapandığını ve arama
+kutusunun klavye istediğini haber veriyor. Oyuncunun kendi gizlediği tuşlar
+menü kapanınca geri gelmiyor.
+
+Doku paketleri artık profilin `resourcepacks` klasörüne iniyor. Önceden, Sweetie
+Pack'tekiler dahil, `mods` klasörüne konuyorlardı ve oyun onları hiç görmüyordu.

@@ -12,6 +12,12 @@
     <string name="pisankus_update_installing">O\'rnatish oynasi ochilmoqda…</string>
     <string name="pisankus_update_failed">Bo\'lmadi: %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
+    <string name="pisan_pack_note_pvp">Mod menyusi to\'plam bilan birga keladi: o\'yinda pauza ekranini ochib, PisanKus menu tugmasini bosing. Tekstura to\'plamlari profilga ko\'chiriladi, lekin o\'chiq turadi; keraklilarini Sozlamalar → Resurs to\'plamlari bo\'limidan tanlang.</string>
+    <string name="pisan_pack_note_pvp_forge">Bu versiyada to‘plam Forge modlaridan iborat. Modlarning umumiy kutubxonasi OneConfig o‘yin birinchi ochilganda o‘zini yuklab oladi.</string>
+    <string name="pisan_pack_note_pvp_mods">Bu versiyada sozlamalar pauza ekranidagi Modlar → AxolotlClient bo‘limida. Tekstura to‘plamlari profilga ko‘chiriladi, lekin o‘chiq turadi; Sozlamalar → Resurs to‘plamlari bo‘limidan tanlang.</string>
+    <string name="pisan_pack_update_title">Mod to\'plamingizga yangilanish keldi</string>
+    <string name="pisan_pack_update_button">Bosing va yangilang</string>
+    <string name="pisan_pack_update_done">Mod to\'plami yangilandi</string>
     <string name="pisan_pack_sweetie_button">Sweetie Pack o\'rnatish</string>
     <string name="pisan_pack_summary">%1$d qismdan iborat PisanKus to\'plami — %2$s profili sifatida o\'rnatiladi.</string>
     <string name="pisan_pack_note_forge">Bu to\'plam Forge bilan ishlaydi, Forge esa o\'z o\'rnatuvchisini ishga tushirish orqali o\'rnatiladi. Avval quyidagi Forge bosqichini yakunlang; qaytganingizda to\'plamni o\'rnatishingiz mumkin.\n\nModlar shu profilning o\'z jildiga tushadi, boshqa profillaringizga tegilmaydi. Tanlagan versiyangiz uchun chiqmaganlari o\'tkazib yuboriladi.</string>

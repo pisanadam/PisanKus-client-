@@ -19,6 +19,9 @@ icon: resources/icon.png
 extraResources:
   - from: resources/icon.png
     to: icon.png
+  # The launcher's own mods, built from glass-mod/ and copied into profiles.
+  - from: resources/mods
+    to: mods
 
 # File names are written out literally rather than through ${arch}: the download
 # page links to fixed URLs, and ${arch} does not expand the same way for every

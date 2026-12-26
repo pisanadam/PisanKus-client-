@@ -67,6 +67,10 @@ jobs:
               # Documentation ships with neither package, wherever it lives.
               android/*.md|android/*/*.md) ;;
               android/*) android=true ;;
+              # The mods the launcher ships itself go into both packages. Their
+              # source does not: only the built jars are packed.
+              resources/mods/*) android=true; desktop=true ;;
+              glass-mod/*) ;;
               # The workflow itself decides how both are built, so a change to
               # it rebuilds both.
               .github/workflows/release.yml) android=true; desktop=true ;;

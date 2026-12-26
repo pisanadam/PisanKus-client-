@@ -221,6 +221,17 @@ android {
     }
 }
 
+// The mods that ship with the launcher, the same jars the desktop build carries.
+// Copied at build time rather than kept twice in the repository.
+def bundledModsDir = layout.buildDirectory.dir('generated/pisankusMods')
+def bundledMods = tasks.register('bundledMods', Sync) {
+    from(rootProject.file('../resources/mods')) { include '*.jar' }
+    into bundledModsDir.map { it.dir('pisankus_mods') }
+}
+// A plain path: the source set takes no providers. The merge tasks are made to
+// wait for the copy below, together with the component jars.
+android.sourceSets.main.assets.srcDir(bundledModsDir.get().asFile)
+
 afterEvaluate {
     def componentJars = [
             ":forge_installer:jar",
@@ -230,12 +241,12 @@ afterEvaluate {
     ]
 
     tasks.withType(com.android.build.gradle.tasks.MergeSourceSetFolders).configureEach { t ->
-        t.dependsOn(componentJars)
+        t.dependsOn(componentJars, bundledMods)
     }
 
     // Needed or else the release builds complain about undeclared dependencies
     tasks.matching { it.name.toLowerCase().contains("lint") }.configureEach { t ->
-        t.dependsOn(componentJars)
+        t.dependsOn(componentJars, bundledMods)
     }
 }
 

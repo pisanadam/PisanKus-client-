@@ -1,6 +1,7 @@
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { CONTENT_DIRS, type Profile, type ProfileHealthFix, type ProfileHealthIssue, type ProfileHealthReport } from '../shared/types'
+import { diskName } from './content/contentFiles'
 import { ENVIRONMENT_IDS, readModMetadata } from './content/modMetadata.ts'
 import { satisfiesRange } from './content/versionRange.ts'
 import { requireProfileDirectory } from './pathSafety'
@@ -13,8 +14,7 @@ async function exists(target: string): Promise<boolean> {
 function contentPath(profile: Profile, index: number): string | null {
   const entry = profile.content[index]
   if (!entry || entry.kind === 'modpack') return null
-  const name = entry.enabled ? entry.fileName : `${entry.fileName}.disabled`
-  return path.join(profile.directory, CONTENT_DIRS[entry.kind], name)
+  return path.join(profile.directory, CONTENT_DIRS[entry.kind], diskName(entry))
 }
 
 async function missingContentIndexes(profile: Profile): Promise<number[]> {
