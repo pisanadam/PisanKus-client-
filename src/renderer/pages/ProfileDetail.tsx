@@ -12,6 +12,7 @@ import type {
 } from '../../shared/types'
 import { Icon } from '../components/Icon'
 import { OptionsEditor } from '../components/OptionsEditor'
+import { PackUpdateNotice } from '../components/PackUpdateNotice'
 import { ProfileIcon } from '../components/ProfileIcon'
 import { ScreenshotGallery, type GalleryItem } from '../components/ScreenshotGallery'
 import { ServersTab } from '../components/ServersTab'
@@ -206,6 +207,7 @@ export function ProfileDetail({
         </div>
       ) : (
       <>
+      <PackUpdateNotice profile={profile} />
       <nav className="tabs">
         {TABS.map((entry) => (
           <button

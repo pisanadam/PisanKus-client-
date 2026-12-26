@@ -16,6 +16,7 @@ import { Settings } from './pages/Settings'
 import { Skins } from './pages/Skins'
 import { api } from './lib/api'
 import { useApp } from './state/AppContext'
+import { pendingPackUpdate } from '../shared/packUpdate'
 import { t } from '../shared/i18n'
 import type { ContentKind } from '../shared/types'
 
@@ -221,6 +222,11 @@ export function App(): JSX.Element {
                       <div className="spinner" style={{ width: 13, height: 13 }} />
                     ) : (
                       running && <span className="nav-item__dot" />
+                    )}
+                    {!running && pendingPackUpdate(profile) && (
+                      <span className="nav-item__update" title={t('Mod paketinize güncelleme geldi')}>
+                        <Icon name="refresh" size={13} />
+                      </span>
                     )}
                   </button>
                   <button

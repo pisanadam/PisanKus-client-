@@ -2172,6 +2172,57 @@ button.update--ready:hover {
 }
 
 /* The launcher's own pack, pinned above the Modrinth grid. */
+/* The pack a profile was made with has moved on: said on the card, done on the page. */
+.pack-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: start;
+}
+
+.nav-item__update {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+.pack-badge:hover {
+  border-color: var(--accent);
+}
+
+.pack-update {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.pack-update > svg,
+.pack-update > .btn {
+  flex: none;
+}
+
+.pack-update__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pack-update__title {
+  font-weight: 680;
+}
+
 .featured {
   display: flex;
   align-items: center;

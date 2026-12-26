@@ -502,23 +502,30 @@ export async function updateContent(
     throw new Error('Bu içerik güncellenemiyor.')
   }
 
+  await replaceContent(profileId, entry, entry.updateAvailable, onProgress)
+  return store.profile(profileId)?.content ?? []
+}
+
+/** Puts another build of an installed entry in its place; one that was switched off stays off. */
+export async function replaceContent(
+  profileId: string,
+  entry: InstalledContent,
+  versionId: string,
+  onProgress: ProgressReporter
+): Promise<InstalledContent | undefined> {
+  const profile = store.profile(profileId)
+  if (!profile || !entry.projectId) throw new Error('Bu içerik güncellenemiyor.')
+
   // Keep the working version until the replacement has downloaded, passed its
   // checksum and been recorded. A failed update must leave the old mod usable.
   const installed = await installContent(
-    {
-      profileId,
-      projectId: entry.projectId,
-      versionId: entry.updateAvailable,
-      kind: entry.kind,
-      name: entry.name,
-      iconUrl: entry.iconUrl
-    },
+    { profileId, projectId: entry.projectId, versionId, kind: entry.kind, name: entry.name, iconUrl: entry.iconUrl },
     onProgress
   )
-  const replacement = installed.find((item) => item.id === contentId)
-  const preserve = new Set(replacement ? [replacement.fileName] : [])
-  await removeContentFiles(profile, entry, preserve)
-  return installed
+  const replacement = installed.find((item) => item.id === entry.id)
+  await removeContentFiles(profile, entry, new Set(replacement ? [replacement.fileName] : []))
+  if (replacement && !entry.enabled) return setContentEnabled(profileId, replacement.id, false)
+  return replacement
 }
 
 export interface DependencyReport {

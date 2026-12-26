@@ -8,6 +8,7 @@ import { PACKS, packLoaders, packVersionsShown, type CuratedPack } from '../../s
 import { api } from '../lib/api'
 import { errorMessage, formatBytes, formatCount, formatRelative, loaderLabel } from '../lib/format'
 import { useApp } from '../state/AppContext'
+import { pendingPackUpdate } from '../../shared/packUpdate'
 import { t } from '../../shared/i18n'
 
 const KINDS: { id: ContentKind; label: string; icon: string }[] = [
@@ -388,8 +389,11 @@ export function Discover({
               <div className="featured__title">
                 {pack.name}
                 <span className="badge badge--success">{t('Önerilen')}</span>
+                {profiles.some((profile) => profile.pack?.id === pack.id && pendingPackUpdate(profile)) && (
+                  <span className="badge badge--accent">{t('Mod paketinize güncelleme geldi')}</span>
+                )}
               </div>
-              <p className="featured__desc">{pack.summary}</p>
+              <p className="featured__desc">{t(pack.summary)}</p>
               <div className="featured__meta">
                 {packLoaders(pack).map(loaderLabel).join(' / ')} · {pack.mods.length} mod ·{' '}
                 {packVersionsShown(pack).join(' · ')}
@@ -397,7 +401,7 @@ export function Discover({
             </div>
             <span className="btn btn--primary btn--sm featured__action">
               <Icon name="download" size={15} />
-              Kur
+              {t('Kur')}
             </span>
           </button>
         ))}

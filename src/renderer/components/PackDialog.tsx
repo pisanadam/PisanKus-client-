@@ -4,11 +4,12 @@ import { api } from '../lib/api'
 import { errorMessage, loaderLabel } from '../lib/format'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
+import { PackUpdateNotice } from './PackUpdateNotice'
 import { useApp } from '../state/AppContext'
 import { t } from '../../shared/i18n'
 
 /**
- * Sets up the launcher's own performance pack.
+ * Sets up the launcher's own pack.
  *
  * The Minecraft version comes first because everything else follows from it:
  * the pack is resolved against Modrinth at install time, so which mods are
@@ -125,6 +126,12 @@ export function PackDialog({
         </>
       }
     >
+      {profiles
+        .filter((profile) => profile.pack?.id === pack.id)
+        .map((profile) => (
+          <PackUpdateNotice key={profile.id} profile={profile} named />
+        ))}
+
       <p className="muted">{t(pack.summary)}</p>
 
       {shown.note && (

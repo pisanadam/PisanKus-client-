@@ -32,6 +32,8 @@ public final class GlassMod {
         // OneConfig comes with other mods and is not one itself, so Forge does not know whether it is there.
         if (getClass().getResource("/cc/polyfrost/oneconfig/config/Config.class") != null) {
             MinecraftForge.EVENT_BUS.register(new ScreenSwap());
+            MinecraftForge.EVENT_BUS.register(new MenuKey());
+            MenuKey.register();
         } else {
             LOG.info("OneConfig is not installed, so there is nothing for the menu to show");
         }

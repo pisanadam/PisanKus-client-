@@ -1,8 +1,9 @@
-import { loaderApplies, type ContentKind } from '../../shared/types'
-import { packById, packFor, type CuratedPack, type PackMod } from '../../shared/curatedPack'
+import { loaderApplies, type ContentKind, type ProjectVersion } from '../../shared/types'
+import { compareVersions, packById, packFor, packOffers, type BundledMod, type CuratedPack, type PackMod } from '../../shared/curatedPack'
 import { store } from '../store'
 import { installContent, type ProgressReporter } from './install'
 import { installBundled } from './bundled'
+import { rememberPack } from './packUpdates'
 import * as modrinth from './modrinth'
 
 export interface PackReport {
@@ -12,12 +13,14 @@ export interface PackReport {
 }
 
 /** One entry, resolved to the exact build that fits this profile. */
-interface Resolved {
+export interface ResolvedMod {
   mod: PackMod
   projectId: string
   versionId: string
   /** What Modrinth says it is, which decides the folder it lands in. */
   kind: ContentKind
+  /** Project ids this build cannot run without. */
+  requires: string[]
 }
 
 function requirePack(packId: string): CuratedPack {
@@ -38,16 +41,15 @@ async function resolveOne(
   projectId: string,
   gameVersion: string,
   kind: ContentKind
-): Promise<string | undefined> {
+): Promise<ProjectVersion | undefined> {
   // A resource pack lists `minecraft` as its loader and a shader lists `iris`,
   // so narrowing those by the pack's mod loader matches nothing at all.
   if (!loaderApplies(kind)) {
-    const version = await modrinth.bestVersion(projectId, gameVersion).catch(() => undefined)
-    return version?.id
+    return modrinth.bestVersion(projectId, gameVersion).catch(() => undefined)
   }
   for (const loader of pack.modrinthLoaders) {
     const version = await modrinth.bestVersion(projectId, gameVersion, loader).catch(() => undefined)
-    if (version) return version.id
+    if (version) return version
   }
   return undefined
 }
@@ -60,14 +62,19 @@ async function resolveOne(
  * reported rather than guessed at — installing a build for the wrong version
  * would produce a profile that crashes on launch.
  */
-async function resolvePack(
+export async function resolvePack(
   pack: CuratedPack,
   gameVersion: string
-): Promise<{ ready: Resolved[]; missing: PackReport['skipped'] }> {
+): Promise<{
+  ready: ResolvedMod[]
+  missing: PackReport['skipped']
+  /** What Modrinth knows of the list, by slug. */
+  projects: Map<string, { id: string }>
+}> {
   const projects = await modrinth.getProjects(pack.mods.map((mod) => mod.slug))
   const bySlug = new Map(projects.map((project) => [project.slug, project]))
 
-  const ready: Resolved[] = []
+  const ready: ResolvedMod[] = []
   const missing: PackReport['skipped'] = []
 
   // Sequential on purpose: Modrinth rate-limits, and a pack install that trips
@@ -84,15 +91,21 @@ async function resolvePack(
     }
     const projectId = project.id
 
-    const versionId = await resolveOne(pack, projectId, gameVersion, project.kind)
-    if (!versionId) {
+    const version = await resolveOne(pack, projectId, gameVersion, project.kind)
+    if (!version) {
       // A fixed sentence rather than one built around the version: the report's
       // own header already names it, and a sentence assembled here could not be
       // translated in the window that shows it.
       missing.push({ name: mod.name, reason: 'Bu sürüme yayınlanmamış' })
       continue
     }
-    ready.push({ mod, projectId, versionId, kind: project.kind })
+    ready.push({
+      mod,
+      projectId,
+      versionId: version.id,
+      kind: project.kind,
+      requires: version.dependencies.flatMap((entry) => (entry.required && entry.projectId ? [entry.projectId] : []))
+    })
   }
 
   const blocked = missing.find((entry) =>
@@ -105,7 +118,7 @@ async function resolvePack(
     )
   }
 
-  return { ready, missing }
+  return { ready, missing, projects: bySlug }
 }
 
 /** Which Minecraft versions a pack can be installed on, newest first. */
@@ -123,27 +136,10 @@ export async function packVersions(packId: string): Promise<string[]> {
     return essentials.length > 0 && essentials.every((mod) => supported.get(mod.slug)?.has(version))
   }
 
-  // A pack that names its oldest version is not offered below it, however far
-  // back its essential mods still publish, except where it says so by name.
-  const floor = pack.since
-  const offered = (version: string): boolean =>
-    !floor || compareVersions(version, floor) >= 0 || (pack.also ?? []).includes(version)
-
   return [...new Set(projects.flatMap((project) => project.gameVersions))]
-    .filter((version) => /^\d+\.\d+(\.\d+)?$/.test(version) && offered(version) && complete(version))
+    .filter((version) => /^\d+\.\d+(\.\d+)?$/.test(version) && packOffers(pack, version) && complete(version))
     .sort(compareVersions)
     .reverse()
-}
-
-function compareVersions(left: string, right: string): number {
-  const parse = (value: string): number[] => value.split('.').map((part) => Number.parseInt(part, 10) || 0)
-  const a = parse(left)
-  const b = parse(right)
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    const diff = (a[i] ?? 0) - (b[i] ?? 0)
-    if (diff !== 0) return diff
-  }
-  return 0
 }
 
 /**
@@ -174,6 +170,8 @@ async function installPack(
 
   const { ready, missing } = await resolvePack(pack, profile.gameVersion)
   const installed: PackReport['installed'] = []
+  const given: string[] = []
+  const bundled: BundledMod[] = []
 
   for (const [index, entry] of ready.entries()) {
     onProgress({
@@ -206,6 +204,7 @@ async function installPack(
         () => undefined
       )
       installed.push({ name: entry.mod.name, role: entry.mod.role })
+      given.push(entry.projectId)
     } catch (error) {
       missing.push({ name: entry.mod.name, reason: error instanceof Error ? error.message : 'kurulamadı' })
     }
@@ -213,12 +212,16 @@ async function installPack(
 
   for (const mod of pack.bundled ?? []) {
     try {
-      if (await installBundled(profileId, mod)) installed.push({ name: mod.name, role: mod.role })
-      else missing.push({ name: mod.name, reason: 'Bu sürüme yayınlanmamış' })
+      if (await installBundled(profileId, mod)) {
+        installed.push({ name: mod.name, role: mod.role })
+        bundled.push(mod)
+      } else missing.push({ name: mod.name, reason: 'Bu sürüme yayınlanmamış' })
     } catch (error) {
       missing.push({ name: mod.name, reason: error instanceof Error ? error.message : 'kurulamadı' })
     }
   }
+
+  rememberPack(profileId, pack, given, bundled)
 
   onProgress({
     id: taskId,

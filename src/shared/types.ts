@@ -109,6 +109,36 @@ export interface InstalledContent {
   installedAt: number
 }
 
+/** One mod of a pack update. */
+export interface PackChange {
+  projectId: string
+  name: string
+  /** The build to install; a mod that is to be removed has none. */
+  versionId?: string
+}
+
+/** What separates a profile from the pack it was made with. */
+export interface PackUpdate {
+  added: PackChange[]
+  updated: PackChange[]
+  removed: PackChange[]
+}
+
+/** The launcher's own pack a profile was made with. */
+export interface ProfilePack {
+  id: string
+  /**
+   * Everything the pack has put into the profile, removed or not. Missing on a
+   * profile from before packs were remembered, until its first check.
+   */
+  given?: string[]
+  /** What the last check found; undefined when the profile is up to date. */
+  update?: PackUpdate
+  checkedAt?: number
+  /** Launcher version that did the check: another version can carry another list. */
+  checkedBy?: string
+}
+
 export interface Profile {
   id: string
   name: string
@@ -159,6 +189,8 @@ export interface Profile {
    */
   managedOptions?: Record<string, string>
   content: InstalledContent[]
+  /** Set on profiles made with one of the launcher's own packs, so it can offer their updates. */
+  pack?: ProfilePack
   /**
    * Set while a pack is still downloading into this profile.
    *

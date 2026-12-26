@@ -49,6 +49,7 @@ import * as updater from './updater'
 import { changedOptions, writeProfileOptions } from './minecraft/options'
 import { requireLeafName, requireProfileDirectory, resolveInside } from './pathSafety'
 import * as profileArchive from './profileArchive'
+import * as packUpdates from './content/packUpdates'
 import { withProfileRollback } from './profileTransaction'
 import { fixProfileHealth, inspectProfileHealth } from './profileHealth'
 import { isNetworkFailure } from './network.ts'
@@ -233,6 +234,9 @@ function errorMessage(error: unknown): string {
 }
 
 const launchAborts = new Map<string, AbortController>()
+
+/** Profiles whose mods are being swapped by a pack update; half of them is not a game. */
+const updatingPacks = new Set<string>()
 
 /**
  * Whether the machine has a network at all.
@@ -651,6 +655,7 @@ export function registerIpc(
 
     const profile = store.profile(profileId)
     if (!profile) throw new Error('Profil bulunamadı.')
+    if (updatingPacks.has(profileId)) throw new Error('Mod paketi güncelleniyor, bitince oynayabilirsiniz.')
 
     const account = store.activeAccount
     if (!account) {
@@ -946,7 +951,50 @@ export function registerIpc(
     if (profile && before) await recordProfileHistory(profile, 'content-updated', `${before.name} güncellendi`, undefined, contentId)
     return result
   })
-  handle('content:checkUpdates', (profileId: string) => install.checkForUpdates(profileId))
+  handle('content:checkUpdates', async (profileId: string) => {
+    const content = await install.checkForUpdates(profileId)
+    // The same question for the player: is there anything newer. A failure here
+    // must not hide what the first half found.
+    await packUpdates.checkPack(profileId).catch(() => undefined)
+    return content
+  })
+
+  /**
+   * Brings a profile up to the pack it was made with, all of it or nothing: a
+   * failure halfway puts the profile back as it was.
+   */
+  handle('content:updatePack', async (profileId: string) => {
+    // Windows keeps the jars of a running game locked, and elsewhere the game
+    // would read classes out of a file that is no longer the one it opened.
+    if (sessions.has(profileId) || launchAborts.has(profileId)) throw new Error('Önce oyunu kapatın.')
+    if (updatingPacks.has(profileId)) throw new Error('Mod paketi zaten güncelleniyor.')
+    updatingPacks.add(profileId)
+    try {
+      const update = await withProfileRollback(
+        profileId,
+        'Mod paketi güncellemesi',
+        () => packUpdates.updatePack(profileId, progressFor(profileId, onProgress)),
+        onProgress
+      )
+      const profile = store.profile(profileId)
+      if (profile) {
+        const count = update.added.length + update.updated.length + update.removed.length
+        await recordProfileHistory(profile, 'content-updated', `Mod paketi güncellendi (${count} mod)`)
+      }
+      return update
+    } finally {
+      updatingPacks.delete(profileId)
+      profilesChanged()
+    }
+  })
+
+  // Shortly after the window is up, so that the launcher opens first, and then
+  // for as long as it stays open.
+  const checkPacks = (): void => {
+    if (looksOnline()) void packUpdates.checkAllPacks(profilesChanged)
+  }
+  setTimeout(checkPacks, 5_000)
+  setInterval(checkPacks, 60 * 60 * 1000)
 
   /** Reconciles the recorded content list with what is really in the folders. */
   handle('content:sync', (profileId: string) => install.syncProfileContent(profileId))

@@ -35,6 +35,11 @@ export async function installBundled(profileId: string, mod: BundledMod): Promis
   return true
 }
 
+/** Whether the launcher carries a build of this mod for a Minecraft version. */
+export async function hasBundled(mod: BundledMod, gameVersion: string): Promise<boolean> {
+  return Boolean(await findBundled(shippedDir(), mod.id, gameVersion))
+}
+
 /** Before a launch: a newer launcher carries newer jars than the ones it once copied into a profile. */
 export async function refreshBundled(profile: Profile): Promise<void> {
   const mods = path.join(profile.directory, CONTENT_DIRS.mod)

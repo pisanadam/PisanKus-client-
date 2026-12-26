@@ -7,6 +7,7 @@ import { Modal } from '../components/Modal'
 import { api } from '../lib/api'
 import { formatPlaytime, formatRelative, loaderLabel } from '../lib/format'
 import { useApp } from '../state/AppContext'
+import { pendingPackUpdate } from '../../shared/packUpdate'
 import { t } from '../../shared/i18n'
 
 const LOADERS: LoaderId[] = ['vanilla', 'fabric', 'quilt', 'neoforge', 'forge', 'optifine']
@@ -176,6 +177,12 @@ export function Library({ onOpenProfile }: { onOpenProfile: (id: string) => void
                         })
                       : t('Hiç oynanmadı')}
                   </div>
+                  {pendingPackUpdate(profile) && (
+                    <button className="pack-badge" onClick={() => onOpenProfile(profile.id)}>
+                      <Icon name="refresh" size={13} />
+                      {t('Mod paketinize güncelleme geldi')}
+                    </button>
+                  )}
                 </div>
 
                 <div className="profile-card__actions">

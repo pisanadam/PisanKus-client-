@@ -62,7 +62,9 @@ processResources {
     inputs.properties values
     filteringCharset = 'UTF-8'
     filesMatching('mcmod.info') { expand values }
-    exclude '**/font/*.json', '**/post_effect/**', 'fabric.mod.json', '*.mixins.json'
+    // Before 1.11 the game asked for a language by its name in mixed case.
+    if (minecraft == '1.8.9') filesMatching('**/lang/*.lang') { name = name.replaceAll(/_(\w+)\.lang/) { all, region -> "_${region.toUpperCase()}.lang" } }
+    exclude '**/font/*.json', '**/post_effect/**', 'fabric.mod.json', '*.mixins.json', 'assets/axolotlclient/**'
     exclude { it.file.path.startsWith(shared.path) && it.name.endsWith('.fsh') }
 }
 
