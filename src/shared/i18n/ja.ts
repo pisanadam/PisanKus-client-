@@ -715,7 +715,6 @@ const table: Dictionary = {
   'Eşyanın kalan dayanıklılığını gösterir': 'アイテムの残り耐久度を表示',
   'Patlayan totemleri sayar': 'トーテムの発動回数を数える',
   'Tam vuruşta sesli geri bildirim': 'フルチャージで当たると音で知らせる',
-  'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'Lunar や Feather の機能を 1 つのモッドに：パーティクル、キー表示、CPS、ヒットカラー、ズーム',
   'Motion blur — /mb komutuyla ayarlanır': 'モーションブラー — /mb コマンドで設定',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': 'ガラス風のモッドメニュー — 右 Shift で開く',
   'Mace elinizdeyken çarpışma kutularını açar': 'メイスを持つとヒットボックスを表示',

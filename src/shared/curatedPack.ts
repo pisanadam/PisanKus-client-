@@ -42,6 +42,8 @@ export interface BundledMod {
   id: string
   name: string
   role: string
+  /** A mod it took the place of: starts of its file names, and the first version of ours that did. */
+  replaces?: { files: string; since: string }
 }
 
 export interface CuratedPack {
@@ -192,18 +194,12 @@ export function packLoaders(pack: CuratedPack): LoaderId[] {
  * and the player picks one in game — which is also why the kit packs for crystal
  * and mace can sit side by side here without fighting each other.
  *
- * What Lunar, Badlion and Feather add on top of the game — particles,
- * keystrokes, CPS, hit colour, freelook and the rest — comes from AxolotlClient,
- * where those modules start switched off. Two things about it were found by
- * running the pack rather than by reading about it:
- *
- *  - Its zoom and Zoomify both sit on C and multiply, so a 4x zoom came out as
- *    16x. AxolotlClient brings its own, so Zoomify is not in this pack. Neither
- *    is PvP Tweaks, whose 1.21.11 build has a third zoom on the same key.
- *  - Its motion blur does not compile on 26.3 (3.2.2 and 3.2.3 both): turning it
- *    on fails the resource reload and drops the player out of the server. Motion
- *    blur therefore comes from Natural Motion Blur, which works on every version
- *    the pack is offered for, and the note says to leave the other one alone.
+ * What Lunar, Badlion and Feather add on top of the game — keystrokes, CPS, hit
+ * colour, freelook, waypoints and the rest — comes from PisanClient, the
+ * launcher's own mod in `glass-mod/`. It starts with everything switched off.
+ * It has a zoom on C, so Zoomify is not in this pack: both would act at once,
+ * and a 4x zoom came out as 16x. Neither is PvP Tweaks, whose 1.21.11 build has
+ * a third zoom on the same key. Motion blur comes from Natural Motion Blur.
  */
 /** Texture packs that still publish in the folder layout 1.8.9 and 1.12.2 read. */
 const OLD_TEXTURES: PackMod[] = [
@@ -313,8 +309,8 @@ const PISAN: CuratedPack = {
     { version: '1.8.9', why: 'Klasik PvP sürümü, Forge ile' }
   ],
   editions: [FORGE_1_12_2, FORGE_1_8_9],
-  // Both zoom on the same key as AxolotlClient.
-  withdrawn: ['zoomify', 'pvptweak'],
+  // The first two zoom on the same key as PisanClient, which does what the third did.
+  withdrawn: ['zoomify', 'pvptweak', 'axolotlclient'],
   /**
    * Libraries, then performance, then what the player sees, then the texture
    * packs — which is also the install order, so a dependency is already present
@@ -347,13 +343,12 @@ const PISAN: CuratedPack = {
 
     { slug: 'modmenu', name: 'Mod Menu', role: 'Kurulu modları ve ayarlarını oyun içinden yönetir' },
     { slug: 'reeses-sodium-options', name: 'Reese’s Sodium Options', role: 'Sodium ayar ekranını kullanışlı hale getirir' },
-    { slug: 'axolotlclient', name: 'AxolotlClient', role: 'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom' },
     {
       slug: 'natural-motion-blur',
       name: 'Natural Motion Blur',
       role: 'Motion blur — /mb komutuyla ayarlanır',
       // Its 1.20.1 file is the 1.19.4 build, whose library stops the game from
-      // starting. AxolotlClient's own motion blur works there.
+      // starting. PisanClient has a motion blur of its own there.
       brokenOn: ['1.20.1']
     },
     { slug: 'raised', name: 'Raised', role: 'Arayüzü yukarı alır — can ve sayılar net görünür' },
@@ -378,7 +373,13 @@ const PISAN: CuratedPack = {
     { slug: 'low-mace', name: 'Low Mace', role: 'Mace’i aşağı çeken doku — ekranı kapatmaz' }
   ],
   bundled: [
-    { id: 'pisankus-glass', name: 'PisanKus Glass', role: 'Cam görünümlü mod menüsü — Sağ Shift ile açılır' }
+    {
+      id: 'pisankus-glass',
+      name: 'PisanClient',
+      role: 'Cam görünümlü mod menüsü — Sağ Shift ile açılır',
+      // That one did these things before, on the same keys: with both, a zoom acts twice.
+      replaces: { files: 'axolotlclient-', since: '1.2.0' }
+    }
   ],
   note:
     'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde ' +

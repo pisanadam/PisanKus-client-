@@ -715,7 +715,6 @@ const table: Dictionary = {
   'Eşyanın kalan dayanıklılığını gösterir': '아이템의 남은 내구도를 보여줍니다',
   'Patlayan totemleri sayar': '터진 토템 수를 셉니다',
   'Tam vuruşta sesli geri bildirim': '완충 공격이 들어가면 소리로 알립니다',
-  'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'Lunar와 Feather의 기능을 모드 하나로: 파티클, 키 입력 표시, CPS, 타격 색상, 확대',
   'Motion blur — /mb komutuyla ayarlanır': '모션 블러 — /mb 명령어로 설정',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': '유리 느낌의 모드 메뉴 — 오른쪽 Shift로 열기',
   'Mace elinizdeyken çarpışma kutularını açar': '메이스를 들면 히트박스를 켭니다',

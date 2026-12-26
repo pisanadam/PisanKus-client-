@@ -715,7 +715,6 @@ const table: Dictionary = {
   'Eşyanın kalan dayanıklılığını gösterir': '显示物品剩余耐久',
   'Patlayan totemleri sayar': '统计图腾触发次数',
   'Tam vuruşta sesli geri bildirim': '满蓄力命中时发出提示音',
-  'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'Lunar 和 Feather 的功能集于一个模组：粒子、按键显示、CPS、受击颜色、缩放',
   'Motion blur — /mb komutuyla ayarlanır': '动态模糊——用 /mb 命令设置',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': '玻璃风格的模组菜单——按 右 Shift 打开',
   'Mace elinizdeyken çarpışma kutularını açar': '手持重锤时自动显示碰撞箱',

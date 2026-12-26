@@ -715,7 +715,6 @@ const table: Dictionary = {
   'Eşyanın kalan dayanıklılığını gösterir': 'يعرض ما تبقّى من متانة العنصر',
   'Patlayan totemleri sayar': 'يحسب عدد التوتمات المستهلكة',
   'Tam vuruşta sesli geri bildirim': 'صوت عند وقوع الضربة كاملة',
-  'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'مزايا Lunar وFeather في مود واحد: الجسيمات وعرض المفاتيح وCPS ولون الضربة والتقريب',
   'Motion blur — /mb komutuyla ayarlanır': 'ضبابية الحركة — تُضبط بالأمر ‎/mb',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': 'قائمة مودات بمظهر زجاجي — تُفتح بزر Shift الأيمن',
   'Mace elinizdeyken çarpışma kutularını açar': 'يُظهر صناديق الإصابة ما دمت تحمل الصولجان',

@@ -10,57 +10,12 @@ def shaderInputs = before('26.3')
         ? 'in vec2 texCoord;\nout vec4 fragColor;'
         : '#extension GL_ARB_separate_shader_objects : require\nlayout(location = 0) in vec2 texCoord;\nlayout(location = 0) out vec4 fragColor;'
 
-repositories {
-    exclusiveContent {
-        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
-        filter { includeGroup 'maven.modrinth' }
-    }
-}
-
-configurations { axolotlJar { transitive = false } }
-
 def deobfuscated = !minecraft.startsWith('1.')
-
-// AxolotlClient's shared half and its settings library are jars inside its jar, the latter one level deeper.
-def nested = layout.buildDirectory.dir('nested')
-def unpackNested = { File axolotlJar ->
-    delete nested
-    def unpack = { jar, pattern, target ->
-        copy {
-            from(zipTree(jar)) { include pattern }
-            into target
-            eachFile { path = name }
-            includeEmptyDirs = false
-        }
-    }
-    unpack(axolotlJar, 'META-INF/jars/AxolotlClient-*.jar', nested)
-    fileTree(nested) { include 'AxolotlClient-config-*.jar' }.files.each { unpack(it, 'META-INF/jars/Axolotl*.jar', nested) }
-}
-def nestedJars = tasks.register('nestedJars') {
-    inputs.files(configurations.axolotlJar)
-    outputs.dir(nested)
-    doLast { unpackNested(configurations.axolotlJar.singleFile) }
-}
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft}"
     if (!deobfuscated) mappings loom.officialMojangMappings()
     add(deobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc:fabric-loader:${loader_version}")
-
-    // AxolotlClient is only compiled against, never shipped. Its shared half is nested in its jar.
-    axolotlJar "maven.modrinth:axolotlclient:${axolotl}"
-    add(deobfuscated ? 'compileOnly' : 'modCompileOnly', "maven.modrinth:axolotlclient:${axolotl}") { transitive = false }
-    if (java8) {
-        // The settings library speaks of the game's own classes here, so Loom has to translate it, and for that it has to
-        // be there before Loom looks. Asking through this project's repositories would lock them too early.
-        if (!nested.get().asFile.exists()) {
-            def jar = rootProject.dependencies.create("maven.modrinth:axolotlclient:${axolotl}@jar")
-            unpackNested(rootProject.configurations.detachedConfiguration(jar).singleFile)
-        }
-        fileTree(nested).each { modCompileOnly files(it) }
-    } else {
-        compileOnly fileTree(nested) { builtBy nestedJars }
-    }
 }
 
 def portSources = portTask([[from: 'main']] + (java8 ? [[from: 'java8'], [from: 'old_fabric']] : before('1.21.6') ? [[from: 'older']] : []))
@@ -80,8 +35,10 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 processResources {
-    def values = [version: project.version, minecraft: minecraftRange, java: java8 ? 8 : javaRelease, axolotl: java8 ? '3.0.0' : '3.1.0',
-                  drawing: java8 ? '"ConnectScreenMixin", "KeyMappingAccess", "OptionsMixin",' : before('1.21.6') ? '' : '"GameRendererMixin", "PostChainAccess", "PostPassAccess", "ShaderManagerMixin",']
+    def values = [version: project.version, minecraft: minecraftRange, java: java8 ? 8 : javaRelease,
+                  drawing: java8 ? '"ConnectScreenMixin",' : before('1.21.6') ? '' : '"GameRendererMixin", "PostChainAccess", "PostPassAccess", "ShaderManagerMixin",',
+                  keys: before('1.21.9') ? '"KeyMappingAccess",' : '"DebugEntriesMixin",',
+                  old: before('1.20') ? '"ChatBoxMixin", "TabMixin",' : before('1.21') ? '"ChatBoxMixin", "TabMixin", "TrailMixin",' : '']
     inputs.properties values
     inputs.property 'shaderInputs', shaderInputs
     inputs.file(rootProject.file('version.gradle'))

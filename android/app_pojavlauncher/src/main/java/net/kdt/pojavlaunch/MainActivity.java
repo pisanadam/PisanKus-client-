@@ -14,6 +14,7 @@ import static org.lwjgl.glfw.CallbackBridge.windowWidth;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
@@ -425,6 +426,21 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
+        if (requestCode == REQUEST_SOUND) {
+            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) return;
+            Uri sound = data.getData();
+            File gameDir = Tools.getGameDirPath(minecraftProfile);
+            PojavApplication.sExecutorService.execute(() -> {
+                try {
+                    PisanKusSounds.add(getApplicationContext(), sound, gameDir);
+                } catch (IOException | RuntimeException e) {
+                    Log.w(TAG, "Could not copy the sound", e);
+                    runOnUiThread(() -> Toast.makeText(this, R.string.pisan_sound_failed, Toast.LENGTH_LONG).show());
+                }
+            });
+            return;
+        }
+
         if (requestCode == 1 && resultCode == Activity.RESULT_OK) {
             // Reload PREF_DEFAULTCTRL_PATH
             // If the storage root got unmounted/unreadable we won't be able to load the file anyway,
@@ -596,11 +612,13 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if(touchCharInput != null) touchCharInput.switchKeyboardState();
     }
 
-    // What PisanKus Glass reports about itself, see its Phone.java
+    // What PisanClient reports about itself, see its Phone.java
     private static final int MOD_MENU_CLOSED = 0;
     private static final int MOD_MENU_OPEN = 1;
     private static final int MOD_MENU_KEYBOARD_AWAY = 2;
     private static final int MOD_MENU_KEYBOARD = 3;
+    private static final int MOD_MENU_PICK_SOUND = 4;
+    private static final int REQUEST_SOUND = 5076;
     private boolean mHiddenForModMenu;
 
     /**
@@ -633,6 +651,15 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 break;
             case MOD_MENU_KEYBOARD_AWAY:
                 if (touchCharInput.isEnabled()) touchCharInput.disable();
+                break;
+            case MOD_MENU_PICK_SOUND:
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"audio/*", "application/ogg", "video/mp4", "video/quicktime"});
+                try {
+                    startActivityForResult(picker, REQUEST_SOUND);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(this, R.string.pisan_sound_failed, Toast.LENGTH_LONG).show();
+                }
                 break;
         }
     }

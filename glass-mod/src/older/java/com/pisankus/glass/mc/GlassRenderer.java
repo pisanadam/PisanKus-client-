@@ -59,7 +59,7 @@ public final class GlassRenderer {
             glass = program("glass");
             works = true;
         } catch (IOException | RuntimeException refused) {
-            GlassMod.LOG.error("This graphics driver does not take the glass, so AxolotlClient's own menu stays", refused);
+            GlassMod.LOG.error("This graphics driver does not take the glass, so the menu does without", refused);
         } finally {
             GL20.glUseProgram(program);
         }

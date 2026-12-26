@@ -4,7 +4,7 @@ import { CONTENT_DIRS, type InstalledContent, type Profile } from '../../shared/
 import { PACKS, type BundledMod } from '../../shared/curatedPack'
 import { store } from '../store'
 import { plainName } from './contentFiles'
-import { findBundled, placeBundled, renewBundled } from './bundledFiles'
+import { findBundled, placeBundled, renewBundled, retireReplaced } from './bundledFiles'
 
 function shippedDir(): string {
   return app.isPackaged
@@ -43,13 +43,21 @@ export async function hasBundled(mod: BundledMod, gameVersion: string): Promise<
 /** Before a launch: a newer launcher carries newer jars than the ones it once copied into a profile. */
 export async function refreshBundled(profile: Profile): Promise<void> {
   const mods = path.join(profile.directory, CONTENT_DIRS.mod)
-  const ids = PACKS.flatMap((pack) => pack.bundled ?? []).map((mod) => mod.id)
-  const renewed = await renewBundled(shippedDir(), mods, ids, profile.gameVersion)
+  const shipped = PACKS.flatMap((pack) => pack.bundled ?? [])
+  const renewed = await renewBundled(shippedDir(), mods, shipped.map((mod) => mod.id), profile.gameVersion)
   if (renewed.length === 0) return
 
+  const retired: string[] = []
+  for (const item of renewed) {
+    const replaces = shipped.find((mod) => mod.id === item.id)?.replaces
+    if (replaces) retired.push(...(await retireReplaced(mods, item, replaces)))
+  }
+
   const content = (store.profile(profile.id) ?? profile).content.map((entry) => {
+    if (entry.kind === 'mod' && retired.includes(plainName(entry.fileName))) return { ...entry, enabled: false }
     const match = renewed.find((item) => entry.kind === 'mod' && entry.fileName.startsWith(`${item.id}-`))
-    return match ? { ...entry, fileName: plainName(match.to) } : entry
+    if (!match) return entry
+    return { ...entry, name: shipped.find((mod) => mod.id === match.id)?.name ?? entry.name, fileName: plainName(match.to) }
   })
   store.updateProfile(profile.id, { content })
 }

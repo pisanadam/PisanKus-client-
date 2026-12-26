@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { findBundled, placeBundled, renewBundled } from '../src/main/content/bundledFiles.ts'
+import { findBundled, placeBundled, renewBundled, retireReplaced } from '../src/main/content/bundledFiles.ts'
 import { PACKS, packFor } from '../src/shared/curatedPack.ts'
 
 const ID = 'pisankus-glass'
@@ -61,6 +61,28 @@ test('a mod the player removed or switched off stays that way', () =>
       `${ID}-1.1.0+mc26.3.jar.disabled`,
       'sodium-fabric-0.9.4+mc26.3.jar'
     ])
+  }))
+
+test('the mod ours took the place of is switched off once', () =>
+  folders(async (shipped, mods) => {
+    const replaces = PACKS.flatMap((pack) => pack.bundled ?? []).find((mod) => mod.id === ID)!.replaces!
+    const old = 'AxolotlClient-3.2.3+26.3.jar'
+    await writeFile(path.join(shipped, `${ID}-1.2.0+mc26.3.jar`), 'without it')
+    await rm(path.join(shipped, `${ID}-1.1.0+mc26.3.jar`))
+    await writeFile(path.join(mods, `${ID}-1.1.0+mc26.3.jar`), 'with it')
+    await writeFile(path.join(mods, old), 'the other')
+
+    const [renewed] = await renewBundled(shipped, mods, [ID], '26.3')
+    assert.deepEqual(await retireReplaced(mods, renewed, replaces), [old])
+    const names = await readdir(mods)
+    assert.ok(names.includes(`${old}.disabled`) && !names.includes(old))
+
+    // Switched on again by the player, it stays on with the next build of ours.
+    await writeFile(path.join(mods, old), 'the other')
+    assert.deepEqual(await retireReplaced(mods, { ...renewed, from: `${ID}-1.2.0+mc26.3.jar` }, replaces), [])
+    // Without our menu switched on it is the only one that does these things.
+    assert.deepEqual(await retireReplaced(mods, { ...renewed, to: `${renewed.to}.disabled` }, replaces), [])
+    assert.ok((await readdir(mods)).includes(old))
   }))
 
 test('without a build for the version the copy is left alone', () =>

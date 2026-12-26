@@ -715,7 +715,6 @@ const table: Dictionary = {
   'Eşyanın kalan dayanıklılığını gösterir': 'Zadyň galan çydamlylygyny görkezýär',
   'Patlayan totemleri sayar': 'Ulanylan totemleri sanaýar',
   'Tam vuruşta sesli geri bildirim': 'Urgy doly degende ses bilen habar berýär',
-  'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'Lunar we Feather aýratynlyklary bir modda: bölejikler, keystrokes, CPS, urgy reňki, zoom',
   'Motion blur — /mb komutuyla ayarlanır': 'Hereket bulaşyklygy — /mb buýrugy bilen sazlanýar',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': 'Aýna görnüşli mod menýusy — Sag Shift bilen açylýar',
   'Mace elinizdeyken çarpışma kutularını açar': 'Gürz eliňizde bolanda urgy gutularyny açýar',

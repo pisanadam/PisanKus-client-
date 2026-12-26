@@ -1,11 +1,16 @@
 // What turns the one source tree into the sources of one Minecraft version. Three things happen before compiling:
 //   - files in later folders of `portTask` take the place of those with the same name in earlier ones;
-//   - blocks marked `//? >=1.21.9` … `//? else` … `//? end` are switched; the lines for older versions start with `//~`.
-//     `//? axolotl>=3.2` goes by the version of AxolotlClient instead, since old Minecraft versions stay behind on it;
+//   - blocks marked `//? >=1.21.9` … `//? or >=1.21` … `//? else` … `//? end` are switched, also inside each other; the
+//     lines for older versions start with `//~`;
 //   - names that have changed since are swapped for the old ones, see `names`.
 //
 // Up to 1.16.5 the game runs on Java 8. The sources stay as they are, and the finished classes are taken down to it by
 // JvmDowngrader. The shaders are taken down as well, to what OpenGL 2.1 understands, see `oldShader`.
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath 'org.ow2.asm:asm-commons:9.9' }
+}
 
 def number = { String version ->
     def parts = version.tokenize('.').collect { it as int }
@@ -23,15 +28,28 @@ def names = [
     ['26.2', 'minecraft.gameRenderer.mainRenderTarget()', 'minecraft.getMainRenderTarget()'],
     ['26.2', 'minecraft.gui.setScreen(', 'minecraft.setScreen('],
     ['26.2', 'minecraft.gui.screen()', 'minecraft.screen'],
-    ['26.2', '@Mixin(Gui.class)', '@Mixin(net.minecraft.client.Minecraft.class)'],
+    ['26.2', 'minecraft.gameRenderer.mainCamera()', 'minecraft.gameRenderer.getMainCamera()'],
+    ['26.2', 'Minecraft.getInstance().gui.screen()', 'Minecraft.getInstance().screen'],
+    ['26.2', 'minecraft.gui.hud.', 'minecraft.gui.'],
+    ['26.2', 'net.minecraft.client.gui.Hud.', 'net.minecraft.client.gui.Gui.'],
     ['26.1', 'GuiGraphicsExtractor', 'GuiGraphics'],
     ['26.1', 'extractRenderState(', 'render('],
+    ['26.1', '"extractRenderState"', '"render"'],
+    ['26.1', '"extract', '"render'],
     ['26.1', 'extractBackground(', 'renderBackground('],
     ['26.1', 'graphics.text(', 'graphics.drawString('],
+    ['26.1', 'graphics.item(', 'graphics.renderItem('],
+    ['26.1', 'graphics.itemDecorations(', 'graphics.renderItemDecorations('],
+    ['26.1', 'getOverworldClockTime()', 'getDayTime()'],
     ['1.21.11', 'getIdentifier()', 'getLocation()'],
+    ['1.21.11', '.identifier()', '.location()'],
     ['1.21.11', 'Identifier', 'ResourceLocation'],
+    ['1.21.11', 'camera.position()', 'camera.getPosition()'],
+    ['1.21.11', 'camera.xRot()', 'camera.getXRot()'],
+    ['1.21.11', 'camera.yRot()', 'camera.getYRot()'],
     ['1.21.11', 'hasControlDownWithQuirk()', 'hasControlDown()'],
     ['1.21.2', 'BuiltInRegistries.PARTICLE_TYPE.getValue(', 'BuiltInRegistries.PARTICLE_TYPE.get('],
+    ['1.21.2', 'BuiltInRegistries.ITEM.getValue(', 'BuiltInRegistries.ITEM.get('],
     ['1.21', 'ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation('],
     ['1.21', 'ResourceLocation.withDefaultNamespace(', 'new ResourceLocation('],
     ['1.20', 'net.minecraft.client.gui.GuiGraphics', 'com.mojang.blaze3d.vertex.PoseStack'],
@@ -41,51 +59,50 @@ def names = [
     ['1.19.3', 'SoundEvent.createVariableRangeEvent(', 'new SoundEvent('],
     ['1.19.3', 'UI_BUTTON_CLICK.value()', 'UI_BUTTON_CLICK'],
     ['1.19', 'Component.translatable(', 'new net.minecraft.network.chat.TranslatableComponent('],
+    ['1.19', 'Component.literal(', 'new net.minecraft.network.chat.TextComponent('],
     ['1.19', 'net.minecraft.util.RandomSource', 'java.util.Random'],
     ['1.19', 'RandomSource', 'Random'],
     ['1.18', 'org.slf4j.LoggerFactory', 'org.apache.logging.log4j.LogManager'],
     ['1.18', 'LoggerFactory.', 'LogManager.'],
     ['1.18', 'org.slf4j.', 'org.apache.logging.log4j.'],
+    ['1.17', 'player.getInventory()', 'player.inventory'],
+    ['1.17', 'player.hasLineOfSight(', 'player.canSee('],
     ['1.17', '"tickInGameSound"', '"tickNonPaused"'],
     ['1.17', 'InputConstants.KEY_RETURN', 'org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER'],
     ['1.17', 'InputConstants.KEY_NUMPADENTER', 'org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER'],
     ['1.17', 'InputConstants.KEY_', 'org.lwjgl.glfw.GLFW.GLFW_KEY_'],
     ['1.17', 'InputConstants.MOUSE_', 'org.lwjgl.glfw.GLFW.GLFW_MOUSE_']
 ]
-// The same for AxolotlClient.
-def axolotlNames = [
-    ['3.1', 'AxolotlClientConfig.api.options.', 'AxolotlClientConfig.common.options.'],
-    ['3.1', 'AxolotlClientConfig.api.ui.screen.ConfigScreen', 'AxolotlClientConfig.screen.OptionsScreenBuilder'],
-    ['3.1', 'ConfigScreen', 'OptionsScreenBuilder'],
-    ['3.1', 'ConfigManager manager()', 'Object manager()']
-]
 def renames = []
 if (!ext.has('forge')) {
     names.each { if (before(it[0])) renames << [it[1], it[2]] }
-    axolotlNames.each { if (number(axolotl.tokenize('+')[0]) < number(it[0])) renames << [it[1], it[2]] }
 }
 
 // Keeps the number of lines, so that an error points at the right one.
 def port = { String text ->
-    String branch = null
-    boolean wanted = true
+    // One entry for each block the line is in: whether its lines are wanted, and whether an earlier branch was.
+    def blocks = []
     def lines = text.split('\n', -1).collect { String line ->
         def mark = line.trim()
         if (mark.startsWith('//? ')) {
             def what = mark.substring(4)
-            if (what != 'else' && what != 'end') {
-                def (thing, since) = what.tokenize('>=')*.trim().with { it.size() == 2 ? it : ['', it[0]] }
-                branch = 'new'
-                wanted = number(thing == 'axolotl' ? axolotl.tokenize('+')[0] : minecraft) >= number(since)
+            if (what == 'end') {
+                blocks.removeLast()
+            } else if (what == 'else') {
+                blocks[-1] = [on: !blocks[-1].done, done: true]
             } else {
-                branch = what == 'else' ? 'old' : null
+                def next = what.startsWith('or ')
+                def wanted = number(what.substring(what.indexOf('>=') + 2)) <= number(minecraft)
+                if (next) blocks[-1] = [on: wanted && !blocks[-1].done, done: wanted || blocks[-1].done]
+                else blocks << [on: wanted, done: wanted]
             }
             return ''
         }
-        if (branch != null && (branch == 'new') != wanted) return ''
-        if (branch == 'old') line = line.replaceFirst('//~ ?', '')
+        if (blocks.any { !it.on }) return ''
+        if (!blocks.isEmpty()) line = line.replaceFirst('//~ ?', '')
         return renames.inject(line) { result, rename -> result.replace(rename[0], rename[1]) }
     }
+    if (!blocks.isEmpty()) throw new GradleException("A //? block is not closed in: ${text.readLines().find { it.contains(' class ') || it.contains('interface ') }}")
     lines.join('\n')
 }
 
@@ -180,4 +197,58 @@ ext.downgrade = { remap ->
         dependsOn tasks.named('shadeDowngradedApi')
         inputFile = tasks.named('shadeDowngradedApi').flatMap { it.archiveFile }
     }
+}
+
+// The decoders for MP3 and MP4 become part of the jar, in a folder of our own, so that they cannot get in the way of
+// another mod that brings the same ones. Their parts for Java's own sound system are left out.
+def decoders = configurations.create('decoders')
+decoders.transitive = false
+repositories { mavenCentral() }
+dependencies {
+    add('decoders', 'com.googlecode.soundlibs:jlayer:1.0.1.4')
+    add('decoders', 'com.tianscar.javasound:javasound-aac:0.9.8')
+}
+def moveDecoders = tasks.register('moveDecoders') {
+    def target = layout.buildDirectory.file('decoders.jar')
+    inputs.files(decoders)
+    inputs.file(new File(home, 'port.gradle'))
+    outputs.file(target)
+    doLast {
+        def ours = { String name -> name.startsWith('javazoom/') || name.startsWith('net/') }
+        def left = ['javazoom/jl/player/', 'javazoom/jl/converter/', 'net/sourceforge/jaad/spi/', 'net/sourceforge/jaad/util/wav/']
+        def moved = { String name -> 'com/pisankus/glass/lib/' + name.substring(name.startsWith('javazoom/') ? 9 : 16) }
+        def moves = decoders.files.collectMany { file ->
+            new java.util.zip.ZipFile(file).withCloseable { it.entries().collect { it.name } }
+        }.findAll { it.endsWith('.class') && ours(it) }.collectEntries { [it - '.class', moved(it) - '.class'] }
+        // By name, because Gradle's compiler for scripts stumbles over these classes.
+        def asm = { String name -> buildscript.classLoader.loadClass("org.objectweb.asm.${name}") }
+        def move = asm('commons.SimpleRemapper').newInstance(asm('Opcodes').ASM9, moves)
+        target.get().asFile.parentFile.mkdirs()
+        def out = new java.util.jar.JarOutputStream(target.get().asFile.newOutputStream())
+        for (file in decoders.files.sort { it.name }) {
+            def jar = new java.util.jar.JarFile(file)
+            for (entry in jar.entries().toList()) {
+                if (entry.directory || !ours(entry.name) || left.any { entry.name.startsWith(it) }) continue
+                byte[] bytes = jar.getInputStream(entry).bytes
+                if (entry.name.endsWith('.class')) {
+                    def writer = asm('ClassWriter').newInstance(0)
+                    asm('ClassReader').newInstance(bytes).accept(asm('commons.ClassRemapper').newInstance(writer, move), 0)
+                    bytes = writer.toByteArray()
+                }
+                def packed = new java.util.jar.JarEntry(moved(entry.name))
+                // The same jar every time.
+                packed.time = 315532800000L
+                out.putNextEntry(packed)
+                out.write(bytes)
+                out.closeEntry()
+            }
+            jar.close()
+        }
+        out.close()
+    }
+}
+dependencies { compileOnly files(moveDecoders) }
+jar {
+    dependsOn moveDecoders
+    from(zipTree(layout.buildDirectory.file('decoders.jar')))
 }

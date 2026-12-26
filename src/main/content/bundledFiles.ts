@@ -1,5 +1,6 @@
 import fsp from 'node:fs/promises'
 import path from 'node:path'
+import { compareVersions } from '../../shared/curatedPack.ts'
 import { fileSha1 } from '../minecraft/downloader.ts'
 
 /**
@@ -69,4 +70,20 @@ export async function renewBundled(from: string, mods: string, ids: string[], ga
     renewed.push({ id, from: current, to })
   }
   return renewed
+}
+
+/**
+ * Switches off the mod a shipped jar has taken the place of, in a profile whose
+ * copy is from before it did. Returns the files, without the suffix.
+ *
+ * Only that once, and off rather than away: a player who switches it on again
+ * has decided that for themselves.
+ */
+export async function retireReplaced(mods: string, renewed: Renewed, replaces: { files: string; since: string }): Promise<string[]> {
+  const before = renewed.from.slice(renewed.id.length + 1).split('+')[0]
+  if (renewed.to.endsWith('.disabled') || compareVersions(before, replaces.since) >= 0) return []
+  const names = await fsp.readdir(mods).catch(() => [] as string[])
+  const old = names.filter((name) => name.toLowerCase().startsWith(replaces.files) && name.endsWith('.jar'))
+  for (const name of old) await fsp.rename(path.join(mods, name), path.join(mods, `${name}.disabled`))
+  return old
 }

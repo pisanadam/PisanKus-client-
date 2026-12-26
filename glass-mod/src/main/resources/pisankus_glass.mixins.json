@@ -5,7 +5,13 @@
   "compatibilityLevel": "JAVA_${java}",
   "client": [
     ${drawing}
-    "ParticleAccess", "ParticleEngineMixin", "PauseScreenMixin", "ScreenMixin", "SoundEngineMixin", "SoundInstanceMixin"
+    ${keys}
+    ${old}
+    "BeaconMixin", "BossBarMixin", "CameraMixin", "ChatMixin", "FireMixin", "GameModeMixin", "HandMixin", "HudMixin",
+    "KeyMappingMixin", "LightMixin", "LoadingMixin", "LocalPlayerMixin", "MinecraftMixin", "MouseMixin",
+    "NameTagMixin", "OptionsMixin", "OutlineMixin", "OverlayTextureAccess", "PacketsMixin", "ParticleAccess",
+    "ParticleEngineMixin", "PauseScreenMixin", "ScreenshotMixin", "SoundBufferMixin", "SoundEngineMixin", "SoundInstanceMixin",
+    "StillFovMixin", "TextMixin", "TimeMixin", "TipsMixin", "ViewMixin", "WeatherMixin"
   ],
   "injectors": { "defaultRequire": 0 }
 }

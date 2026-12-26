@@ -14,7 +14,8 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_note_pvp">Mod menýusy paket bilen bile gelýär: oýunda arakesme ekranyny açyp, PisanKus menu düwmesine basyň. Tekstura paketleri profile göçürilýär, ýöne öçük galýar; isleýänleriňizi Sazlamalar → Resurs paketleri bölüminden saýlaň.</string>
     <string name="pisan_pack_note_pvp_forge">Bu wersiýada paket Forge modlaryndan ybarat. Modlaryň umumy kitaphanasy OneConfig oýun ilkinji açylanda özüni ýükleýär.</string>
-    <string name="pisan_pack_note_pvp_mods">Bu wersiýada sazlamalar arakesme ekranyndaky Modlar → AxolotlClient bölüminde. Tekstura paketleri profile göçürilýär, ýöne öçük durýar; Sazlamalar → Resurs paketleri bölüminden saýlaň.</string>
+    <string name="pisan_sound_failed">Ses faýlyny açyp bolmady.</string>
+    <string name="pisan_pack_note_pvp_mods">Tekstura paketleri profile göçürilýär, ýöne öçük durýar; Sazlamalar → Resurs paketleri bölüminden saýlaň.</string>
     <string name="pisan_pack_update_title">Mod paketiňize täzelenme geldi</string>
     <string name="pisan_pack_update_button">Bas we täzele</string>
     <string name="pisan_pack_update_done">Mod paketi täzelendi</string>

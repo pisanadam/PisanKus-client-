@@ -301,7 +301,7 @@ public class PisanKusPacks {
      * Ordered by what depends on what — libraries first, so a later mod finds
      * its dependency already present.
      *
-     * Its menu is PisanKus Glass, which ships with this launcher instead of
+     * Its menu is PisanClient, which ships with this launcher instead of
      * coming from Modrinth. On a phone it opens from the pause screen, since
      * there is no Right Shift to press.
      */
@@ -340,7 +340,6 @@ public class PisanKusPacks {
 
             mod("modmenu", "Mod Menu"),
             mod("reeses-sodium-options", "Reese’s Sodium Options"),
-            mod("axolotlclient", "AxolotlClient"),
             new Mod("natural-motion-blur", "Natural Motion Blur", false, "1.20.1"),
             mod("raised", "Raised"),
             mod("appleskin", "AppleSkin"),
@@ -365,11 +364,11 @@ public class PisanKusPacks {
     }, new Edition("1.12.2", "forge", FORGE_1_12_2), new Edition("1.8.9", "forge", FORGE_1_8_9));
 
     /**
-     * Modrinth ids of mods an older list had and this one does not: Zoomify and
-     * PvP Tweaks. In a profile from before packs kept a record of their files,
+     * Modrinth ids of mods an older list had and this one does not: Zoomify,
+     * PvP Tweaks and AxolotlClient. In a profile from before packs kept a record of their files,
      * this is how they are told from mods the player added.
      */
-    static final String[] WITHDRAWN = {"w7ThoJFB", "iXNsQ6XC"};
+    static final String[] WITHDRAWN = {"w7ThoJFB", "iXNsQ6XC", "p2rxzX0q"};
 
     public static final Pack[] ALL = {PISAN_OPTIMIZED, SWEETIE};
 

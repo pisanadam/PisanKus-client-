@@ -2,6 +2,8 @@ package com.pisankus.glass.mc;
 
 import cc.polyfrost.oneconfig.config.data.Mod;
 import com.pisankus.glass.model.Effects;
+import com.pisankus.glass.model.OwnSounds;
+import com.pisankus.glass.model.Store;
 import com.pisankus.glass.polyfrost.OneConfigSource;
 import com.pisankus.glass.ui.Host;
 import com.pisankus.glass.ui.Menu;
@@ -52,6 +54,7 @@ final class GlassScreen extends GuiScreen implements Host {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float delta) {
+        OwnSounds.look();
         if (leaving) return;
         long now = System.nanoTime();
         float passed = last == 0 ? 0 : (now - last) / 1e9f;
@@ -133,6 +136,7 @@ final class GlassScreen extends GuiScreen implements Host {
             OneConfigSource.save();
             GlassMod.look.save();
             Effects.save();
+            Store.save();
         } catch (RuntimeException failure) {
             GlassMod.LOG.error("Could not save the settings", failure);
         }

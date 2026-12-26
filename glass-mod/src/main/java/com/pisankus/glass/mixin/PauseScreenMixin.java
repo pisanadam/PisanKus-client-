@@ -1,6 +1,6 @@
 package com.pisankus.glass.mixin;
 
-import com.pisankus.glass.mc.ScreenSwap;
+import com.pisankus.glass.mc.Screens;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -21,7 +21,7 @@ abstract class PauseScreenMixin extends Screen {
 
     @Inject(method = "init", at = @At("TAIL"))
     private void pisankusGlass$button(CallbackInfo info) {
-        if (!ScreenSwap.needsButton()) return;
+        if (!Screens.needsButton()) return;
         // Under the last button of the column, where a launcher's own buttons do not reach. Low windows have no room there.
         int below = 0;
         for (GuiEventListener child : children()) {
@@ -38,9 +38,9 @@ abstract class PauseScreenMixin extends Screen {
         int y = fits ? below + 4 : 6;
         Component label = Component.translatable("pisankus.glass.pause");
         //? >=1.19.4
-        addRenderableWidget(Button.builder(label, button -> ScreenSwap.open()).bounds(x, y, fits ? 204 : 98, 20).build());
+        addRenderableWidget(Button.builder(label, button -> Screens.open()).bounds(x, y, fits ? 204 : 98, 20).build());
         //? else
-        //~ addButton(new Button(x, y, fits ? 204 : 98, 20, label, button -> ScreenSwap.open()));
+        //~ addButton(new Button(x, y, fits ? 204 : 98, 20, label, button -> Screens.open()));
         //? end
     }
 }

@@ -14,6 +14,11 @@ public final class EffectCards {
     public static Predicate<String> soundKnown = id -> true;
     public static Consumer<String> play = id -> {
     };
+    public static OwnSounds.Chooser chooser = then -> then.accept(null);
+    public static Consumer<java.nio.file.Path> openFolder = folder -> {
+    };
+    /** Runs something on the game's own thread. */
+    public static java.util.concurrent.Executor game = Runnable::run;
 
     /** Offered as replacements. Only particles that need nothing but a place and a speed are in here. */
     private static final List<String> LOOKS = List.of("heart", "flame", "soul_fire_flame", "copper_fire_flame", "soul",
@@ -114,8 +119,36 @@ public final class EffectCards {
                     play.accept(sample);
                 }
             });
+            module.settings.add(new OwnFile(id + ".file", sound, sample));
+            module.settings.add(new Setting.Action(id + ".folder", Lang.get("pisankus.glass.sound.folder"),
+                    Lang.get("pisankus.glass.sound.folder.about"), Lang.get("pisankus.glass.sound.folder.open")) {
+                @Override
+                public void run() {
+                    openFolder.accept(OwnSounds.folder());
+                }
+
+                @Override
+                public boolean visible() {
+                    // A phone has no window to show it in.
+                    return openFolder != NO_FOLDER;
+                }
+            });
             module.settings.add(new Picker(id + ".event", Lang.get("pisankus.glass.sound.replace"),
                     Lang.get("pisankus.glass.sound.replace.about"), Lang.get("pisankus.glass.sound.own"), ids, labels) {
+                /** Changes while the menu is open: files come and go. */
+                private List<String> own = List.of();
+                private long looked;
+
+                @Override
+                List<String> more() {
+                    long now = System.nanoTime() / 1_000_000;
+                    if (looked == 0 || now - looked > 1000) {
+                        looked = now;
+                        own = OwnSounds.files().stream().map(name -> OwnSounds.MARK + name).toList();
+                    }
+                    return own;
+                }
+
                 @Override
                 String picked() {
                     return sound.event;
@@ -124,8 +157,52 @@ public final class EffectCards {
                 @Override
                 void pick(String event) {
                     sound.event = event == null ? "" : event;
+                    sound.start = 0;
+                    sound.length = 0;
                     settle(sound);
                     if (event != null) play.accept(sample);
+                }
+            });
+            module.settings.add(new Amount(id + ".start", "start", 0, 30, 0.1, 0, sound) {
+                @Override
+                public double value() {
+                    return sound.start;
+                }
+
+                @Override
+                void store(double value) {
+                    sound.start = value;
+                }
+
+                @Override
+                public String text() {
+                    return seconds(sound.start);
+                }
+
+                @Override
+                public boolean visible() {
+                    return Effects.own(sound);
+                }
+            });
+            module.settings.add(new Amount(id + ".length", "length", 0, 10, 0.1, 0, sound) {
+                @Override
+                public double value() {
+                    return sound.length;
+                }
+
+                @Override
+                void store(double value) {
+                    sound.length = value;
+                }
+
+                @Override
+                public String text() {
+                    return sound.length == 0 ? Lang.get("pisankus.glass.sound.whole") : seconds(sound.length);
+                }
+
+                @Override
+                public boolean visible() {
+                    return Effects.own(sound);
                 }
             });
             module.settings.add(new Amount(id + ".volume", "volume", 0, 200, 5, 100, sound) {
@@ -160,6 +237,60 @@ public final class EffectCards {
         return modules;
     }
 
+    /** For {@link #openFolder} where folders cannot be shown. */
+    public static final Consumer<java.nio.file.Path> NO_FOLDER = folder -> {
+    };
+
+    private static String seconds(double value) {
+        return String.format(java.util.Locale.ROOT, "%.1f", value) + " " + Lang.get("pisankus.glass.sound.seconds");
+    }
+
+    /** The button that asks for a file. What became of it stands on the button. */
+    private static final class OwnFile extends Setting.Action {
+        private final Effects.Sound sound;
+        private final String sample;
+        private String state = "pick";
+        private long until;
+
+        OwnFile(String id, Effects.Sound sound, String sample) {
+            super(id, Lang.get("pisankus.glass.sound.file"), Lang.get("pisankus.glass.sound.file.about"), "");
+            this.sound = sound;
+            this.sample = sample;
+        }
+
+        private void say(String state, int seconds) {
+            this.state = state;
+            until = System.currentTimeMillis() + seconds * 1000L;
+        }
+
+        @Override
+        public String label() {
+            return Lang.get("pisankus.glass.sound.file." + (System.currentTimeMillis() < until ? state : "pick"));
+        }
+
+        @Override
+        public void run() {
+            chooser.open(path -> game.execute(() -> {
+                if (path == null) return;
+                say("opening", 60);
+                OwnSounds.add(path, name -> game.execute(() -> {
+                    if (name == null) {
+                        say("broken", 5);
+                        return;
+                    }
+                    say("done", 3);
+                    sound.event = OwnSounds.MARK + name;
+                    sound.start = 0;
+                    sound.length = 0;
+                    settle(sound);
+                    // The window for files can stay open longer than the menu, which saves when it closes.
+                    Effects.save();
+                    play.accept(sample);
+                }));
+            }));
+        }
+    }
+
     /** Changing something switches the group on, and putting everything back switches it off again. */
     private static void settle(Effects.Sound sound) {
         sound.on = !sound.neutral();
@@ -187,19 +318,33 @@ public final class EffectCards {
 
         abstract void pick(String id);
 
+        /** Files of the player's own, listed first. */
+        List<String> more() {
+            return List.of();
+        }
+
         @Override
         public List<String> labels() {
-            return labels;
+            List<String> more = more();
+            if (more.isEmpty()) return labels;
+            List<String> all = new ArrayList<>(labels.subList(0, 1));
+            for (String file : more) all.add(OwnSounds.label(file.substring(OwnSounds.MARK.length())));
+            all.addAll(labels.subList(1, labels.size()));
+            return all;
         }
 
         @Override
         public int chosen() {
-            return ids.indexOf(picked()) + 1;
+            int own = more().indexOf(picked());
+            if (own >= 0) return own + 1;
+            int known = ids.indexOf(picked());
+            return known < 0 ? 0 : known + 1 + more().size();
         }
 
         @Override
         public void choose(int index) {
-            pick(index == 0 ? null : ids.get(index - 1));
+            List<String> more = more();
+            pick(index == 0 ? null : index <= more.size() ? more.get(index - 1) : ids.get(index - 1 - more.size()));
         }
 
         @Override

@@ -1,54 +1,41 @@
 package com.pisankus.glass.mc;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.pisankus.glass.axolotl.Snapping;
+import com.pisankus.glass.model.hud.HudElement;
 import com.pisankus.glass.ui.HudBar;
-import io.github.axolotlclient.modules.hud.HudEditScreen;
+import com.pisankus.glass.ui.HudEditor;
+import com.pisankus.glass.ui.Ui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 //? >=1.21.9
 import net.minecraft.client.input.MouseButtonEvent;
 //? end
+import net.minecraft.network.chat.Component;
 
-import java.util.List;
-
-/** AxolotlClient's HUD editor over the untouched game, with its grey buttons traded for a strip of glass. */
-final class GlassHudEditor extends HudEditScreen {
+/** The game's side of {@link HudEditor}: the untouched game, the HUD over it, and a strip of glass with the buttons. */
+final class GlassHudEditor extends Screen {
     private final Screen menu;
-    //? axolotl>=3.1
     private final HudBar bar = new HudBar(GlassMod.look, true);
-    //? else
-    //~ private final HudBar bar = new HudBar(GlassMod.look, false);
-    //? end
+    private final HudEditor editor = new HudEditor();
     private final GameCanvas canvas = new GameCanvas();
     private long last;
     private boolean onBar;
 
     GlassHudEditor(Screen menu) {
-        super(menu);
+        super(Component.translatable("pisankus.glass.edit_hud"));
         this.menu = menu;
     }
 
     @Override
     public void init() {
         super.init();
-        for (GuiEventListener child : List.copyOf(children())) {
-            if (!(child instanceof Button)) continue;
-            //? >=1.17
-            removeWidget(child);
-            //? else
-            //~ children.remove(child);
-            //~ buttons.remove(child);
-            //? end
-        }
         Phone.tell(Phone.MENU_OPEN);
     }
 
     @Override
     public void removed() {
         super.removed();
+        GlassMod.save();
         Phone.tell(Phone.MENU_CLOSED);
     }
 
@@ -68,16 +55,17 @@ final class GlassHudEditor extends HudEditScreen {
         float passed = last == 0 ? 0 : (now - last) / 1e9f;
         last = now;
         canvas.on(graphics).glassHere();
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        float gui = gui();
+        editor.frame(GameHud.PEN.on(graphics), GameHud.FACTS, canvas.pointerX() / gui, canvas.pointerY() / gui, GlassMod.look.accent(), GlassMod.TOUCH);
         canvas.above();
         canvas.begin();
-        HudBar.Action action = bar.frame(canvas, passed, canvas.pointerX(), canvas.pointerY(), Snapping.on(), GlassMod.TOUCH);
-        GlassRenderer.queue(bar.shapes());
+        HudBar.Action action = bar.frame(canvas, passed, canvas.pointerX(), canvas.pointerY(), HudEditor.snapping(), GlassMod.TOUCH);
+        if (!Ui.plain) GlassRenderer.queue(bar.shapes());
         canvas.end();
         switch (action) {
-            case SNAP -> Snapping.flip();
-            case MENU -> minecraft.execute(() -> ScreenSwap.show(menu));
-            case DONE -> minecraft.execute(() -> ScreenSwap.show(null));
+            case SNAP -> HudEditor.flipSnapping();
+            case MENU -> minecraft.execute(() -> minecraft.gui.setScreen(menu));
+            case DONE -> minecraft.execute(() -> minecraft.gui.setScreen(null));
             default -> {
             }
         }
@@ -86,40 +74,67 @@ final class GlassHudEditor extends HudEditScreen {
     //? >=1.21.9
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return pressed(event.button()) || super.mouseClicked(event, doubleClick);
+        return pressed(event.button());
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        return released() || super.mouseReleased(event);
+        return released();
     }
     //? else
     //~ @Override
     //~ public boolean mouseClicked(double x, double y, int button) {
-    //~     return pressed(button) || super.mouseClicked(x, y, button);
+    //~     return pressed(button);
     //~ }
     //~
     //~ @Override
     //~ public boolean mouseReleased(double x, double y, int button) {
-    //~     return released() || super.mouseReleased(x, y, button);
+    //~     return released();
     //~ }
     //? end
 
+    private float gui() {
+        return (float) minecraft.getWindow().getGuiScale();
+    }
+
     private boolean pressed(int button) {
-        onBar = button == InputConstants.MOUSE_BUTTON_LEFT && bar.covers(canvas.pointerX(), canvas.pointerY());
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+            HudElement pointed = editor.pointed(width, height);
+            if (pointed != null) minecraft.gui.setScreen(new GlassScreen(null).show(pointed));
+            return true;
+        }
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return true;
+        onBar = bar.covers(canvas.pointerX(), canvas.pointerY());
         if (onBar) bar.press();
-        return onBar;
+        else editor.press(width, height, GlassMod.TOUCH);
+        return true;
     }
 
     private boolean released() {
-        if (!onBar) return false;
+        if (onBar) bar.release();
+        else editor.release();
         onBar = false;
-        bar.release();
+        return true;
+    }
+
+    //? >=1.20.2
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double sideways, double amount) {
+    //? else
+    //~ @Override
+    //~ public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    //? end
+        editor.scroll((float) amount, width, height);
         return true;
     }
 
     @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
     public void onClose() {
-        ScreenSwap.show(menu);
+        minecraft.gui.setScreen(menu);
     }
 }

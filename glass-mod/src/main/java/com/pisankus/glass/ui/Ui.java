@@ -19,6 +19,8 @@ public final class Ui {
     public boolean pressed;
     public boolean released;
     public float scroll;
+    /** Set when this machine does not take the glass: the same menu then, out of plain rectangles. */
+    public static boolean plain;
     /** Multiplies everything drawn; pages fade with it. */
     public float opacity = 1;
 
@@ -195,6 +197,10 @@ public final class Ui {
     public void shape(int kind, float x, float y, float w, float h, float radius, int argb, float strength, float a,
                       float b, float hover) {
         if (!visible(y, h)) return;
+        if (plain) {
+            Plain.draw(this, kind, x, y, w, h, radius, argb, strength, a);
+            return;
+        }
         shapes.add(kind, x * unit, y * unit, w * unit, h * unit, radius * unit, argb, strength * opacity, a, b, hover,
                 clipped);
     }

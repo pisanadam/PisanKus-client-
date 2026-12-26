@@ -715,7 +715,6 @@ const table: Dictionary = {
   'Eşyanın kalan dayanıklılığını gösterir': 'دوام باقی‌مانده‌ی وسیله را نشان می‌دهد',
   'Patlayan totemleri sayar': 'تعداد توتم‌های مصرف‌شده را می‌شمارد',
   'Tam vuruşta sesli geri bildirim': 'صدا هنگام برخورد کامل ضربه',
-  'Lunar ve Feather’daki özellikler tek modda: parçacıklar, keystrokes, CPS, hit color, zoom': 'امکانات Lunar و Feather در یک ماد: ذرات، نمایش کلیدها، CPS، رنگ ضربه، بزرگ‌نمایی',
   'Motion blur — /mb komutuyla ayarlanır': 'تاری حرکت — با دستور ‎/mb تنظیم می‌شود',
   'Cam görünümlü mod menüsü — Sağ Shift ile açılır': 'منوی مادها با ظاهر شیشه‌ای — با Shift راست باز می‌شود',
   'Mace elinizdeyken çarpışma kutularını açar': 'وقتی گُرز در دست است هیت‌باکس‌ها را نشان می‌دهد',

@@ -440,7 +440,8 @@
     <string name="pisan_optimized_title">Pisan Optimized</string>
     <string name="pisan_pack_note_pvp">模組選單已包含在整合包中：在遊戲裡開啟暫停畫面，點按「PisanKus menu」。材質包會複製到該設定檔中，但預設不啟用；請在「選項 → 資源包」中選擇需要的材質包。</string>
     <string name="pisan_pack_note_pvp_forge">此版本的整合包由 Forge 模組組成。模組共用的函式庫 OneConfig 會在遊戲首次啟動時自動下載。</string>
-    <string name="pisan_pack_note_pvp_mods">此版本的設定在暫停畫面的「模組 → AxolotlClient」中。材質包會複製到設定檔中，但預設關閉；請在「選項 → 資源包」中選擇。</string>
+    <string name="pisan_sound_failed">無法開啟聲音檔案。</string>
+    <string name="pisan_pack_note_pvp_mods">材質包會複製到設定檔中，但預設關閉；請在「選項 → 資源包」中選擇。</string>
     <string name="pisan_pack_update_title">你的模組包有更新了</string>
     <string name="pisan_pack_update_button">點擊更新</string>
     <string name="pisan_pack_update_done">模組包已更新</string>
