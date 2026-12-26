@@ -107,53 +107,6 @@ public class PisanKusPacks {
     }
 
     /**
-     * Performance first: the pack that makes the game run, not the pack that
-     * changes it. Fabric, because that is where these mods live.
-     *
-     * Ordered by what depends on what — libraries first, so a later mod finds
-     * its dependency already present.
-     */
-    public static final Pack PISAN_OPTIMIZED = new Pack(
-            "pisan-optimized", "Pisan Optimized", "fabric", "26.2", new Mod[]{
-            essential("fabric-api", "Fabric API"),
-            mod("fabric-language-kotlin", "Fabric Language Kotlin"),
-            mod("cloth-config", "Cloth Config"),
-            mod("yacl", "YetAnotherConfigLib"),
-            mod("placeholder-api", "Placeholder API"),
-            essential("sodium", "Sodium"),
-            // Android only. Sodium refuses to start on this launcher — it
-            // detects it by name and throws — and Podium is the mixin that
-            // removes the check. Not essential: it only exists for 1.20.1 and
-            // newer, and the older Sodium builds predate the check.
-            mod("podium", "Podium"),
-            mod("lithium", "Lithium"),
-            mod("ferrite-core", "FerriteCore"),
-            mod("immediatelyfast", "ImmediatelyFast"),
-            mod("entityculling", "Entity Culling"),
-            mod("moreculling", "More Culling"),
-            mod("sodium-extra", "Sodium Extra"),
-            mod("krypton", "Krypton"),
-            mod("c2me-fabric", "C2ME"),
-            mod("vmp-fabric", "Very Many Players"),
-            mod("scalablelux", "ScalableLux"),
-            mod("threadtweak", "ThreadTweak"),
-            mod("dynamic-fps", "Dynamic FPS"),
-            mod("fastquit", "FastQuit"),
-            mod("modernfix", "ModernFix"),
-            mod("noisium", "Noisium"),
-            mod("bobby", "Bobby"),
-            mod("modmenu", "Mod Menu"),
-            mod("reeses-sodium-options", "Reese's Sodium Options"),
-            mod("zoomify", "Zoomify"),
-            mod("appleskin", "AppleSkin"),
-            mod("mouse-tweaks", "Mouse Tweaks"),
-            mod("3dskinlayers", "3D Skin Layers"),
-            mod("no-chat-reports", "No Chat Reports"),
-            mod("simple-voice-chat", "Simple Voice Chat"),
-            mod("controlify", "Controlify")
-    });
-
-    /**
      * The big adventure pack: biomes, animals, food, dungeons, furniture.
      *
      * Forge and 1.20.1 on purpose — nearly every mod in it is published for
@@ -342,23 +295,31 @@ public class PisanKusPacks {
     };
 
     /**
-     * The PvP pack: what the Lunar and Feather clients offer, and the texture
-     * packs that go with it.
+     * The launcher's own pack: performance, everyday add-ons, what the Lunar and
+     * Feather clients offer, and the texture packs that go with it.
+     *
+     * Ordered by what depends on what — libraries first, so a later mod finds
+     * its dependency already present.
      *
      * Its menu is PisanKus Glass, which ships with this launcher instead of
      * coming from Modrinth. On a phone it opens from the pause screen, since
      * there is no Right Shift to press.
      */
-    public static final Pack PISAN_PVP = new Pack(
-            "pisanpvp-optimized", "PisanPvP Optimizet", "fabric", "26.2", "1.21.11",
+    public static final Pack PISAN_OPTIMIZED = new Pack(
+            "pisan-optimized", "Pisan Optimized", "fabric", "26.2", "1.21.11",
             new String[]{"1.21.10", "1.21.8", "1.21.4", "1.21.1", "1.20.1", "1.16.5", "1.12.2", "1.8.9"},
             new String[]{PisanKusBundled.GLASS}, new Mod[]{
             essential("fabric-api", "Fabric API"),
+            mod("fabric-language-kotlin", "Fabric Language Kotlin"),
             mod("cloth-config", "Cloth Config"),
             mod("yacl", "YetAnotherConfigLib"),
+            mod("placeholder-api", "Placeholder API"),
 
             essential("sodium", "Sodium"),
-            // Android only, see PISAN_OPTIMIZED.
+            // Android only. Sodium refuses to start on this launcher — it
+            // detects it by name and throws — and Podium is the mixin that
+            // removes the check. Not essential: it only exists for 1.20.1 and
+            // newer, and the older Sodium builds predate the check.
             mod("podium", "Podium"),
             mod("lithium", "Lithium"),
             mod("ferrite-core", "FerriteCore"),
@@ -370,8 +331,12 @@ public class PisanKusPacks {
             mod("c2me-fabric", "C2ME"),
             mod("vmp-fabric", "Very Many Players"),
             mod("scalablelux", "ScalableLux"),
+            mod("threadtweak", "ThreadTweak"),
             mod("dynamic-fps", "Dynamic FPS"),
             mod("fastquit", "FastQuit"),
+            mod("modernfix", "ModernFix"),
+            mod("noisium", "Noisium"),
+            mod("bobby", "Bobby"),
 
             mod("modmenu", "Mod Menu"),
             mod("reeses-sodium-options", "Reese’s Sodium Options"),
@@ -386,6 +351,8 @@ public class PisanKusPacks {
             mod("mouse-tweaks", "Mouse Tweaks"),
             mod("3dskinlayers", "3D Skin Layers"),
             mod("no-chat-reports", "No Chat Reports"),
+            mod("simple-voice-chat", "Simple Voice Chat"),
+            mod("controlify", "Controlify"),
 
             mod("spunky-pvp-texture-pack", "Spunky PvP"),
             mod("pvp-essentials", "PvP Essentials"),
@@ -397,7 +364,14 @@ public class PisanKusPacks {
             mod("low-mace", "Low Mace")
     }, new Edition("1.12.2", "forge", FORGE_1_12_2), new Edition("1.8.9", "forge", FORGE_1_8_9));
 
-    public static final Pack[] ALL = {PISAN_OPTIMIZED, PISAN_PVP, SWEETIE};
+    /**
+     * Modrinth ids of mods an older list had and this one does not: Zoomify and
+     * PvP Tweaks. In a profile from before packs kept a record of their files,
+     * this is how they are told from mods the player added.
+     */
+    static final String[] WITHDRAWN = {"w7ThoJFB", "iXNsQ6XC"};
+
+    public static final Pack[] ALL = {PISAN_OPTIMIZED, SWEETIE};
 
     public static Pack byId(String id) {
         for (Pack pack : ALL) {

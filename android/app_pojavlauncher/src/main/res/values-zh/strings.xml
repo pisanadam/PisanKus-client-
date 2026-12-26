@@ -12,10 +12,12 @@
     <string name="pisankus_update_installing">正在打开安装程序…</string>
     <string name="pisankus_update_failed">失败：%1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
-    <string name="pisan_pack_pvp_button">安装 PisanPvP Optimizet</string>
     <string name="pisan_pack_note_pvp">模组菜单已包含在整合包中：在游戏里打开暂停界面，点按“PisanKus menu”。材质包会复制到该配置中，但默认不启用；请在“选项 → 资源包”中选择需要的材质包。</string>
     <string name="pisan_pack_note_pvp_forge">此版本的整合包由 Forge 模组组成。模组共用的库 OneConfig 会在游戏首次启动时自动下载。</string>
     <string name="pisan_pack_note_pvp_mods">此版本的设置在暂停界面的“模组 → AxolotlClient”中。材质包会复制到配置中，但默认关闭；请在“选项 → 资源包”中选择。</string>
+    <string name="pisan_pack_update_title">你的模组包有更新了</string>
+    <string name="pisan_pack_update_button">点击更新</string>
+    <string name="pisan_pack_update_done">模组包已更新</string>
     <string name="pisan_pack_sweetie_button">安装 Sweetie Pack</string>
     <string name="pisan_pack_summary">包含 %1$d 项的 PisanKus 整合包 — 以 %2$s 配置安装。</string>
     <string name="pisan_pack_note_forge">该整合包基于 Forge，而 Forge 需要运行自己的安装程序。请先完成下方的 Forge 步骤；返回后即可安装整合包。\n\n模组会放进该配置专属的文件夹，不影响你的其他配置。所选版本没有发布的内容会被跳过。</string>

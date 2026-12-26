@@ -422,10 +422,12 @@
     <string name="pisankus_update_installing">Ouverture de l\'installateur…</string>
     <string name="pisankus_update_failed">Échec : %1$s</string>
     <string name="pisan_optimized_title">Pisan Optimized</string>
-    <string name="pisan_pack_pvp_button">Installer PisanPvP Optimizet</string>
     <string name="pisan_pack_note_pvp">Le menu des mods est fourni avec le pack : en jeu, ouvrez l\'écran de pause et touchez PisanKus menu. Les packs de textures sont copiés dans le profil mais restent désactivés ; choisissez-les dans Options → Packs de ressources.</string>
     <string name="pisan_pack_note_pvp_forge">Sur cette version, le pack se compose de mods Forge. OneConfig, leur bibliothèque commune, se télécharge toute seule au premier lancement du jeu.</string>
     <string name="pisan_pack_note_pvp_mods">Sur cette version, les réglages se trouvent sur l’écran de pause, dans Mods → AxolotlClient. Les packs de textures sont copiés dans le profil mais restent désactivés ; choisissez-les dans Options → Packs de ressources.</string>
+    <string name="pisan_pack_update_title">Votre pack de mods a une mise à jour</string>
+    <string name="pisan_pack_update_button">Cliquer et mettre à jour</string>
+    <string name="pisan_pack_update_done">Pack de mods mis à jour</string>
     <string name="pisan_pack_sweetie_button">Installer Sweetie Pack</string>
     <string name="pisan_pack_summary">Pack PisanKus de %1$d éléments — installé comme profil %2$s.</string>
     <string name="pisan_pack_note_forge">Ce pack fonctionne avec Forge, et Forge s\'installe en lançant son propre installateur. Effectuez d\'abord l\'étape Forge ci-dessous ; à votre retour, vous pourrez installer le pack.\n\nLes mods vont dans un dossier propre à ce profil ; vos autres profils ne sont pas touchés. Ce qui n\'est pas publié pour la version choisie est ignoré.</string>

@@ -37,8 +37,6 @@ public class ProfileTypeSelectFragment extends Fragment {
                 tryInstall(OptiFineInstallFragment.class, OptiFineInstallFragment.TAG));
         view.findViewById(R.id.modded_profile_pisan_optimized).setOnClickListener((v)->
                 installPack(net.kdt.pojavlaunch.PisanKusPacks.PISAN_OPTIMIZED.id));
-        view.findViewById(R.id.modded_profile_pisan_pvp).setOnClickListener((v)->
-                installPack(net.kdt.pojavlaunch.PisanKusPacks.PISAN_PVP.id));
         view.findViewById(R.id.modded_profile_sweetie).setOnClickListener((v)->
                 installPack(net.kdt.pojavlaunch.PisanKusPacks.SWEETIE.id));
         view.findViewById(R.id.modded_profile_fabric).setOnClickListener((v)->

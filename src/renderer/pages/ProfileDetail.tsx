@@ -12,6 +12,7 @@ import type {
 } from '../../shared/types'
 import { Icon } from '../components/Icon'
 import { OptionsEditor } from '../components/OptionsEditor'
+import { compareVersions } from '../../shared/curatedPack'
 import { PackUpdateNotice } from '../components/PackUpdateNotice'
 import { ProfileIcon } from '../components/ProfileIcon'
 import { ScreenshotGallery, type GalleryItem } from '../components/ScreenshotGallery'
@@ -1235,6 +1236,12 @@ function ProfileSettingsTab({
           value={options.text}
           notify={notify}
           onClose={() => setEditingOptions(false)}
+          // Before 1.13 the game writes keys as numbers; there the menu's key is
+          // in the game's own Controls screen.
+          menuKey={
+            compareVersions(profile.gameVersion, '1.13') >= 0 &&
+            profile.content.some((entry) => /^pisankus-glass-|^axolotlclient-/i.test(entry.fileName))
+          }
           onSave={async (text) => {
             const { deferred } = await api.profiles.writeOptions(profileId, text)
             setOptions({ text, onDisk: true })

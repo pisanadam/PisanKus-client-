@@ -7,6 +7,7 @@ import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.PisanKusPackInstaller;
 import net.kdt.pojavlaunch.PisanKusPacks;
+import net.kdt.pojavlaunch.PisanKusProfileTarget;
 import net.kdt.pojavlaunch.PisanKusSodium;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
@@ -46,6 +47,8 @@ public class PisanKusPackDownloadTask implements Runnable {
     private final PisanKusPacks.Pack mPack;
     private final String mGameVersion;
     private final AssetManager mAssets;
+    /** The profile to renew, or null when the pack is installed anew. */
+    private PisanKusProfileTarget mUpdate;
 
     public PisanKusPackDownloadTask(ModloaderDownloadListener listener, PisanKusPacks.Pack pack,
                                     String gameVersion, AssetManager assets) {
@@ -53,6 +56,12 @@ public class PisanKusPackDownloadTask implements Runnable {
         this.mPack = pack.forVersion(gameVersion);
         this.mGameVersion = gameVersion;
         this.mAssets = assets;
+    }
+
+    /** Renews an installed pack instead: what the player deleted from it stays deleted. */
+    public PisanKusPackDownloadTask updating(PisanKusProfileTarget profile) {
+        mUpdate = profile;
+        return this;
     }
 
     /** Whether the loader this pack needs is already installed for that version. */
@@ -89,6 +98,13 @@ public class PisanKusPackDownloadTask implements Runnable {
                 ? installedForgeVersion(mGameVersion)
                 : installFabric();
         if (versionId == null) return false;
+
+        if (mUpdate != null) {
+            PisanKusPackInstaller.update(mPack, mUpdate.gameDir, mGameVersion, mAssets, new ProgressReporter());
+            renewProfile(versionId);
+            if (usesSodium()) PisanKusSodium.allow();
+            return true;
+        }
 
         File gameDir = new File(Tools.DIR_GAME_HOME, mPack.gameDirFor(mGameVersion));
         int skipped = PisanKusPackInstaller.install(mPack, gameDir, mGameVersion, mAssets, new ProgressReporter());
@@ -138,6 +154,17 @@ public class PisanKusPackDownloadTask implements Runnable {
         FileUtils.ensureDirectory(versionJsonDir);
         Tools.write(new File(versionJsonDir, versionId + ".json").getAbsolutePath(), fabricJson);
         return versionId;
+    }
+
+    /** The new mods may ask for a newer loader. The rest of the profile stays as the player set it. */
+    private void renewProfile(String versionId) {
+        LauncherProfiles.load();
+        MinecraftProfile profile = LauncherProfiles.mainProfileJson.profiles.get(mUpdate.profileKey);
+        if (profile == null) return;
+        profile.lastVersionId = versionId;
+        // The PvP pack is a part of this one now, and its name would say otherwise.
+        if (("PisanPvP Optimizet " + mGameVersion).equals(profile.name)) profile.name = mPack.name + " " + mGameVersion;
+        LauncherProfiles.write();
     }
 
     /**

@@ -72,6 +72,11 @@ public class PisanKusBundled {
         }
     }
 
+    /** Whether a mods folder has a copy, switched off or not. */
+    public static boolean present(File modsDir, String id) {
+        return !copiesOf(modsDir, id).isEmpty();
+    }
+
     /** Whether the launcher carries a build for that version. */
     public static boolean has(AssetManager assets, String id, String gameVersion) {
         try {

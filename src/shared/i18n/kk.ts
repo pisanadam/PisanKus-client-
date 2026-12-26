@@ -852,6 +852,8 @@ const table: Dictionary = {
   'Dünyalarınız ve ayarlarınız durur; kapattığınız modlar kapalı kalır.': 'Әлемдеріңіз бен параметрлеріңіз қалады; өшірген модтарыңыз өшірулі қалады.',
   'Önce oyunu kapatın.': 'Алдымен ойынды жабыңыз.',
   '{name} güncel.': '{name} жаңартылған.',
+  'Tuşlar · PisanKus': 'Пернелер · PisanKus',
+  'Mod menüsünü aç': 'Мод мәзірін ашу',
 }
 
 export default table

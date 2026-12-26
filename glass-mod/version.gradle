@@ -81,7 +81,7 @@ tasks.withType(JavaCompile).configureEach {
 
 processResources {
     def values = [version: project.version, minecraft: minecraftRange, java: java8 ? 8 : javaRelease, axolotl: java8 ? '3.0.0' : '3.1.0',
-                  drawing: java8 ? '"ConnectScreenMixin",' : before('1.21.6') ? '' : '"GameRendererMixin", "PostChainAccess", "PostPassAccess", "ShaderManagerMixin",']
+                  drawing: java8 ? '"ConnectScreenMixin", "KeyMappingAccess", "OptionsMixin",' : before('1.21.6') ? '' : '"GameRendererMixin", "PostChainAccess", "PostPassAccess", "ShaderManagerMixin",']
     inputs.properties values
     inputs.property 'shaderInputs', shaderInputs
     inputs.file(rootProject.file('version.gradle'))

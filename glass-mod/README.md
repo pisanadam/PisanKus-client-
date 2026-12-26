@@ -1,6 +1,6 @@
 # PisanKus Glass
 
-PisanPvP Optimizet paketinin oyun içi mod menüsü: Sağ Shift ile açılan, cam görünümlü menü ve ekran
+Pisan Optimized paketinin oyun içi mod menüsü: Sağ Shift ile açılan, cam görünümlü menü ve ekran
 düzenleyici. Özelliklerin çoğu AxolotlClient’ta ve Natural Motion Blur’da; mod onların ayarlarını gösterir ve
 değiştirir. AxolotlClient yoksa ya da bir güncellemesiyle uyuşmazsa hiçbir şeye dokunmaz, AxolotlClient’ın
 kendi ekranları açılır.

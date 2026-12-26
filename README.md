@@ -18,14 +18,18 @@ profillerine kurar, skin editörü ve pelerin yönetimi sunar; Microsoft ya da �
   filtreleme; zorunlu bağımlılıkların otomatik kurulumu. Hesap ya da API anahtarı gerekmez.
 - **Mod paketi kurulumu** — Modrinth `.mrpack` paketleri açılır, `overrides` içeriği uygulanır, profilin sürümü
   ve yükleyicisi pakete göre ayarlanır.
-- **PisanPvP Optimizet** — Performans modları ve Lunar/Feather tarzı özellikler tek pakette; oyunda Sağ Shift
+- **Pisan Optimized** — Performans modları ve Lunar/Feather tarzı özellikler tek pakette; oyunda Sağ Shift
   ile açılan cam görünümlü mod menüsü ve ekran düzenleyici bize ait ([glass-mod](glass-mod/README.md)). Menüden
   parçacıklar ve sesler başkalarıyla değiştirilebiliyor, crosshair çizilebiliyor. Android'de de kuruluyor; orada
   menü duraklatma ekranından açılıyor.
   En çok oynanan sürümlerde kurulur: 26.x, 1.21.11, 1.21.10, 1.21.8, 1.21.4, 1.21.1, 1.20.1 ve 1.16.5 (Fabric);
   1.12.2 ve 1.8.9 (Fabric bu sürümlerde olmadığı için Forge, kendi mod listeleriyle).
   Cam menü 26.3’ten 1.8.9’a bu sürümlerin hepsinde gelir; 26.x’te 26.3, 26.2 ve 26.1.2’de. AxolotlClient’ın henüz
-  çıkmadığı yeni sürümlerde paket menüsüz kurulur.
+  çıkmadığı yeni sürümlerde paket menüsüz kurulur. Menünün tuşu oyunun Kontroller ekranında ve launcher'ın tuş
+  atamalarında değiştirilebilir (1.12.2 ve 1.8.9'da yalnızca oyunun ekranında).
+- **Paket güncellemesi** — Paketteki modların yenisi çıkınca ya da liste değişince profilde "Mod paketinize
+  güncelleme geldi" yazar; "Tıkla ve güncelle" hepsini birlikte yeniler. Bir şey inmezse hiçbiri değişmez.
+  Oyuncunun sildiği mod geri gelmez, kapattığı kapalı kalır, kendi eklediğine dokunulmaz.
 - **Yerel içe aktarma** — Elindeki `.jar` / `.zip` dosyalarını ve dünya arşivlerini profile aktar.
 - **Simge düzenleyici** — Profil simgesini bir arka plan ve bir simge seçerek oluşturun. Şekiller görsel
   dosyası değil, birim karedeki geometri; aynı tablo Android'de de duruyor, yani telefonda yapılan simge
