@@ -1,12 +1,10 @@
 package com.pisankus.glass.mc;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.pisankus.glass.mixin.OverlayTextureAccess;
 import com.pisankus.glass.model.Features;
 import com.pisankus.glass.model.Waypoints;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 /** What the client does by itself once a tick. */
 final class Extras {
@@ -83,19 +81,37 @@ final class Extras {
         int wanted = Features.HIT_COLOR.on() ? 255 - (color >>> 24) << 24 | color & 0xFFFFFF : RED;
         if (wanted == hit) return;
         hit = wanted;
-        DynamicTexture texture = ((OverlayTextureAccess) minecraft.gameRenderer.overlayTexture()).pisankusGlass$texture();
-        NativeImage pixels = texture.getPixels();
-        if (pixels == null) return;
-        for (int y = 0; y < 8; y++) {
+        //? >=26.4
+        // The game lets nobody paint on it any more, so it gets another one, made the way it makes its own.
+        var overlay = minecraft.gameRenderer.overlayTexture();
+        var device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
+        var old = overlay.getTextureView();
+        try (NativeImage pixels = new NativeImage(16, 16, false);
+             var texture = device.createTexture(() -> "PisanKus hit colour", old.texture().usage(), old.texture().getFormat(), 16, 16, 1, 1)) {
             for (int x = 0; x < 16; x++) {
+                int white = (int) ((1 - x / 15f * 0.75f) * 255) << 24 | 0xFFFFFF;
+                for (int y = 0; y < 16; y++) pixels.setPixel(x, y, y < 8 ? wanted : white);
+            }
+            var view = device.createTextureView(texture);
+            pixels.writeToGpuTexture(device.createCommandEncoder(), texture);
+            ((com.pisankus.glass.mixin.OverlayTextureAccess) overlay).pisankusGlass$view(view);
+        }
+        old.close();
+        //? else
+        //~ var texture = ((com.pisankus.glass.mixin.OverlayTextureAccess) minecraft.gameRenderer.overlayTexture()).pisankusGlass$texture();
+        //~ NativeImage pixels = texture.getPixels();
+        //~ if (pixels == null) return;
+        //~ for (int y = 0; y < 8; y++) {
+        //~     for (int x = 0; x < 16; x++) {
                 //? >=1.21.2
-                pixels.setPixel(x, y, wanted);
+        //~         pixels.setPixel(x, y, wanted);
                 //? else
                 //~ pixels.setPixelRGBA(x, y, wanted & 0xFF00FF00 | wanted >> 16 & 0xFF | (wanted & 0xFF) << 16);
                 //? end
-            }
-        }
-        texture.upload();
+        //~     }
+        //~ }
+        //~ texture.upload();
+        //? end
     }
 
     private Extras() {

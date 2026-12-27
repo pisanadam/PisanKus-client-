@@ -25,7 +25,7 @@ profillerine kurar, skin editörü ve pelerin yönetimi sunar; Microsoft ya da �
   menü duraklatma ekranından açılıyor.
   En çok oynanan sürümlerde kurulur: 26.x, 1.21.11, 1.21.10, 1.21.8, 1.21.4, 1.21.1, 1.20.1 ve 1.16.5 (Fabric);
   1.12.2 ve 1.8.9 (Fabric bu sürümlerde olmadığı için Forge, kendi mod listeleriyle).
-  Cam menü 26.3’ten 1.8.9’a bu sürümlerin hepsinde gelir; 26.x’te 26.3, 26.2 ve 26.1.2’de. Bizim modun henüz
+  Cam menü 26.4.1’den 1.8.9’a bu sürümlerin hepsinde gelir; 26.x’te 26.4.1, 26.4, 26.3, 26.2 ve 26.1.2’de. Bizim modun henüz
   çıkmadığı yeni sürümlerde paket menüsüz kurulur. Menünün tuşu oyunun Kontroller ekranında ve launcher'ın tuş
   atamalarında değiştirilebilir (1.12.2 ve 1.8.9'da yalnızca oyunun ekranında).
 - **Paket güncellemesi** — Paketteki modların yenisi çıkınca ya da liste değişince profilde "Mod paketinize

@@ -463,6 +463,7 @@ const table: Dictionary = {
   'Çubuğu kaydet': 'Enregistrer la barre',
   'Çubuğu yükle': 'Charger la barre',
   'Güncel sürüm': 'Version actuelle',
+  'Paketteki modların neredeyse hepsi hazır': 'Presque tous les mods du pack sont prêts',
   '1.21 serisinin sonu': 'Fin de la série 1.21',
   'Sunucuların ve modların çoğu burada': 'C\'est là que se trouvent la plupart des serveurs et des mods',
   'Diğer modların dayandığı temel': 'La base sur laquelle reposent les autres mods',

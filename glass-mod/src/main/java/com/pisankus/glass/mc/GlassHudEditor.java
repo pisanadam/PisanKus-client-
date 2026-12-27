@@ -41,7 +41,7 @@ final class GlassHudEditor extends Screen {
 
     //? >=1.20.2
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics/*, int mouseX, int mouseY, float delta*/) {
     //? else
     //~ @Override
     //~ public void extractBackground(GuiGraphicsExtractor graphics) {
@@ -50,7 +50,7 @@ final class GlassHudEditor extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics/*, int mouseX, int mouseY, float delta*/) {
         long now = System.nanoTime();
         float passed = last == 0 ? 0 : (now - last) / 1e9f;
         last = now;

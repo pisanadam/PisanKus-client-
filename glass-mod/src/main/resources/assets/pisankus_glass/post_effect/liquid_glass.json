@@ -12,7 +12,7 @@
   },
   "passes": [
     {
-      "vertex_shader": "minecraft:core/screenquad",
+      "vertex_shader": "minecraft:core/screentriangle",
       "fragment_shader": "pisankus_glass:post/shrink",
       "inputs": [
         {
@@ -38,7 +38,7 @@
       }
     },
     {
-      "vertex_shader": "minecraft:core/screenquad",
+      "vertex_shader": "minecraft:core/screentriangle",
       "fragment_shader": "pisankus_glass:post/blur_h",
       "inputs": [
         {
@@ -64,7 +64,7 @@
       }
     },
     {
-      "vertex_shader": "minecraft:core/screenquad",
+      "vertex_shader": "minecraft:core/screentriangle",
       "fragment_shader": "pisankus_glass:post/blur_v",
       "inputs": [
         {
@@ -90,7 +90,7 @@
       }
     },
     {
-      "vertex_shader": "minecraft:core/screenquad",
+      "vertex_shader": "minecraft:core/screentriangle",
       "fragment_shader": "pisankus_glass:post/glass",
       "inputs": [
         {
@@ -121,7 +121,7 @@
       }
     },
     {
-      "vertex_shader": "minecraft:core/screenquad",
+      "vertex_shader": "minecraft:core/screentriangle",
       "fragment_shader": "pisankus_glass:post/copy",
       "inputs": [
         {

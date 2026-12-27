@@ -463,6 +463,7 @@ const table: Dictionary = {
   'Çubuğu kaydet': '단축바 저장',
   'Çubuğu yükle': '단축바 불러오기',
   'Güncel sürüm': '최신 버전',
+  'Paketteki modların neredeyse hepsi hazır': '팩의 모드가 거의 모두 준비됨',
   '1.21 serisinin sonu': '1.21 계열의 끝',
   'Sunucuların ve modların çoğu burada': '서버와 모드 대부분이 여기에 있습니다',
   'Diğer modların dayandığı temel': '다른 모드들이 기대는 토대',

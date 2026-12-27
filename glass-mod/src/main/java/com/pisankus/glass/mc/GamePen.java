@@ -178,7 +178,7 @@ public final class GamePen implements Pen {
         if (!(effect instanceof MobEffectInstance known)) return;
         there(this.x + x * scale, this.y + y * scale, scale);
         //? >=1.21.6
-        graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+        graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED,
                 net.minecraft.client.gui.Hud.getMobEffectSprite(known.getEffect()), 0, 0, 18, 18);
         //? else
         //~ var sprite = minecraft.getMobEffectTextures().get(known.getEffect());

@@ -463,6 +463,7 @@ const table: Dictionary = {
   'Çubuğu kaydet': 'Zolagy sakla',
   'Çubuğu yükle': 'Zolagy ýükle',
   'Güncel sürüm': 'Häzirki wersiýa',
+  'Paketteki modların neredeyse hepsi hazır': 'Bukjadaky modlaryň tas hemmesi taýýar',
   '1.21 serisinin sonu': '1.21 hataryň soňy',
   'Sunucuların ve modların çoğu burada': 'Serwerleriň we modlaryň köpüsi şu ýerde',
   'Diğer modların dayandığı temel': 'Beýleki modlaryň daýanýan binýady',

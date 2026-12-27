@@ -4,7 +4,6 @@ import com.pisankus.glass.ui.Canvas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 //? >=1.21.9
 import net.minecraft.network.chat.FontDescription;
@@ -54,11 +53,19 @@ final class GameCanvas implements Canvas {
 
     /** Where the pointer is, in window pixels. */
     float pointerX() {
-        return (float) (minecraft.mouseHandler.xpos() * width() / minecraft.getWindow().getScreenWidth());
+        //? >=26.4
+        return (float) (minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) * width() / minecraft.getWindow().getGuiScaledWidth());
+        //? else
+        //~ return (float) (minecraft.mouseHandler.xpos() * width() / minecraft.getWindow().getScreenWidth());
+        //? end
     }
 
     float pointerY() {
-        return (float) (minecraft.mouseHandler.ypos() * height() / minecraft.getWindow().getScreenHeight());
+        //? >=26.4
+        return (float) (minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) * height() / minecraft.getWindow().getGuiScaledHeight());
+        //? else
+        //~ return (float) (minecraft.mouseHandler.ypos() * height() / minecraft.getWindow().getScreenHeight());
+        //? end
     }
 
     void begin() {
@@ -148,7 +155,7 @@ final class GameCanvas implements Canvas {
     @Override
     public void logo(float x, float y, float size, float opacity) {
         int pixels = Math.round(size);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, LOGO, Math.round(x), Math.round(y), 0, 0, pixels, pixels, 128, 128, 128, 128,
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, LOGO, Math.round(x), Math.round(y), 0, 0, pixels, pixels, 128, 128, 128, 128,
                 Math.round(opacity * 255) << 24 | 0xFFFFFF);
     }
 

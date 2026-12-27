@@ -51,7 +51,7 @@ final class GlassScreen extends Screen implements Host {
 
     //? >=1.20.2
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics/*, int mouseX, int mouseY, float delta*/) {
     //? else
     //~ @Override
     //~ public void extractBackground(GuiGraphicsExtractor graphics) {
@@ -60,7 +60,7 @@ final class GlassScreen extends Screen implements Host {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics/*, int mouseX, int mouseY, float delta*/) {
         if (leaving) return;
         long now = System.nanoTime();
         float passed = last == 0 ? 0 : (now - last) / 1e9f;
@@ -217,7 +217,7 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public void click() {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.35f, 0.18f));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.35f, 0.18f));
     }
 
     @Override
@@ -235,7 +235,8 @@ final class GlassScreen extends Screen implements Host {
 
     @Override
     public float guiScale() {
-        return (float) minecraft.getWindow().getGuiScale();
+        // Asked for while the screen is being made, and up to 1.21.10 it only gets to know the game afterwards.
+        return (float) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
     }
 
     @Override

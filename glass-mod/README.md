@@ -51,7 +51,7 @@ Jar’lar depoda tutulur, yani kaynak değiştiğinde `ship` çalıştırıp onl
 
 | Minecraft | Not |
 | --- | --- |
-| 26.3, 26.2, 26.1.2, 1.21.11, 1.21.10, 1.21.8 | Cam, oyunun kendi efekt sistemiyle çizilir |
+| 26.4.1, 26.4, 26.3, 26.2, 26.1.2, 1.21.11, 1.21.10, 1.21.8 | Cam, oyunun kendi efekt sistemiyle çizilir |
 | 1.21.4, 1.21.1, 1.20.1 | Aynı gölgelendiriciler, kendi OpenGL çizicimizle (`src/older`) |
 | 1.16.5 | Java 8 ve OpenGL 2.1 (`src/java8`) |
 | 1.12.2, 1.8.9 | 1.16.5’teki çizici, Forge ve OneConfig (`src/forge`) |
