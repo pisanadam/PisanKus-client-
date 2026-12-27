@@ -303,7 +303,9 @@ const PISAN: CuratedPack = {
   since: '1.21.11',
   also: ['1.21.10', '1.21.8', '1.21.4', '1.21.1', '1.20.1', '1.16.5', '1.12.2', '1.8.9'],
   recommended: [
-    { version: '26.3', why: 'Güncel sürüm' },
+    { version: '26.4.1', why: 'Güncel sürüm' },
+    // Some of the mods below have not followed to 26.4 yet.
+    { version: '26.3', why: 'Paketteki modların neredeyse hepsi hazır' },
     { version: '26.2', why: 'Sunucuların ve modların çoğu burada' },
     { version: '1.21.11', why: '1.21 serisinin sonu' },
     { version: '1.8.9', why: 'Klasik PvP sürümü, Forge ile' }

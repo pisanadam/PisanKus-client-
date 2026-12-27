@@ -18,50 +18,58 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class HudMixin {
     //? >=1.21
     /** Before the list of players, which then covers the HUD. The game gets here in every frame that has an interface. */
-    @Inject(method = "extractTabList", at = @At("HEAD"))
-    private void pisankusGlass$hud(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo info) {
+    //? >=26.4
+    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    //? else
+    //~ @Inject(method = "extractTabList", at = @At("HEAD"))
+    //? end
+    private void pisankusGlass$hud(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, CallbackInfo info) {
         GameHud.draw(graphics);
     }
 
     @WrapMethod(method = "extractCrosshair")
-    private void pisankusGlass$crosshair(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        if (!GameHud.crosshair(graphics)) original.call(graphics, delta);
+    private void pisankusGlass$crosshair(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, Operation<Void> original) {
+        if (!GameHud.crosshair(graphics)) original.call(graphics/*, delta*/);
     }
 
     @WrapMethod(method = "extractEffects")
-    private void pisankusGlass$effects(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        if (!Features.HIDE_EFFECTS.on()) original.call(graphics, delta);
+    private void pisankusGlass$effects(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, Operation<Void> original) {
+        if (!Features.HIDE_EFFECTS.on()) original.call(graphics/*, delta*/);
     }
 
     @WrapMethod(method = "extractHotbarAndDecorations")
-    private void pisankusGlass$hotbar(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        GameHud.moved(graphics, Hud.HOTBAR, () -> original.call(graphics, delta));
+    private void pisankusGlass$hotbar(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, Operation<Void> original) {
+        GameHud.moved(graphics, Hud.HOTBAR, () -> original.call(graphics/*, delta*/));
     }
 
     @WrapMethod(method = "extractScoreboardSidebar")
-    private void pisankusGlass$scoreboard(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        GameHud.moved(graphics, Hud.SCOREBOARD, () -> original.call(graphics, delta));
+    private void pisankusGlass$scoreboard(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, Operation<Void> original) {
+        GameHud.moved(graphics, Hud.SCOREBOARD, () -> original.call(graphics/*, delta*/));
     }
 
     @WrapMethod(method = "extractOverlayMessage")
-    private void pisankusGlass$actionBar(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        GameHud.moved(graphics, Hud.ACTIONBAR, () -> original.call(graphics, delta));
+    private void pisankusGlass$actionBar(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, Operation<Void> original) {
+        GameHud.moved(graphics, Hud.ACTIONBAR, () -> original.call(graphics/*, delta*/));
     }
 
     @WrapMethod(method = "extractTitle")
-    private void pisankusGlass$title(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        GameHud.moved(graphics, Hud.TITLE, () -> original.call(graphics, delta));
+    private void pisankusGlass$title(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, Operation<Void> original) {
+        GameHud.moved(graphics, Hud.TITLE, () -> original.call(graphics/*, delta*/));
     }
 
-    @WrapMethod(method = "extractTabList")
-    private void pisankusGlass$tab(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
-        GameHud.moved(graphics, Hud.TAB, () -> original.call(graphics, delta));
-    }
+    //? >=26.4
+    // See TabMixin.
+    //? else
+    //~ @WrapMethod(method = "extractTabList")
+    //~ private void pisankusGlass$tab(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, Operation<Void> original) {
+    //~     GameHud.moved(graphics, Hud.TAB, () -> original.call(graphics/*, delta*/));
+    //~ }
+    //? end
 
     @WrapMethod(method = "extractChat")
-    private void pisankusGlass$chat(GuiGraphicsExtractor graphics, DeltaTracker delta, Operation<Void> original) {
+    private void pisankusGlass$chat(GuiGraphicsExtractor graphics/*, DeltaTracker delta*/, Operation<Void> original) {
         if (!Features.HIDE_CHAT.on() || net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen) {
-            GameHud.moved(graphics, Hud.CHAT, () -> original.call(graphics, delta));
+            GameHud.moved(graphics, Hud.CHAT, () -> original.call(graphics/*, delta*/));
         }
     }
     //? else

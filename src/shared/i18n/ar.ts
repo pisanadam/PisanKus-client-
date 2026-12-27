@@ -463,6 +463,7 @@ const table: Dictionary = {
   'Çubuğu kaydet': 'حفظ الشريط',
   'Çubuğu yükle': 'تحميل الشريط',
   'Güncel sürüm': 'الإصدار الحالي',
+  'Paketteki modların neredeyse hepsi hazır': 'معظم مودات الحزمة جاهزة تقريبًا',
   '1.21 serisinin sonu': 'نهاية سلسلة 1.21',
   'Sunucuların ve modların çoğu burada': 'هنا معظم الخوادم والتعديلات',
   'Diğer modların dayandığı temel': 'الأساس الذي تقوم عليه بقية التعديلات',

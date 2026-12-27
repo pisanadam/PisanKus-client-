@@ -30,7 +30,11 @@ abstract class ParticleEngineMixin {
     @WrapOperation(method = "makeParticle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleProvider;createParticle(Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/util/RandomSource;)Lnet/minecraft/client/particle/Particle;"))
     private Particle pisankusGlass$swap(ParticleProvider<?> provider, ParticleOptions options, ClientLevel level, double x, double y,
                                         double z, double dx, double dy, double dz, RandomSource random, Operation<Particle> original) {
-        Particle other = ParticleSwap.create(resourceManager.getProviders(), options, level, x, y, z, dx, dy, dz, random);
+        //? >=26.4
+        Particle other = ParticleSwap.create(resourceManager::getProvider, options, level, x, y, z, dx, dy, dz, random);
+        //? else
+        //~ Particle other = ParticleSwap.create(ParticleSwap.in(resourceManager.getProviders()), options, level, x, y, z, dx, dy, dz, random);
+        //? end
         return other != null ? other : original.call(provider, options, level, x, y, z, dx, dy, dz, random);
     }
     //? else
@@ -41,7 +45,7 @@ abstract class ParticleEngineMixin {
     //~ @WrapOperation(method = "makeParticle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleProvider;createParticle(Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)Lnet/minecraft/client/particle/Particle;"))
     //~ private Particle pisankusGlass$swap(ParticleProvider<?> provider, ParticleOptions options, ClientLevel level, double x, double y,
     //~                                     double z, double dx, double dy, double dz, Operation<Particle> original) {
-    //~     Particle other = ParticleSwap.create(providers, options, level, x, y, z, dx, dy, dz, level.getRandom());
+    //~     Particle other = ParticleSwap.create(ParticleSwap.in(providers), options, level, x, y, z, dx, dy, dz, level.getRandom());
     //~     return other != null ? other : original.call(provider, options, level, x, y, z, dx, dy, dz);
     //~ }
     //? end

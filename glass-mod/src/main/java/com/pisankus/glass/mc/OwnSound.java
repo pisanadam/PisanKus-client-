@@ -36,7 +36,7 @@ public final class OwnSound {
     public static WeighedSoundEvents events(OwnSounds.Cut cut, WeighedSoundEvents instead) {
         CUTS.put(cut.id(), cut);
         Identifier id = Identifier.fromNamespaceAndPath(GlassMod.ID, FOLDER + cut.id());
-        WeighedSoundEvents events = new WeighedSoundEvents(id, null) {
+        WeighedSoundEvents events = new WeighedSoundEvents(null) {
             @Override
             public Component getSubtitle() {
                 return instead == null ? null : instead.getSubtitle();

@@ -233,7 +233,7 @@ test('a pack can declare the oldest version it is offered for', () => {
   assert.match(curated, /packOffers\(pack, version\)/)
   // Below the floor only the versions named one by one, never a range.
   const [pisan] = PACKS
-  for (const version of ['1.21.11', '26.3', '27.1', '1.21.1', '1.8.9']) assert.ok(packOffers(pisan, version), version)
+  for (const version of ['1.21.11', '26.3', '26.4', '26.4.1', '27.1', '1.21.1', '1.8.9']) assert.ok(packOffers(pisan, version), version)
   for (const version of ['1.21.9', '1.20.4', '1.19.4', '1.7.10']) assert.ok(!packOffers(pisan, version), version)
 })
 

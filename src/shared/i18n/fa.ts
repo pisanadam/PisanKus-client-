@@ -463,6 +463,7 @@ const table: Dictionary = {
   'Çubuğu kaydet': 'ذخیرهٔ نوار',
   'Çubuğu yükle': 'بارگذاری نوار',
   'Güncel sürüm': 'نسخهٔ روز',
+  'Paketteki modların neredeyse hepsi hazır': 'تقریباً همهٔ مادهای بسته آماده‌اند',
   '1.21 serisinin sonu': 'پایان خط ۱٫۲۱',
   'Sunucuların ve modların çoğu burada': 'بیشتر سرورها و مادها اینجا هستند',
   'Diğer modların dayandığı temel': 'پایه‌ای که مادهای دیگر بر آن استوارند',

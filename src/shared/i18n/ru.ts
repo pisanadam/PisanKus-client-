@@ -463,6 +463,7 @@ const table: Dictionary = {
   'Çubuğu kaydet': 'Сохранить панель',
   'Çubuğu yükle': 'Загрузить панель',
   'Güncel sürüm': 'Актуальная версия',
+  'Paketteki modların neredeyse hepsi hazır': 'Готовы почти все моды сборки',
   '1.21 serisinin sonu': 'Конец линейки 1.21',
   'Sunucuların ve modların çoğu burada': 'Здесь большинство серверов и модов',
   'Diğer modların dayandığı temel': 'Основа, на которой держатся остальные моды',

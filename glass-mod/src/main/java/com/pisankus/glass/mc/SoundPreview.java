@@ -20,7 +20,7 @@ final class SoundPreview {
         var sounds = Minecraft.getInstance().getSoundManager();
         // Rain and portals go on for a while; the next try should not play on top of them.
         if (last != null) sounds.stop(last);
-        last = SimpleSoundInstance.forUI(event, 1, 1);
+        last = SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(event), 1, 1);
         sounds.play(last);
     }
 

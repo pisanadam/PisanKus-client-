@@ -15,6 +15,7 @@ import net.minecraft.util.RandomSource;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /** Makes the particle a player chose in place of the one the game asked for. */
 public final class ParticleSwap {
@@ -29,9 +30,17 @@ public final class ParticleSwap {
         return BuiltInRegistries.PARTICLE_TYPE.containsKey(Identifier.withDefaultNamespace(id));
     }
 
+    //? >=26.4
+    //? else
+    //~ /** Up to 26.3 the game keeps them by number. */
+    //~ public static Function<SimpleParticleType, ParticleProvider<?>> in(Map<Integer, ParticleProvider<?>> providers) {
+    //~     return type -> providers.get(BuiltInRegistries.PARTICLE_TYPE.getId(type));
+    //~ }
+    //? end
+
     /** The particle shown instead, already on its way, or null when the game should make its own. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Particle create(Map<Integer, ParticleProvider<?>> providers, ParticleOptions from, ClientLevel level,
+    public static Particle create(Function<SimpleParticleType, ParticleProvider<?>> providers, ParticleOptions from, ClientLevel level,
                                   double x, double y, double z, double dx, double dy, double dz, RandomSource random) {
         if (!Effects.swapping()) return null;
         Identifier id = BuiltInRegistries.PARTICLE_TYPE.getKey(from.getType());
@@ -41,7 +50,7 @@ public final class ParticleSwap {
         if (with == null || !(BuiltInRegistries.PARTICLE_TYPE.getValue(Identifier.withDefaultNamespace(with)) instanceof SimpleParticleType to)) {
             return null;
         }
-        ParticleProvider provider = providers.get(BuiltInRegistries.PARTICLE_TYPE.getId(to));
+        ParticleProvider provider = providers.apply(to);
         if (provider == null) return null;
 
         double length = Math.sqrt(dx * dx + dy * dy + dz * dz);

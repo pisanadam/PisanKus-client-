@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Lets a sound pick its recording from another event, or from a file of the player's own. It keeps its own name, place and end. */
 @Mixin(AbstractSoundInstance.class)
 abstract class SoundInstanceMixin {
-    @WrapOperation(method = "getOrResolve", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;getSoundEvent(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/sounds/WeighedSoundEvents;"))
+    @WrapOperation(method = "resolveAndSelectSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;getSoundEvent(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/sounds/WeighedSoundEvents;"))
     private WeighedSoundEvents pisankusGlass$other(SoundManager manager, Identifier id, Operation<WeighedSoundEvents> original) {
         OwnSounds.Cut own = id.getNamespace().equals("minecraft") ? Effects.own(id.getPath()) : null;
         if (own != null) return OwnSound.events(own, original.call(manager, id));

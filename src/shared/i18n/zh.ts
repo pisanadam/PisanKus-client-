@@ -463,6 +463,7 @@ const table: Dictionary = {
   'Çubuğu kaydet': '保存快捷栏',
   'Çubuğu yükle': '读取快捷栏',
   'Güncel sürüm': '最新版本',
+  'Paketteki modların neredeyse hepsi hazır': '整合包中的模组几乎全部可用',
   '1.21 serisinin sonu': '1.21 系列的收尾',
   'Sunucuların ve modların çoğu burada': '大多数服务器和模组都在这里',
   'Diğer modların dayandığı temel': '其他模组依赖的基础',
