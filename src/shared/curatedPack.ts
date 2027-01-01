@@ -199,7 +199,7 @@ export function packLoaders(pack: CuratedPack): LoaderId[] {
  * launcher's own mod in `glass-mod/`. It starts with everything switched off.
  * It has a zoom on C, so Zoomify is not in this pack: both would act at once,
  * and a 4x zoom came out as 16x. Neither is PvP Tweaks, whose 1.21.11 build has
- * a third zoom on the same key. Motion blur comes from Natural Motion Blur.
+ * a third zoom on the same key. There is no motion blur, on any version.
  */
 /** Texture packs that still publish in the folder layout 1.8.9 and 1.12.2 read. */
 const OLD_TEXTURES: PackMod[] = [
@@ -210,7 +210,7 @@ const OLD_TEXTURES: PackMod[] = [
 
 const OLD_NOTE =
   'Bu sürümde Fabric yok, paket Forge ile kurulur. Bütün ayarlar oyunda Sağ Shift ile açılan mod ' +
-  'menüsündedir: motion blur, parçacıklar, nişangâh, keystrokes ve diğerleri. Modların ortak kütüphanesi ' +
+  'menüsündedir: parçacıklar, nişangâh, keystrokes ve diğerleri. Modların ortak kütüphanesi ' +
   'OneConfig ilk açılışta kendini internetten indirir. Doku paketleri kendiliğinden açılmaz; Seçenekler → Kaynak Paketleri’nden seçin.'
 
 /**
@@ -236,7 +236,6 @@ const FORGE_1_8_9: PackEdition = {
 
     { slug: 'evergreenhud', name: 'EvergreenHUD', role: 'Keystrokes, CPS, FPS, ping ve zırh göstergeleri' },
     { slug: 'vanillahud', name: 'VanillaHUD', role: 'Oyunun kendi göstergelerini taşır ve boyutlandırır' },
-    { slug: 'polyblur', name: 'PolyBlur', role: 'Motion blur' },
     { slug: 'overflowparticles', name: 'OverflowParticles', role: 'Parçacık türü, boyutu ve rengi' },
     { slug: 'crosshair', name: 'PolyCrosshair', role: 'Nişangâhı kendiniz çizersiniz' },
     { slug: 'damagetint', name: 'DamageTint', role: 'Vuruş rengini değiştirir' },
@@ -274,7 +273,6 @@ const FORGE_1_12_2: PackEdition = {
     { slug: 'idletweaks', name: 'IdleTweaks', role: 'Pencere arkadayken güç harcamaz' },
 
     { slug: 'evergreenhud', name: 'EvergreenHUD', role: 'Keystrokes, CPS, FPS, ping ve zırh göstergeleri' },
-    { slug: 'polyblur', name: 'PolyBlur', role: 'Motion blur' },
     { slug: 'polysprint', name: 'PolySprint', role: 'Koşmayı ve eğilmeyi basılı tutmadan sürdürür' },
     { slug: 'zume', name: 'Zume', role: 'Zoom' },
     { slug: 'polytime', name: 'PolyTime', role: 'Günün saatini yalnızca sizde değiştirir' },
@@ -311,8 +309,8 @@ const PISAN: CuratedPack = {
     { version: '1.8.9', why: 'Klasik PvP sürümü, Forge ile' }
   ],
   editions: [FORGE_1_12_2, FORGE_1_8_9],
-  // The first two zoom on the same key as PisanClient, which does what the third did.
-  withdrawn: ['zoomify', 'pvptweak', 'axolotlclient'],
+  // The first two zoom on the same key as PisanClient, which does what the third did. The last two are motion blur.
+  withdrawn: ['zoomify', 'pvptweak', 'axolotlclient', 'natural-motion-blur', 'polyblur'],
   /**
    * Libraries, then performance, then what the player sees, then the texture
    * packs — which is also the install order, so a dependency is already present
@@ -345,14 +343,6 @@ const PISAN: CuratedPack = {
 
     { slug: 'modmenu', name: 'Mod Menu', role: 'Kurulu modları ve ayarlarını oyun içinden yönetir' },
     { slug: 'reeses-sodium-options', name: 'Reese’s Sodium Options', role: 'Sodium ayar ekranını kullanışlı hale getirir' },
-    {
-      slug: 'natural-motion-blur',
-      name: 'Natural Motion Blur',
-      role: 'Motion blur — /mb komutuyla ayarlanır',
-      // Its 1.20.1 file is the 1.19.4 build, whose library stops the game from
-      // starting. PisanClient has a motion blur of its own there.
-      brokenOn: ['1.20.1']
-    },
     { slug: 'raised', name: 'Raised', role: 'Arayüzü yukarı alır — can ve sayılar net görünür' },
     { slug: 'appleskin', name: 'AppleSkin', role: 'Açlık ve doygunluk bilgisini gösterir' },
     { slug: 'durability-tooltip', name: 'Durability Tooltip', role: 'Eşyanın kalan dayanıklılığını gösterir' },
@@ -387,8 +377,7 @@ const PISAN: CuratedPack = {
     'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde ' +
     'Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da ' +
     'yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır. ' +
-    'Lunar ve Feather tarzı özellikler oyunda Sağ Shift ile açılan mod menüsündedir ve kapalı gelir; ' +
-    'motion blur da oradan ayarlanır.'
+    'Lunar ve Feather tarzı özellikler oyunda Sağ Shift ile açılan mod menüsündedir ve kapalı gelir.'
 }
 
 export const PACKS: CuratedPack[] = [PISAN]

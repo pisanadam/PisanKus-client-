@@ -8,7 +8,6 @@ import com.pisankus.glass.model.Effects;
 //? end
 import com.pisankus.glass.model.Lang;
 import com.pisankus.glass.model.MenuLook;
-import com.pisankus.glass.model.MotionBlur;
 import com.pisankus.glass.model.OwnSounds;
 import com.pisankus.glass.model.Store;
 //? >=1.21
@@ -59,10 +58,6 @@ public final class GlassMod implements ClientModInitializer {
         //~ Hud.ALL.remove(Hud.TITLE);
         //~ Hud.ALL.remove(Hud.ACTIONBAR);
         //? end
-        //? >=1.21
-        //? or >=1.20
-        //~ Features.ownBlur = true;
-        //? end
         look = new MenuLook(folder.resolve("pisankus-glass.json"));
     }
 
@@ -94,7 +89,6 @@ public final class GlassMod implements ClientModInitializer {
             Store.save();
             look.save();
             Effects.save();
-            MotionBlur.save();
         } catch (RuntimeException failure) {
             LOG.error("Could not save the settings", failure);
         }

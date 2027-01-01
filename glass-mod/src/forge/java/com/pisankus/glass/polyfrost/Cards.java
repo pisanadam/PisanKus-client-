@@ -18,7 +18,7 @@ final class Cards {
     private static final Set<String> NOT_SEEN = Set.of("Chatting", "CrashPatch", "Patcher Sounds", "PolySprint", "PolyPatcher");
 
     /** What a PvP player looks for first. The versions do not have all of the same mods. */
-    static final List<String> FEATURED = List.of("polyblur", "cps", "polycrosshair", "particlechange", "overflowanimations", "hitbox",
+    static final List<String> FEATURED = List.of("cps", "polycrosshair", "particlechange", "overflowanimations", "hitbox",
             "polysprint", "armourhud", "reach", "combo", "fps", "epic_zoomer", "zume", "damagetint", "overflowparticles", "polytime",
             "colorsaturation", "nametags", "scoreboard", "tablist", "glintcolorizer", "weather_changer", "polypatcher");
     private static final Map<String, String> ICONS = Map.ofEntries(
@@ -42,7 +42,7 @@ final class Cards {
             Map.entry("polycrosshair", Icon.CROSSHAIR), Map.entry("weather_changer", Icon.RAIN), Map.entry("damagetint", Icon.PALETTE),
             Map.entry("colorsaturation", Icon.DROPLETS), Map.entry("glintcolorizer", Icon.SPARKLES), Map.entry("hitbox", Icon.BOX),
             Map.entry("nametags", Icon.TAG), Map.entry("overflowanimations", Icon.SWORD), Map.entry("overflowparticles", Icon.SPARKLES),
-            Map.entry("polyblur", Icon.WIND), Map.entry("polysprint", Icon.FOOTPRINTS), Map.entry("polytime", Icon.SUN_MOON),
+            Map.entry("polysprint", Icon.FOOTPRINTS), Map.entry("polytime", Icon.SUN_MOON),
             Map.entry("chatting", Icon.CHAT), Map.entry("crashpatch", Icon.BUG), Map.entry("patcher_sounds", Icon.VOLUME),
             Map.entry("polypatcher", Icon.ZAP), Map.entry("3dskinlayers", Icon.LAYERS), Map.entry("epic_zoomer", Icon.ZOOM),
             Map.entry("zume", Icon.ZOOM), Map.entry("minecraft_forge", Icon.SETTINGS), Map.entry("serverlist_buffer_fixer", Icon.SERVER),

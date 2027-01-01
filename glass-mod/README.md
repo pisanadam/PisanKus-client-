@@ -14,9 +14,6 @@ Hile sayılacak hiçbir şey (hedef gösterme, otomatik vurma, duvar arkasını 
   dosyası; ses seviyesi, ton, başlangıç ve süre (`model/SoundGroup`, `model/OwnSounds`, `model/sound/`). Dosyalar profilin
   `pisankus-sounds` klasöründe durur. Sunucunun kaynak paketinden gelen seslere dokunulmaz.
 
-Motion blur’u pakette Natural Motion Blur yapar, menü onun ayarlarını gösterir. O mod 1.20.1’de çalışmadığı için orada
-kendi motion blur’umuz vardır (`mc/Trail`).
-
 Ayarlar `config/pisanclient.json`, parçacık ve sesler `config/pisankus-glass-effects.json` dosyasındadır. Modun kimliği ve
 jar’ların adı eskisi gibi `pisankus_glass` ve `pisankus-glass`: başlatıcı eski kopyaları bu addan tanır.
 

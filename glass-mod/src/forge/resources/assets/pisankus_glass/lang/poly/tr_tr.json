@@ -125,8 +125,6 @@
   "pisankus.glass.poly.mod.overflowanimations.about": "1.7’deki blok-vuruş, eşya duruşu ve sallama; hepsi ayarlanır",
   "pisankus.glass.poly.mod.overflowparticles": "Parçacıklar",
   "pisankus.glass.poly.mod.overflowparticles.about": "Her parçacığın boyutu, sayısı, rengi ve görünürlüğü",
-  "pisankus.glass.poly.mod.polyblur": "Hareket Bulanıklığı",
-  "pisankus.glass.poly.mod.polyblur.about": "Bakarken görüntüyü yumuşatır (motion blur)",
   "pisankus.glass.poly.mod.polysprint": "Koşma ve Eğilme",
   "pisankus.glass.poly.mod.polysprint.about": "Tuşa basılı tutmadan koşar, eğilirsin (toggle sprint)",
   "pisankus.glass.poly.mod.polytime": "Saat Değiştirme",

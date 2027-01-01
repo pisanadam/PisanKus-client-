@@ -245,7 +245,6 @@ public class PisanKusPacks {
 
             mod("evergreenhud", "EvergreenHUD"),
             mod("vanillahud", "VanillaHUD"),
-            mod("polyblur", "PolyBlur"),
             mod("overflowparticles", "OverflowParticles"),
             mod("crosshair", "PolyCrosshair"),
             mod("damagetint", "DamageTint"),
@@ -279,7 +278,6 @@ public class PisanKusPacks {
             mod("idletweaks", "IdleTweaks"),
 
             mod("evergreenhud", "EvergreenHUD"),
-            mod("polyblur", "PolyBlur"),
             mod("polysprint", "PolySprint"),
             mod("zume", "Zume"),
             mod("polytime", "PolyTime"),
@@ -340,7 +338,6 @@ public class PisanKusPacks {
 
             mod("modmenu", "Mod Menu"),
             mod("reeses-sodium-options", "Reese’s Sodium Options"),
-            new Mod("natural-motion-blur", "Natural Motion Blur", false, "1.20.1"),
             mod("raised", "Raised"),
             mod("appleskin", "AppleSkin"),
             mod("durability-tooltip", "Durability Tooltip"),
@@ -365,10 +362,10 @@ public class PisanKusPacks {
 
     /**
      * Modrinth ids of mods an older list had and this one does not: Zoomify,
-     * PvP Tweaks and AxolotlClient. In a profile from before packs kept a record of their files,
-     * this is how they are told from mods the player added.
+     * PvP Tweaks, AxolotlClient, Natural Motion Blur and PolyBlur. In a profile from before packs
+     * kept a record of their files, this is how they are told from mods the player added.
      */
-    static final String[] WITHDRAWN = {"w7ThoJFB", "iXNsQ6XC", "p2rxzX0q"};
+    static final String[] WITHDRAWN = {"w7ThoJFB", "iXNsQ6XC", "p2rxzX0q", "RlEyqCCv", "xT45UG5o"};
 
     public static final Pack[] ALL = {PISAN_OPTIMIZED, SWEETIE};
 

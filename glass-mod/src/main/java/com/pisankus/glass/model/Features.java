@@ -244,18 +244,6 @@ public final class Features {
 
     public static final Feature SHOTS = add(TALK, new Feature("shots", Icon.CAMERA, true));
 
-    /** Only for versions that Natural Motion Blur, which the pack has for this, does not run on. Set before the menu opens. */
-    public static boolean ownBlur;
-    public static final Blur BLUR = new Blur();
-
-    public static final class Blur extends Feature {
-        public final Value.Number strength = number("strength", 0.6, 0.1, 1, 0.05, "%");
-
-        Blur() {
-            super("motionblur", Icon.WIND);
-        }
-    }
-
     private static <F extends Feature> F add(List<Feature> group, F feature) {
         group.add(feature);
         return feature;

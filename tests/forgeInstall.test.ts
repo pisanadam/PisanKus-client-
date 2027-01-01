@@ -191,10 +191,14 @@ test('the pack carries the client features without the clash', () => {
   assert.ok(pvp)
   const slugs = pvp.mods.map((mod) => mod.slug)
 
-  assert.ok(slugs.includes('natural-motion-blur'))
   assert.deepEqual(pvp.bundled?.map((mod) => mod.name), ['PisanClient'])
   for (const slug of ['zoomify', 'axolotlclient']) {
     assert.ok(!slugs.includes(slug), `${slug} zooms on C as well`)
+    assert.ok(pvp.withdrawn?.includes(slug))
+  }
+  // No version has a motion blur, and a pack update takes the old ones out.
+  for (const slug of ['natural-motion-blur', 'polyblur']) {
+    assert.ok(![pvp, ...pvp.editions!].some((list) => list.mods.some((mod) => mod.slug === slug)), slug)
     assert.ok(pvp.withdrawn?.includes(slug))
   }
   assert.equal(new Set(slugs).size, slugs.length)
@@ -255,7 +259,7 @@ test('the pack turns into a Forge pack on the versions without Fabric', () => {
     const slugs = old.mods.map((mod) => mod.slug)
     assert.equal(new Set(slugs).size, slugs.length)
     for (const slug of ['sodium', 'fabric-api']) assert.ok(!slugs.includes(slug))
-    for (const slug of ['patcher', 'polyblur', 'evergreenhud']) assert.ok(slugs.includes(slug))
+    for (const slug of ['patcher', 'evergreenhud']) assert.ok(slugs.includes(slug))
   }
 
   // These bring a Mixin the 1.8.9 mods crash on.
@@ -275,8 +279,6 @@ test('the pack turns into a Forge pack on the versions without Fabric', () => {
 /** Modrinth lists these builds as fitting; starting the game with them says otherwise. */
 test('a build that breaks one version is left out of it', () => {
   const pvp = PACKS.find((pack) => pack.id === 'pisan-optimized')!
-  const broken = (slug: string): string[] => pvp.mods.find((mod) => mod.slug === slug)?.brokenOn ?? []
-  assert.deepEqual(broken('natural-motion-blur'), ['1.20.1'])
   // Its zoom multiplies with PisanClient's, so it is in no version's list.
   assert.ok(![pvp, ...pvp.editions!].some((list) => list.mods.some((mod) => mod.slug === 'pvptweak')))
 

@@ -38,7 +38,7 @@ processResources {
     def values = [version: project.version, minecraft: minecraftRange, java: java8 ? 8 : javaRelease,
                   drawing: java8 ? '"ConnectScreenMixin",' : before('1.21.6') ? '' : '"GameRendererMixin", "PostChainAccess", "PostPassAccess", "ShaderManagerMixin",',
                   keys: before('1.21.9') ? '"KeyMappingAccess",' : '"DebugEntriesMixin",',
-                  old: before('1.20') ? '"ChatBoxMixin", "TabMixin",' : before('1.21') ? '"ChatBoxMixin", "TabMixin", "TrailMixin",' : before('26.4') ? '' : '"TabMixin",']
+                  old: before('1.21') ? '"ChatBoxMixin", "TabMixin",' : before('26.4') ? '' : '"TabMixin",']
     inputs.properties values
     inputs.property 'shaderInputs', shaderInputs
     inputs.file(rootProject.file('version.gradle'))

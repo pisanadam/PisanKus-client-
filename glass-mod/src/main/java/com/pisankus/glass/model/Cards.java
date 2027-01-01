@@ -10,7 +10,7 @@ import java.util.Objects;
 
 /** The menu's sidebar and what is behind each of its entries. */
 public final class Cards {
-    private static final List<String> FEATURED = List.of("keystrokes", "crosshair", "cps", "motionblur", "zoom", "hitcolor", "particlechange", "sound.crit",
+    private static final List<String> FEATURED = List.of("keystrokes", "crosshair", "cps", "zoom", "hitcolor", "particlechange", "sound.crit",
             "reach", "combo", "armor", "potions", "fps", "ping", "autosprint", "freelook", "fullbright", "lowfire", "lowshield", "hurtcam", "time");
     /** Parts of the HUD that belong to a fight. */
     private static final List<String> FIGHT = List.of("keystrokes", "cps", "reach", "combo", "armor", "potions", "counter", "strength", "saturation", "sprint");
@@ -21,9 +21,6 @@ public final class Cards {
         List<Module> screen = new ArrayList<>();
         for (HudElement element : Hud.ALL) (element.belongsToGame() ? screen : FIGHT.contains(element.id) ? fight : hud).add(element.module());
         List<Module> view = Features.cards(Features.view());
-        Module blur = MotionBlur.module();
-        if (blur == null && Features.ownBlur) blur = Features.BLUR.module();
-        if (blur != null) view.add(0, blur);
         List<Module> world = Features.cards(Features.world());
         world.add(EffectCards.particles());
         List<Module> talk = Features.cards(Features.talk());
