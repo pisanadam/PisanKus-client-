@@ -23,6 +23,8 @@ profillerine kurar, skin editörü ve pelerin yönetimi sunar; Microsoft ya da �
   ([glass-mod](glass-mod/README.md)). Menüden parçacıklar değiştirilebiliyor, crosshair çizilebiliyor, seslerin
   yerine kendi MP3, MP4, WAV ya da OGG dosyanız konabiliyor, sık kullanılanlar favorilere ekleniyor. Android'de de kuruluyor; orada
   menü duraklatma ekranından açılıyor.
+  26.3'te paket, Sodium'un yerine geçen kendi FPS modumuz **PisanFPS** üzerine kuruludur; PisanFPS şimdilik yalnızca bu sürümde ve
+  bilgisayarda çalışır, diğer sürümlerde ve Android'de FPS'i Sodium artırır.
   En çok oynanan sürümlerde kurulur: 26.x, 1.21.11, 1.21.10, 1.21.8, 1.21.4, 1.21.1, 1.20.1 ve 1.16.5 (Fabric);
   1.12.2 ve 1.8.9 (Fabric bu sürümlerde olmadığı için Forge, kendi mod listeleriyle).
   Cam menü 26.4.1’den 1.8.9’a bu sürümlerin hepsinde gelir; 26.x’te 26.4.1, 26.4, 26.3, 26.2 ve 26.1.2’de. Bizim modun henüz

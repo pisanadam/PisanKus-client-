@@ -222,10 +222,11 @@ android {
 }
 
 // The mods that ship with the launcher, the same jars the desktop build carries.
-// Copied at build time rather than kept twice in the repository.
+// Copied at build time rather than kept twice in the repository. PisanFPS stays
+// out: it is written for the OpenGL of a computer and nobody has run it on a phone.
 def bundledModsDir = layout.buildDirectory.dir('generated/pisankusMods')
 def bundledMods = tasks.register('bundledMods', Sync) {
-    from(rootProject.file('../resources/mods')) { include '*.jar' }
+    from(rootProject.file('../resources/mods')) { include 'pisankus-glass-*.jar' }
     into bundledModsDir.map { it.dir('pisankus_mods') }
 }
 // A plain path: the source set takes no providers. The merge tasks are made to

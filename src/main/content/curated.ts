@@ -4,6 +4,7 @@ import { store } from '../store'
 import { installContent, type ProgressReporter } from './install'
 import { installBundled } from './bundled'
 import { rememberPack } from './packUpdates'
+import { clashes } from '../../shared/packUpdate'
 import * as modrinth from './modrinth'
 
 export interface PackReport {
@@ -211,6 +212,11 @@ async function installPack(
   }
 
   for (const mod of pack.bundled ?? []) {
+    // A profile the player had before can have one.
+    if (clashes(mod, store.profile(profileId)?.content ?? [])) {
+      missing.push({ name: mod.name, reason: 'Profildeki Sodium ile birlikte çalışmaz' })
+      continue
+    }
     try {
       if (await installBundled(profileId, mod)) {
         installed.push({ name: mod.name, role: mod.role })

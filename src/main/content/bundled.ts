@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { app } from 'electron'
 import { CONTENT_DIRS, type InstalledContent, type Profile } from '../../shared/types'
-import { PACKS, type BundledMod } from '../../shared/curatedPack'
+import { bundledMods, type BundledMod } from '../../shared/curatedPack'
 import { store } from '../store'
 import { plainName } from './contentFiles'
 import { findBundled, placeBundled, renewBundled, retireReplaced } from './bundledFiles'
@@ -43,7 +43,7 @@ export async function hasBundled(mod: BundledMod, gameVersion: string): Promise<
 /** Before a launch: a newer launcher carries newer jars than the ones it once copied into a profile. */
 export async function refreshBundled(profile: Profile): Promise<void> {
   const mods = path.join(profile.directory, CONTENT_DIRS.mod)
-  const shipped = PACKS.flatMap((pack) => pack.bundled ?? [])
+  const shipped = bundledMods()
   const renewed = await renewBundled(shippedDir(), mods, shipped.map((mod) => mod.id), profile.gameVersion)
   if (renewed.length === 0) return
 

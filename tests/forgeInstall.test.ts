@@ -217,7 +217,7 @@ test('every sentence a pack shows has a translation', () => {
       ...pack.recommended.map((entry) => entry.why),
       ...editions.map((edition) => edition.note),
       ...editions.flatMap((edition) => edition.mods.map((mod) => mod.role)),
-      ...(pack.bundled ?? []).map((mod) => mod.role)
+      ...editions.flatMap((edition) => edition.bundled ?? []).map((mod) => mod.role)
     ]
     for (const sentence of shown) {
       if (sentence) assert.ok(english.includes(`'${sentence}':`), `çevirisi yok: ${sentence}`)
@@ -266,7 +266,7 @@ test('the pack turns into a Forge pack on the versions without Fabric', () => {
   const oldest = packFor(pvp, '1.8.9').mods.map((mod) => mod.slug)
   for (const slug of ['mixinbooter', 'ksyxis', 'zume', 'modern-sound']) assert.ok(!oldest.includes(slug))
 
-  for (const version of ['1.16.5', '1.20.1', '1.21.1', '26.3', '27.1']) {
+  for (const version of ['1.16.5', '1.20.1', '1.21.1', '26.2', '26.4.1', '27.1']) {
     assert.equal(packFor(pvp, version), pvp)
   }
 
@@ -274,6 +274,27 @@ test('the pack turns into a Forge pack on the versions without Fabric', () => {
   assert.ok(!packFits(pvp, { gameVersion: '1.8.9', loader: 'fabric' }))
   assert.ok(packFits(pvp, { gameVersion: '1.21.11', loader: 'quilt' }))
   assert.ok(!packFits(pvp, { gameVersion: '1.21.11', loader: 'forge' }))
+})
+
+/** PisanFPS and Sodium both replace the world renderer, and the game refuses to start with the two. */
+test('on 26.3 the pack is built around PisanFPS, without Sodium', () => {
+  const pvp = PACKS.find((pack) => pack.id === 'pisan-optimized')!
+  const fps = packFor(pvp, '26.3')
+  assert.deepEqual(fps.mods.map((mod) => mod.slug).sort(), [
+    'appleskin', 'bobby', 'cloth-config', 'crystal-pvp-perfect-pack', 'fabric-api', 'fabric-language-kotlin',
+    'krypton', 'lithium', 'low-mace', 'mace-fusion', 'modmenu', 'placeholder-api', 'pvp-crosshair',
+    'pvp-essentials', 'pvp-utils', 'pvphitsound', 'short-pvp-swords', 'spunky-pvp-texture-pack',
+    'totemcounter', 'ukulib', 'yacl'
+  ])
+  assert.deepEqual(fps.bundled?.map((mod) => mod.name), ['PisanFPS', 'PisanClient'])
+  assert.equal(pvp.recommended[0].version, '26.3')
+  // What an older profile has of the usual list is taken out, or PisanFPS could not come in.
+  for (const mod of pvp.mods) {
+    assert.notEqual(fps.mods.includes(mod), fps.withdrawn!.includes(mod.slug), mod.slug)
+  }
+  for (const version of ['26.2', '26.4.1', '1.21.11', '1.8.9']) {
+    assert.deepEqual(packFor(pvp, version).bundled?.map((mod) => mod.name), ['PisanClient'], version)
+  }
 })
 
 /** Modrinth lists these builds as fitting; starting the game with them says otherwise. */

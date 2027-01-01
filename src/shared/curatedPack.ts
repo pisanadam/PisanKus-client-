@@ -44,6 +44,8 @@ export interface BundledMod {
   role: string
   /** A mod it took the place of: starts of its file names, and the first version of ours that did. */
   replaces?: { files: string; since: string }
+  /** A mod the game does not start with next to this one: start of its file names. */
+  clashes?: string
 }
 
 export interface CuratedPack {
@@ -79,18 +81,19 @@ export interface CuratedPack {
   bundled?: BundledMod[]
   /** Extra sentence shown in the dialog, when the pack needs explaining. */
   note?: string
-  /** What the pack is made of where the list above does not exist. */
+  /** What the pack is made of where the list above does not fit. */
   editions?: PackEdition[]
   /** Slugs older lists had. A pack update takes them out of profiles made back then. */
   withdrawn?: string[]
 }
 
 /**
- * The same pack on versions too old for its usual loader.
+ * The same pack on versions where its usual list does not fit.
  *
  * Fabric and the mods written for it start at 1.14. Before that the good mods
  * are Forge ones, by other people and under other names, so an old version is
  * not this list with holes in it: it is another list with the same purpose.
+ * The versions with PisanFPS have one because it takes Sodium's place.
  */
 export interface PackEdition {
   versions: string[]
@@ -98,14 +101,22 @@ export interface PackEdition {
   modrinthLoaders: string[]
   mods: PackMod[]
   note?: string
+  /** In place of the pack's own, where the version has others. */
+  bundled?: BundledMod[]
+  withdrawn?: string[]
 }
 
 /** A pack as it is on one Minecraft version. */
 export function packFor(pack: CuratedPack, gameVersion: string): CuratedPack {
   const edition = pack.editions?.find((entry) => entry.versions.includes(gameVersion))
   if (!edition) return pack
-  const { loader, modrinthLoaders, mods, note } = edition
-  return { ...pack, loader, modrinthLoaders, mods, note, editions: undefined }
+  const { loader, modrinthLoaders, mods, note, bundled = pack.bundled, withdrawn = pack.withdrawn } = edition
+  return { ...pack, loader, modrinthLoaders, mods, note, bundled, withdrawn, editions: undefined }
+}
+
+/** Every mod the launcher ships for its packs, whichever version they are for. */
+export function bundledMods(packs: CuratedPack[] = PACKS): BundledMod[] {
+  return [...new Set(packs.flatMap((pack) => [pack, ...(pack.editions ?? [])]).flatMap((list) => list.bundled ?? []))]
 }
 
 /** Whether a pack's mods run in a profile. Quilt runs Fabric mods, and nothing else mixes. */
@@ -287,6 +298,118 @@ const FORGE_1_12_2: PackEdition = {
   note: OLD_NOTE
 }
 
+/**
+ * Libraries, then performance, then what the player sees, then the texture
+ * packs — which is also the install order, so a dependency is already present
+ * by the time something asks for it.
+ */
+const USUAL: PackMod[] = [
+  { slug: 'fabric-api', name: 'Fabric API', role: 'Diğer modların dayandığı temel', essential: true },
+  { slug: 'fabric-language-kotlin', name: 'Fabric Language Kotlin', role: 'Kotlin ile yazılmış modların çalışma ortamı' },
+  { slug: 'cloth-config', name: 'Cloth Config', role: 'Ayar ekranı kütüphanesi' },
+  { slug: 'yacl', name: 'YetAnotherConfigLib', role: 'Ayar ekranı kütüphanesi' },
+  { slug: 'placeholder-api', name: 'Placeholder API', role: 'Metin yer tutucu kütüphanesi' },
+
+  { slug: 'sodium', name: 'Sodium', role: 'Render motorunu baştan yazar — en büyük FPS kazancı', essential: true },
+  { slug: 'lithium', name: 'Lithium', role: 'Oyun mantığını hızlandırır, davranışı değiştirmeden' },
+  { slug: 'ferrite-core', name: 'FerriteCore', role: 'Bellek kullanımını ciddi ölçüde düşürür' },
+  { slug: 'immediatelyfast', name: 'ImmediatelyFast', role: 'Arayüz ve HUD çizimini toplu hale getirir' },
+  { slug: 'entityculling', name: 'Entity Culling', role: 'Görünmeyen varlıkları hiç çizmez' },
+  { slug: 'moreculling', name: 'More Culling', role: 'Görünmeyen blok yüzeylerini eler' },
+  { slug: 'sodium-extra', name: 'Sodium Extra', role: 'Sodium’a ek görsel/performans ayarları' },
+  { slug: 'krypton', name: 'Krypton', role: 'Ağ katmanını hafifletir — sunucularda gecikme' },
+  { slug: 'c2me-fabric', name: 'C2ME', role: 'Chunk yüklemeyi çok çekirdeğe yayar' },
+  { slug: 'vmp-fabric', name: 'Very Many Players', role: 'Kalabalık sunucularda kare hızını korur' },
+  { slug: 'scalablelux', name: 'ScalableLux', role: 'Işık hesabını ayrı çekirdeklere taşır' },
+  { slug: 'threadtweak', name: 'ThreadTweak', role: 'İş parçacığı önceliklerini düzenler' },
+  { slug: 'dynamic-fps', name: 'Dynamic FPS', role: 'Pencere arkadayken güç harcamaz' },
+  { slug: 'fastquit', name: 'FastQuit', role: 'Dünyadan çıkışı bekletmez' },
+  { slug: 'modernfix', name: 'ModernFix', role: 'Açılışı kısaltır, bellek sızıntılarını kapatır' },
+  { slug: 'noisium', name: 'Noisium', role: 'Dünya üretimini hızlandırır' },
+  { slug: 'bobby', name: 'Bobby', role: 'Sunucunun izin verdiğinden uzağı görmenizi sağlar' },
+
+  { slug: 'modmenu', name: 'Mod Menu', role: 'Kurulu modları ve ayarlarını oyun içinden yönetir' },
+  { slug: 'reeses-sodium-options', name: 'Reese’s Sodium Options', role: 'Sodium ayar ekranını kullanışlı hale getirir' },
+  { slug: 'raised', name: 'Raised', role: 'Arayüzü yukarı alır — can ve sayılar net görünür' },
+  { slug: 'appleskin', name: 'AppleSkin', role: 'Açlık ve doygunluk bilgisini gösterir' },
+  { slug: 'durability-tooltip', name: 'Durability Tooltip', role: 'Eşyanın kalan dayanıklılığını gösterir' },
+  { slug: 'totemcounter', name: 'TotemCounter', role: 'Patlayan totemleri sayar' },
+  { slug: 'pvphitsound', name: 'PvP Hit Sound', role: 'Tam vuruşta sesli geri bildirim' },
+  { slug: 'mace-hitboxes', name: 'Mace Hitboxes', role: 'Mace elinizdeyken çarpışma kutularını açar' },
+  { slug: 'mouse-tweaks', name: 'Mouse Tweaks', role: 'Envanterde fare ile hızlı taşıma' },
+  { slug: '3dskinlayers', name: '3D Skin Layers', role: 'Skin’in üst katmanını üç boyutlu gösterir' },
+  { slug: 'no-chat-reports', name: 'No Chat Reports', role: 'Sohbet mesajlarının imzalanmasını kapatır' },
+  { slug: 'simple-voice-chat', name: 'Simple Voice Chat', role: 'Destekleyen sunucularda sesli konuşma' },
+  { slug: 'controlify', name: 'Controlify', role: 'Oyun kolu desteği' },
+
+  { slug: 'spunky-pvp-texture-pack', name: 'Spunky PvP', role: 'PvP için hazırlanmış doku paketi' },
+  { slug: 'pvp-essentials', name: 'PvP Essentials', role: 'Görüşü kapatan efektleri kısan doku paketi' },
+  { slug: 'pvp-utils', name: 'PvP Utils', role: 'Vanilla görünümü koruyan PvP düzenlemeleri' },
+  { slug: 'pvp-crosshair', name: 'PvP Crosshair', role: 'PvP için nişangâh' },
+  { slug: 'short-pvp-swords', name: 'PvP Swords', role: 'Kısa kılıç dokusu — ekranı kapatmaz' },
+  { slug: 'crystal-pvp-perfect-pack', name: 'Crystal PvP Perfect Pack', role: 'Crystal PvP için doku paketi' },
+  { slug: 'mace-fusion', name: 'Mace Fusion', role: 'Mace için üç boyutlu doku' },
+  { slug: 'low-mace', name: 'Low Mace', role: 'Mace’i aşağı çeken doku — ekranı kapatmaz' }
+]
+
+const NOTE =
+  'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde ' +
+  'Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da ' +
+  'yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır. ' +
+  'Lunar ve Feather tarzı özellikler oyunda Sağ Shift ile açılan mod menüsündedir ve kapalı gelir.'
+
+const PISAN_CLIENT: BundledMod = {
+  id: 'pisankus-glass',
+  name: 'PisanClient',
+  role: 'Cam görünümlü mod menüsü — Sağ Shift ile açılır',
+  // That one did these things before, on the same keys: with both, a zoom acts twice.
+  replaces: { files: 'axolotlclient-', since: '1.2.0' }
+}
+
+const PISAN_FPS: BundledMod = {
+  id: 'pisanfps',
+  name: 'PisanFPS',
+  role: 'FPS’i artıran kendi modumuz — Sodium’un yerine geçer',
+  clashes: 'sodium-fabric-'
+}
+
+// The first two zoom on the same key as PisanClient, which does what the third did. The last two are motion blur.
+const WITHDRAWN = ['zoomify', 'pvptweak', 'axolotlclient', 'natural-motion-blur', 'polyblur']
+
+/** What the pack keeps of the usual list next to PisanFPS. */
+const BESIDE_PISAN_FPS = [
+  'fabric-api', 'fabric-language-kotlin', 'cloth-config', 'yacl', 'placeholder-api',
+  'lithium', 'krypton', 'bobby',
+  'modmenu', 'appleskin', 'totemcounter', 'pvphitsound',
+  'spunky-pvp-texture-pack', 'pvp-essentials', 'pvp-utils', 'pvp-crosshair', 'short-pvp-swords',
+  'crystal-pvp-perfect-pack', 'mace-fusion', 'low-mace'
+]
+
+/**
+ * The pack on the versions PisanFPS is written for.
+ *
+ * It draws the world in Sodium's place and the game does not start with both,
+ * so Sodium, its add-ons and the other mods that change how things are drawn are
+ * not in this list. They are withdrawn rather than just left out: a profile from
+ * before has them, and PisanFPS can only come in once they are gone. Elsewhere
+ * there is no build of it, and the usual list stays.
+ *
+ * For a build for another version, put it in `resources/mods` as
+ * `pisanfps-<version>+mc<minecraft>.jar` and add the version here.
+ */
+const WITH_PISAN_FPS: PackEdition = {
+  versions: ['26.3'],
+  loader: 'fabric',
+  modrinthLoaders: ['fabric'],
+  mods: [
+    ...USUAL.filter((mod) => BESIDE_PISAN_FPS.includes(mod.slug)),
+    { slug: 'ukulib', name: 'ukulib', role: 'Ayar ekranı kütüphanesi' }
+  ],
+  bundled: [PISAN_FPS, PISAN_CLIENT],
+  withdrawn: [...WITHDRAWN, ...USUAL.map((mod) => mod.slug).filter((slug) => !BESIDE_PISAN_FPS.includes(slug))],
+  note: NOTE
+}
+
 const PISAN: CuratedPack = {
   id: 'pisan-optimized',
   name: 'Pisan Optimized',
@@ -301,83 +424,18 @@ const PISAN: CuratedPack = {
   since: '1.21.11',
   also: ['1.21.10', '1.21.8', '1.21.4', '1.21.1', '1.20.1', '1.16.5', '1.12.2', '1.8.9'],
   recommended: [
+    // First, and so the one the dialog starts on: it is what the pack is built around.
+    { version: '26.3', why: 'En optimize sürüm' },
     { version: '26.4.1', why: 'Güncel sürüm' },
-    // Some of the mods below have not followed to 26.4 yet.
-    { version: '26.3', why: 'Paketteki modların neredeyse hepsi hazır' },
     { version: '26.2', why: 'Sunucuların ve modların çoğu burada' },
     { version: '1.21.11', why: '1.21 serisinin sonu' },
     { version: '1.8.9', why: 'Klasik PvP sürümü, Forge ile' }
   ],
-  editions: [FORGE_1_12_2, FORGE_1_8_9],
-  // The first two zoom on the same key as PisanClient, which does what the third did. The last two are motion blur.
-  withdrawn: ['zoomify', 'pvptweak', 'axolotlclient', 'natural-motion-blur', 'polyblur'],
-  /**
-   * Libraries, then performance, then what the player sees, then the texture
-   * packs — which is also the install order, so a dependency is already present
-   * by the time something asks for it.
-   */
-  mods: [
-    { slug: 'fabric-api', name: 'Fabric API', role: 'Diğer modların dayandığı temel', essential: true },
-    { slug: 'fabric-language-kotlin', name: 'Fabric Language Kotlin', role: 'Kotlin ile yazılmış modların çalışma ortamı' },
-    { slug: 'cloth-config', name: 'Cloth Config', role: 'Ayar ekranı kütüphanesi' },
-    { slug: 'yacl', name: 'YetAnotherConfigLib', role: 'Ayar ekranı kütüphanesi' },
-    { slug: 'placeholder-api', name: 'Placeholder API', role: 'Metin yer tutucu kütüphanesi' },
-
-    { slug: 'sodium', name: 'Sodium', role: 'Render motorunu baştan yazar — en büyük FPS kazancı', essential: true },
-    { slug: 'lithium', name: 'Lithium', role: 'Oyun mantığını hızlandırır, davranışı değiştirmeden' },
-    { slug: 'ferrite-core', name: 'FerriteCore', role: 'Bellek kullanımını ciddi ölçüde düşürür' },
-    { slug: 'immediatelyfast', name: 'ImmediatelyFast', role: 'Arayüz ve HUD çizimini toplu hale getirir' },
-    { slug: 'entityculling', name: 'Entity Culling', role: 'Görünmeyen varlıkları hiç çizmez' },
-    { slug: 'moreculling', name: 'More Culling', role: 'Görünmeyen blok yüzeylerini eler' },
-    { slug: 'sodium-extra', name: 'Sodium Extra', role: 'Sodium’a ek görsel/performans ayarları' },
-    { slug: 'krypton', name: 'Krypton', role: 'Ağ katmanını hafifletir — sunucularda gecikme' },
-    { slug: 'c2me-fabric', name: 'C2ME', role: 'Chunk yüklemeyi çok çekirdeğe yayar' },
-    { slug: 'vmp-fabric', name: 'Very Many Players', role: 'Kalabalık sunucularda kare hızını korur' },
-    { slug: 'scalablelux', name: 'ScalableLux', role: 'Işık hesabını ayrı çekirdeklere taşır' },
-    { slug: 'threadtweak', name: 'ThreadTweak', role: 'İş parçacığı önceliklerini düzenler' },
-    { slug: 'dynamic-fps', name: 'Dynamic FPS', role: 'Pencere arkadayken güç harcamaz' },
-    { slug: 'fastquit', name: 'FastQuit', role: 'Dünyadan çıkışı bekletmez' },
-    { slug: 'modernfix', name: 'ModernFix', role: 'Açılışı kısaltır, bellek sızıntılarını kapatır' },
-    { slug: 'noisium', name: 'Noisium', role: 'Dünya üretimini hızlandırır' },
-    { slug: 'bobby', name: 'Bobby', role: 'Sunucunun izin verdiğinden uzağı görmenizi sağlar' },
-
-    { slug: 'modmenu', name: 'Mod Menu', role: 'Kurulu modları ve ayarlarını oyun içinden yönetir' },
-    { slug: 'reeses-sodium-options', name: 'Reese’s Sodium Options', role: 'Sodium ayar ekranını kullanışlı hale getirir' },
-    { slug: 'raised', name: 'Raised', role: 'Arayüzü yukarı alır — can ve sayılar net görünür' },
-    { slug: 'appleskin', name: 'AppleSkin', role: 'Açlık ve doygunluk bilgisini gösterir' },
-    { slug: 'durability-tooltip', name: 'Durability Tooltip', role: 'Eşyanın kalan dayanıklılığını gösterir' },
-    { slug: 'totemcounter', name: 'TotemCounter', role: 'Patlayan totemleri sayar' },
-    { slug: 'pvphitsound', name: 'PvP Hit Sound', role: 'Tam vuruşta sesli geri bildirim' },
-    { slug: 'mace-hitboxes', name: 'Mace Hitboxes', role: 'Mace elinizdeyken çarpışma kutularını açar' },
-    { slug: 'mouse-tweaks', name: 'Mouse Tweaks', role: 'Envanterde fare ile hızlı taşıma' },
-    { slug: '3dskinlayers', name: '3D Skin Layers', role: 'Skin’in üst katmanını üç boyutlu gösterir' },
-    { slug: 'no-chat-reports', name: 'No Chat Reports', role: 'Sohbet mesajlarının imzalanmasını kapatır' },
-    { slug: 'simple-voice-chat', name: 'Simple Voice Chat', role: 'Destekleyen sunucularda sesli konuşma' },
-    { slug: 'controlify', name: 'Controlify', role: 'Oyun kolu desteği' },
-
-    { slug: 'spunky-pvp-texture-pack', name: 'Spunky PvP', role: 'PvP için hazırlanmış doku paketi' },
-    { slug: 'pvp-essentials', name: 'PvP Essentials', role: 'Görüşü kapatan efektleri kısan doku paketi' },
-    { slug: 'pvp-utils', name: 'PvP Utils', role: 'Vanilla görünümü koruyan PvP düzenlemeleri' },
-    { slug: 'pvp-crosshair', name: 'PvP Crosshair', role: 'PvP için nişangâh' },
-    { slug: 'short-pvp-swords', name: 'PvP Swords', role: 'Kısa kılıç dokusu — ekranı kapatmaz' },
-    { slug: 'crystal-pvp-perfect-pack', name: 'Crystal PvP Perfect Pack', role: 'Crystal PvP için doku paketi' },
-    { slug: 'mace-fusion', name: 'Mace Fusion', role: 'Mace için üç boyutlu doku' },
-    { slug: 'low-mace', name: 'Low Mace', role: 'Mace’i aşağı çeken doku — ekranı kapatmaz' }
-  ],
-  bundled: [
-    {
-      id: 'pisankus-glass',
-      name: 'PisanClient',
-      role: 'Cam görünümlü mod menüsü — Sağ Shift ile açılır',
-      // That one did these things before, on the same keys: with both, a zoom acts twice.
-      replaces: { files: 'axolotlclient-', since: '1.2.0' }
-    }
-  ],
-  note:
-    'Doku paketleri profilin resourcepacks klasörüne kurulur, kendiliğinden açılmaz: oyun içinde ' +
-    'Seçenekler → Kaynak Paketleri’nden birini seçin. Paketteki modlar vuruş gecikmesini kaldıran ya da ' +
-    'yerinize oynayan modlar değil; o tür modlar PvP sunucularının çoğunda yasaklıdır. ' +
-    'Lunar ve Feather tarzı özellikler oyunda Sağ Shift ile açılan mod menüsündedir ve kapalı gelir.'
+  editions: [WITH_PISAN_FPS, FORGE_1_12_2, FORGE_1_8_9],
+  withdrawn: WITHDRAWN,
+  mods: USUAL,
+  bundled: [PISAN_CLIENT],
+  note: NOTE
 }
 
 export const PACKS: CuratedPack[] = [PISAN]

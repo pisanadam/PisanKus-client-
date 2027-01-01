@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { formerPack, pendingPackUpdate, planPackUpdate, renameInResourcePacks } from '../src/shared/packUpdate.ts'
-import { PACKS } from '../src/shared/curatedPack.ts'
+import { clashes, formerPack, pendingPackUpdate, planPackUpdate, renameInResourcePacks } from '../src/shared/packUpdate.ts'
+import { bundledMods, PACKS } from '../src/shared/curatedPack.ts'
 import type { InstalledContent } from '../src/shared/types'
 
 const PISAN = PACKS[0]
@@ -29,6 +29,20 @@ test('a pack update leaves alone what the player deleted, added or pinned', () =
     named: ['sodium', 'deleted']
   })
   assert.deepEqual(plan, { added: [], updated: [], removed: [] })
+})
+
+test('PisanFPS only comes in when Sodium goes', () => {
+  const fps = bundledMods().find((mod) => mod.id === 'pisanfps')!
+  const sodium = (more: Partial<InstalledContent> = {}) =>
+    entry('sodium', '1', { kind: 'mod', fileName: 'sodium-fabric-0.9.4+mc26.3.jar', ...more })
+  const gone = [{ projectId: 'sodium', name: 'Sodium' }]
+  assert.ok(clashes(fps, [sodium()]))
+  assert.ok(!clashes(fps, [sodium()], gone))
+  assert.ok(!clashes(fps, [sodium({ enabled: false })]))
+  // Put there by hand, so no update takes it out.
+  assert.ok(clashes(fps, [sodium({ projectId: undefined })], gone))
+  assert.ok(!clashes(fps, [entry('lithium', '1', { kind: 'mod', fileName: 'lithium-fabric-0.26.6.jar' })]))
+  assert.ok(!clashes(bundledMods().find((mod) => mod.id === 'pisankus-glass')!, [sodium()]))
 })
 
 test('a mod still on the list without a build for the version is not taken out', () => {

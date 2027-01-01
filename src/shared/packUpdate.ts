@@ -1,4 +1,4 @@
-import { PACKS, packFits, packFor, packOffers, type CuratedPack } from './curatedPack.ts'
+import { PACKS, packFits, packFor, packOffers, type BundledMod, type CuratedPack } from './curatedPack.ts'
 import type { InstalledContent, LoaderId, PackChange, PackUpdate, ProfilePack } from './types'
 
 /**
@@ -76,6 +76,18 @@ export function planPackUpdate(input: {
     .map((entry) => ({ projectId: entry.projectId!, name: entry.name }))
 
   return { added, updated, removed }
+}
+
+/** Whether a profile has, and keeps, a mod the game does not start with next to this one of ours. */
+export function clashes(mod: BundledMod, content: InstalledContent[], removed: PackChange[] = []): boolean {
+  const gone = new Set(removed.map((change) => change.projectId))
+  return content.some(
+    (entry) =>
+      entry.kind === 'mod' &&
+      entry.enabled &&
+      Boolean(mod.clashes && entry.fileName.toLowerCase().startsWith(mod.clashes)) &&
+      !gone.has(entry.projectId ?? '')
+  )
 }
 
 /**

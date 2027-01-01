@@ -3,7 +3,7 @@ import path from 'node:path'
 import { app } from 'electron'
 import { loaderApplies, type InstalledContent, type PackUpdate, type Profile } from '../../shared/types'
 import { packById, packFor, type BundledMod, type CuratedPack } from '../../shared/curatedPack'
-import { formerPack, planPackUpdate, renameInResourcePacks, type PackBuild } from '../../shared/packUpdate'
+import { clashes, formerPack, planPackUpdate, renameInResourcePacks, type PackBuild } from '../../shared/packUpdate'
 import { listLoaderVersions } from '../minecraft/loaders'
 import { store } from '../store'
 import { hasBundled, installBundled } from './bundled'
@@ -81,7 +81,7 @@ async function compare(profile: Profile): Promise<Found | undefined> {
   const update = planPackUpdate({
     content,
     given,
-    named: [...named, ...libraries.map((library) => library.projectId)],
+    named: [...named, ...libraries.map((library) => library.projectId), ...(await stillNeeded(content, given, named))],
     builds: [
       ...libraries,
       ...ready.map((entry) => ({ projectId: entry.projectId, name: entry.mod.name, versionId: entry.versionId }))
@@ -91,10 +91,30 @@ async function compare(profile: Profile): Promise<Found | undefined> {
   // Newer builds of these arrive on every launch by themselves; only a profile
   // that never had one is missing something.
   for (const mod of pack.bundled ?? []) {
-    if (hasBundledFile(content, mod) || given.includes(bundledId(mod))) continue
+    if (hasBundledFile(content, mod) || given.includes(bundledId(mod)) || clashes(mod, content, update.removed)) continue
     if (await hasBundled(mod, profile.gameVersion)) update.added.push({ projectId: bundledId(mod), name: mod.name })
   }
   return { pack, given, update, ready }
+}
+
+/**
+ * Mods the list dropped that one the player added cannot run without: Iris
+ * needs Sodium, whoever put Sodium there.
+ */
+async function stillNeeded(content: InstalledContent[], given: string[], named: string[]): Promise<string[]> {
+  const dropped = given.filter((id) => !named.includes(id) && content.some((entry) => entry.projectId === id))
+  if (dropped.length === 0) return []
+  const own = content.filter((entry) => entry.kind === 'mod' && entry.versionId && !given.includes(entry.projectId ?? ''))
+  const needed = new Set<string>()
+  for (const entry of own) {
+    const version = await modrinth.getVersion(entry.versionId!).catch(() => undefined)
+    // Nobody can tell what this one needs, so nothing is taken away from it.
+    if (!version) return dropped
+    for (const dependency of version.dependencies) {
+      if (dependency.required && dependency.projectId) needed.add(dependency.projectId)
+    }
+  }
+  return dropped.filter((id) => needed.has(id))
 }
 
 const isEmpty = (update: PackUpdate): boolean =>

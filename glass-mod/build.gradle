@@ -12,6 +12,6 @@ tasks.register('ship', Sync) {
         exclude '*-downgraded*'
     }
     into '../resources/mods'
-    // Those come out of the build in forge/.
-    preserve { include "pisankus-glass-${mod_version}+mc1.8.9.jar", "pisankus-glass-${mod_version}+mc1.12.2.jar" }
+    // Those come out of the build in forge/, and PisanFPS is a mod of its own.
+    preserve { include 'pisanfps-*.jar', "pisankus-glass-${mod_version}+mc1.8.9.jar", "pisankus-glass-${mod_version}+mc1.12.2.jar" }
 }

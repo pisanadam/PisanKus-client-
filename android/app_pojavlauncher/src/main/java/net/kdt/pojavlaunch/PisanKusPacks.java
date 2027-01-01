@@ -302,6 +302,10 @@ public class PisanKusPacks {
      * Its menu is PisanClient, which ships with this launcher instead of
      * coming from Modrinth. On a phone it opens from the pause screen, since
      * there is no Right Shift to press.
+     *
+     * The desktop launcher has another list on 26.3, around PisanFPS in place
+     * of Sodium. That mod is made for a computer's OpenGL, so a phone keeps this
+     * list there too.
      */
     public static final Pack PISAN_OPTIMIZED = new Pack(
             "pisan-optimized", "Pisan Optimized", "fabric", "26.2", "1.21.11",

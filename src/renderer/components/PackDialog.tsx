@@ -243,6 +243,12 @@ export function PackDialog({
         {t('İçindekiler')}
       </div>
       <ul className="pack-list">
+        {(shown.bundled ?? []).map((mod) => (
+          <li key={mod.id} className="pack-list__item">
+            <span className="pack-list__name">{mod.name}</span>
+            <span className="pack-list__role">{t(mod.role)}</span>
+          </li>
+        ))}
         {shown.mods.map((mod) => (
           <li key={mod.slug} className="pack-list__item">
             <span className="pack-list__name">{mod.name}</span>

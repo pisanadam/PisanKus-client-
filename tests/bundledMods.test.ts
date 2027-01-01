@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { findBundled, placeBundled, renewBundled, retireReplaced } from '../src/main/content/bundledFiles.ts'
-import { PACKS, packFor } from '../src/shared/curatedPack.ts'
+import { bundledMods, PACKS, packFor } from '../src/shared/curatedPack.ts'
 
 const ID = 'pisankus-glass'
 
@@ -65,7 +65,7 @@ test('a mod the player removed or switched off stays that way', () =>
 
 test('the mod ours took the place of is switched off once', () =>
   folders(async (shipped, mods) => {
-    const replaces = PACKS.flatMap((pack) => pack.bundled ?? []).find((mod) => mod.id === ID)!.replaces!
+    const replaces = bundledMods().find((mod) => mod.id === ID)!.replaces!
     const old = 'AxolotlClient-3.2.3+26.3.jar'
     await writeFile(path.join(shipped, `${ID}-1.2.0+mc26.3.jar`), 'without it')
     await rm(path.join(shipped, `${ID}-1.1.0+mc26.3.jar`))
@@ -106,6 +106,14 @@ test('the launcher carries the mods its packs name, one version of each', () => 
       assert.equal(new Set(games).size, games.length)
     }
   }
+  // PisanFPS comes as a finished jar, one for every version whose list has it.
+  const withFps = bundledMods().find((mod) => mod.id === 'pisanfps')!
+  for (const pack of PACKS) {
+    for (const list of pack.editions ?? []) {
+      if (!list.bundled?.includes(withFps)) continue
+      for (const game of list.versions) assert.ok(jars.some((jar) => jar.startsWith('pisanfps-') && jar.endsWith(`+mc${game}.jar`)), game)
+    }
+  }
   assert.match(readFileSync('electron-builder.yml', 'utf8'), /from: resources\/mods\r?\n\s+to: mods/)
 })
 
@@ -130,7 +138,8 @@ test('the pack on Android installs what the desktop one does', () => {
   }
   assert.ok(body.includes(`new String[]{"${pvp.also!.join('", "')}"}`), 'eski sürümler farklı')
 
-  for (const { versions, mods } of pvp.editions!) {
+  // A phone has no PisanFPS and keeps the usual list on 26.3.
+  for (const { versions, mods } of pvp.editions!.filter((edition) => edition.loader === 'forge')) {
     const name = `FORGE_${versions[0].replaceAll('.', '_')}`
     const start = java.indexOf(`Mod[] ${name}`)
     assert.ok(start > 0, name)
